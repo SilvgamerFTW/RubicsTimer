@@ -214,7 +214,7 @@ textarea{width:100%;min-height:90px;font-size:16px;border:1px solid var(--line);
 #pMoves button.done{color:var(--mute)}
 #pMoves button.cur{background:var(--acc);border-color:var(--acc);color:#111418}
 #pCtrl{display:grid;grid-template-columns:1fr 1fr 2fr 1fr;gap:8px}
-#pCtrl button{white-space:nowrap;font-size:15px;padding:0 4px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:800;min-height:50px}
+#pCtrl button{white-space:nowrap;font-size:20px;padding:0 4px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:800;min-height:50px}
 #pCtrl #pPlay{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #pSpeed{display:flex;justify-content:center;margin-top:10px}
 #pInfo{text-align:center;color:var(--mute);font-size:14px;min-height:20px}
@@ -229,7 +229,7 @@ textarea{width:100%;min-height:90px;font-size:16px;border:1px solid var(--line);
     <div id="pCtrl">
       <button id="pReset" aria-label="Von vorne">⟲</button>
       <button id="pBack" aria-label="Schritt zurück">◀</button>
-      <button id="pPlay">▶ Play</button>
+      <button id="pPlay" aria-label="Abspielen">▶</button>
       <button id="pNext" aria-label="Schritt vor">▶▏</button>
     </div>
     <div id="pSpeed" class="seg" role="group" aria-label="Tempo"><button data-v="1100">Langsam</button><button data-v="650" aria-pressed="true">Normal</button><button data-v="350">Schnell</button></div>
@@ -621,8 +621,8 @@ function plDraw(mv,t){
   $('pCube').innerHTML=cubeSvg(PL.states[PL.i],mv||null,t||0);
   [...$('pMoves').children].forEach((b,i)=>{b.className=i<PL.i?'done':i===PL.i&&(PL.playing||mv)?'cur':''});
   const n=PL.moves.length;
-  $('pInfo').textContent=PL.i>=n?'Fertig – gelöst!':PL.i===0&&!PL.playing?'Ausgangslage. Drücke Play oder tippe auf einen Zug.':`Zug ${PL.i+1} von ${n}: ${PL.labels[PL.i]}${PL.i>=PL.aufFrom&&PL.aufFrom>=0?' (AUF)':''}`;
-  $('pPlay').textContent=PL.playing?'❚❚ Pause':PL.i>=n?'Nochmal':'▶ Play';
+  $('pInfo').textContent=PL.i>=n?'Fertig – gelöst!':PL.i===0&&!PL.playing?'Ausgangslage. Tippe auf ▶ oder auf einen Zug.':`Zug ${PL.i+1} von ${n}: ${PL.labels[PL.i]}${PL.i>=PL.aufFrom&&PL.aufFrom>=0?' (AUF)':''}`;
+  $('pPlay').textContent=PL.playing?'❚❚':PL.i>=n?'⟲':'▶';$('pPlay').setAttribute('aria-label',PL.playing?'Pause':PL.i>=n?'Nochmal abspielen':'Abspielen');
 }
 function plStep(then){
   if(PL.i>=PL.moves.length||PL.anim)return;PL.anim=true;const mv=PL.moves[PL.i],t0=performance.now(),dur=PL.dur;
