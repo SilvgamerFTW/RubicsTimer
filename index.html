@@ -157,6 +157,19 @@ textarea{width:100%;min-height:90px;font-size:16px;border:1px solid var(--line);
 .case label{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);min-height:32px;cursor:pointer}
 .case input{width:18px;height:18px;accent-color:var(--go)}
 .case.done{border-color:var(--go)}
+.nota{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}
+.mv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 12px 8px 8px;cursor:pointer}
+.mv svg{width:110px;height:110px;display:block}
+.mv b{font-size:26px;font-weight:800;line-height:1.1;display:block}
+.mv p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.rules{margin:0 0 10px;padding-left:20px}.rules li{margin:5px 0}.rules b{color:var(--ink)}
+
+.chips.sub{margin-top:-4px}.chips.sub:empty{display:none}.chips.sub button{min-height:36px;font-size:14px}
+.chips.sub button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pics{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.back{display:flex;flex-direction:column;align-items:center}.back svg{width:60px!important;height:60px!important}.back span{font-size:11px;color:var(--mute)}
+.alts{font-size:13px;color:var(--mute);margin:2px 0 4px}.alts span{display:block;color:var(--ink);font-weight:600;-webkit-user-select:text;user-select:text}
+
 .case .sbtn{min-height:32px;padding:0 10px;font-size:13px;color:var(--blue);font-weight:700}
 .setup{font-size:13px;color:var(--mute);margin:4px 0;-webkit-user-select:text;user-select:text}.setup b{color:var(--ink);font-size:14px;display:block}
 .tips{margin:0;padding-left:20px}.tips li{margin:6px 0}
@@ -165,13 +178,44 @@ textarea{width:100%;min-height:90px;font-size:16px;border:1px solid var(--line);
 <section id="algView" hidden>
   <h2>Algorithmen</h2>
   <div class="chips" id="stepSeg" role="group" aria-label="Schritt"></div>
+  <div class="chips sub" id="subSeg" role="group" aria-label="Stufe"></div>
   <div id="algBody"></div>
-  <details class="notation">
-    <summary>Notation</summary>
-    <p>R, L, U, D, F, B = rechte, linke, obere, untere, vordere, hintere Seite im Uhrzeigersinn drehen (wenn man direkt auf diese Seite schaut). <b>'</b> = gegen den Uhrzeigersinn, <b>2</b> = zweimal. Kleinbuchstaben (r, f) = zwei Schichten zusammen drehen. M = mittlere Schicht zwischen R und L, in Richtung L.</p>
-    <p>Die Bilder zeigen die Ausgangslage, in der man den Algorithmus startet. Gelb ist oben, Grün vorne.</p>
-  </details>
 </section>
+
+<style>
+#player{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+#player[hidden]{display:none}
+#player .sheet{background:var(--bg);width:100%;max-width:720px;border-radius:22px 22px 0 0;padding:14px 16px calc(env(safe-area-inset-bottom) + 16px);max-height:94dvh;overflow:auto}
+#player .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#player h3{margin:0;font-size:20px}
+#player .x{font-size:15px;font-weight:700;padding:0 14px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+#pCube{display:flex;justify-content:center;margin:6px 0}#pCube svg{width:min(78vw,300px);height:min(78vw,300px)}
+#pMoves{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:4px 0 12px}
+#pMoves button{min-height:36px;min-width:40px;padding:0 8px;border-radius:9px;font-weight:800;font-size:16px;background:var(--card);border:1px solid var(--line)}
+#pMoves button.done{color:var(--mute)}
+#pMoves button.cur{background:var(--acc);border-color:var(--acc);color:#111418}
+#pCtrl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#pCtrl button{white-space:nowrap;font-size:15px;padding:0 4px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:800;min-height:50px}
+#pCtrl #pPlay{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#pSpeed{display:flex;justify-content:center;margin-top:10px}
+#pInfo{text-align:center;color:var(--mute);font-size:14px;min-height:20px}
+.case .pbtn{min-height:32px;padding:0 10px;font-size:13px;color:var(--go);font-weight:800}
+</style>
+<div id="player" hidden role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <div class="sheet">
+    <div class="top"><h3 id="pTitle"></h3><button class="x" id="pClose">Schliessen</button></div>
+    <div id="pCube"></div>
+    <div id="pInfo"></div>
+    <div id="pMoves"></div>
+    <div id="pCtrl">
+      <button id="pReset" aria-label="Von vorne">⟲ Start</button>
+      <button id="pBack" aria-label="Schritt zurück">◀ Zurück</button>
+      <button id="pPlay">▶ Play</button>
+      <button id="pNext" aria-label="Schritt vor">Vor ▶</button>
+    </div>
+    <div id="pSpeed" class="seg" role="group" aria-label="Tempo"><button data-v="1100">Langsam</button><button data-v="650" aria-pressed="true">Normal</button><button data-v="350">Schnell</button></div>
+  </div>
+</div>
 
 <style>
 nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
@@ -354,33 +398,21 @@ function fullAlg(alg){
   return m;
 }
 function caseState(alg){return applyMoves(solvedCube(),invert(fullAlg(alg)))}
+// PLL: Ausrichtung der obersten Schicht (AUF) bestimmen, damit die Ecken im Bild zu den Mittelsteinen passen
+function pllAuf(alg){let best='',bc=99;for(const k of ['',' U',' U2'," U'"]){const cs=caseState(alg+k);const c=cs.filter(s=>s.p[1]===1&&s.op.filter(v=>v!==0).length===3&&s.p.join()!==s.op.join()).length/3;if(c<bc){bc=c;best=k}}return best.trim()}
+
 
 // ---------- Algorithmen ----------
 const ALG_STEPS=[
- {id:'cross',name:'Cross',intro:'Das weisse Kreuz auf der Unterseite. Hier gibt es keine Algorithmen zum Auswendiglernen – das Kreuz löst man intuitiv. Tipps für schnellere Kreuze:',tips:[
+ {id:'cross',chip:'Cross',intro:'Das weisse Kreuz auf der Unterseite. Hier gibt es keine Algorithmen zum Auswendiglernen – das Kreuz löst man intuitiv. Tipps für schnellere Kreuze:',tips:[
    'Plane das ganze Kreuz während der Inspektion, bevor du startest.',
    'Löse das Kreuz direkt unten (weiss unten), damit du danach ohne Umgreifen mit F2L weitermachen kannst.',
    'Achte darauf, dass die Kantenfarben zu den Mittelsteinen passen – nicht nur weiss unten.',
    'Ziel: das Kreuz in höchstens 8 Zügen. Übe es anfangs langsam und ohne Timer.']},
- {id:'f2l',name:'F2L',intro:'First Two Layers: Ecke und Kante werden oben zu einem Paar zusammengebaut und gemeinsam in den Slot eingesetzt. Alle Fälle sind für den Slot vorne rechts gezeigt; grau sind Steine der obersten Schicht.',groups:[
-   {name:'Grundfälle',cases:[
-     ['Ecke über Slot, Kante hinten','R U R\'','Weiss zeigt nach rechts.'],
-     ['Ecke über Slot, Kante links','F\' U\' F','Weiss zeigt nach vorne.'],
-     ['Weiss vorne, Kante rechts','U R U\' R\'',''],
-     ['Weiss rechts, Kante vorne','U\' F\' U F','']]},
-   {name:'Ecke oben, Kante oben – getrennt',cases:[
-     ['Weiss rechts, Kante rechts','U\' R U\' R\' U R U R\'',''],
-     ['Weiss vorne, Kante vorne','U F\' U F U\' F\' U\' F',''],
-     ['Weiss rechts, Kante links','U\' R U R\' U R U R\'',''],
-     ['Weiss vorne, Kante hinten','U F\' U\' F U\' F\' U\' F',''],
-     ['Weiss oben, Kante rechts','R U2 R\' U\' R U R\'',''],
-     ['Weiss oben, Kante vorne','F\' U2 F U F\' U\' F','']]},
-   {name:'Steine im Slot',cases:[
-     ['Weiss oben, Kante verdreht im Slot','R U\' R\' U F\' U F',''],
-     ['Ecke im Slot, Weiss rechts','R U R\' U\' R U R\'',''],
-     ['Ecke im Slot, Weiss vorne','R U\' R\' U R U\' R\'',''],
-     ['Weiss oben, Ecke vorne links','R U2 R\' U\' R U R\' U\' R U2 R\'','Kante liegt vorne.']]}]},
- {id:'oll',name:'OLL',intro:'Orientation of the Last Layer, als 2-Look: zuerst das gelbe Kreuz (3 Algorithmen), dann die gelben Ecken (7 Algorithmen). Gelb = schon richtig orientiert.',ll:'oll',groups:[
+ {"id": "f2lb", "chip": "F2L", "sub": "Basic", "intro": "Basic F2L: 41 Grundfälle, die meisten löst man intuitiv. Fälle für den Slot vorne rechts; grau = Steine der obersten Schicht.", "groups": [{"name": "beide Steine oben – Weiss zeigt nach oben", "cases": [["Fall 1", "U2 (R U R') U (R U' R')", "", []], ["Fall 2", "y U2 (L' U' L) U' (L' U L)", "", []], ["Fall 3", "y F R U2 R' F'", "", []], ["Fall 4", "F' L' U2 L F", "", []], ["Fall 5", "U (R U2 R') U (R U' R')", "", []], ["Fall 6", "y U' (L' U2 L) U' (L' U L)", "", []], ["Fall 7", "U (R U' R') U' (R U' R' U R U' R')", "", []], ["Fall 8", "y U' (L' U L) U (L' U L U' L' U L)", "", []], ["Fall 9", "U (F R' F' R) U (R U R')", "", []], ["Fall 10", "y U' (F' L F L') U' (L' U' L)", "", []], ["Fall 11", "U2 (L F' L' F) (R U R')", "", []], ["Fall 12", "y U2 (R' F R F') (L' U' L)", "", []], ["Fall 13", "y U L' U' (L2 F' L' F) (L' U L)", "", []], ["Fall 14", "U' R U (R2' F R F') (R U' R')", "", []], ["Fall 15", "y F' (U' L' U L) F (L' U L)", "", []], ["Fall 16", "F (U R U' R') F' (R U' R')", "", []], ["Fall 17", "y' U2 R U' R' U' S R' S'", "", []], ["Fall 18", "y2 U2 L' U L U S' L S", "", []], ["Fall 19", "(R U2 R') U' (R U R')", "", []], ["Fall 20", "y (L' U2 L) U (L' U' L)", "", []]]}, {"name": "beide Steine oben – Weiss zur Seite – Farben oben verschieden", "cases": [["Fall 1", "(R U R')", "", []], ["Fall 2", "y (L' U' L)", "", []], ["Fall 3", "U' (R U R') U (R U R')", "", []], ["Fall 4", "y U (L' U' L) U' (L' U' L)", "", []], ["Fall 5", "U2 (R U' R') U' (R U R')", "", []], ["Fall 6", "y U2 (L' U L) U (L' U' L)", "", []], ["Fall 7", "R' U R2 U R'", "", []], ["Fall 8", "y L U' L2' U' L", "", []], ["Fall 9", "R' U2 R2 U R2' U R", "", []], ["Fall 10", "y L U2 L2' U' L2 U' L'", "", []], ["Fall 11", "(R U' R') U (R U' R') U2 (R U' R')", "", []], ["Fall 12", "y (L' U L) U' (L' U L) U2 (L' U L)", "", []], ["Fall 13", "R' U2 R2 U R'", "", []], ["Fall 14", "y L U2 L2' U' L", "", []], ["Fall 15", "y U L' U2 L U' y' R U R'", "", []], ["Fall 16", "U' (R U2 R') U y (L' U' L)", "", []], ["Fall 17", "U' (R U' R') U (R U R')", "", []], ["Fall 18", "y U (L' U L) U' (L' U' L)", "", []]]}, {"name": "beide Steine oben – Weiss zur Seite – Farben oben gleich", "cases": [["Fall 1", "y U' (L' U L)", "", []], ["Fall 2", "U (R U' R')", "", []], ["Fall 3", "y U (L' U2 L) U2 (L' U L)", "", []], ["Fall 4", "U' (R U2 R') U2 (R U' R')", "", []], ["Fall 5", "r' U2 R2 U R2' U r", "", []], ["Fall 6", "y l U2 L2' U' L2 U' l'", "", []], ["Fall 7", "U' (R U R') U2 (R U' R')", "", []], ["Fall 8", "y U (L' U' L) U2 (L' U L)", "", []], ["Fall 9", "y U l' U L U' L' U' l", "", []], ["Fall 10", "U' r U' R' U R U r'", "", []], ["Fall 11", "M U (L F' L') U' M'", "", []], ["Fall 12", "y M U' (R' F R) U M'", "", []], ["Fall 13", "U' (R' U R) U' (R U R')", "", []], ["Fall 14", "y U (L U' L') U (L' U' L)", "", []], ["Fall 15", "y (L' U L) y' U2 (R U R')", "", ["y2 (f' L f) U2 (L U L')"]], ["Fall 16", "(R U' R') y U2 (L' U' L)", "", ["y' (f R' f') U2 R' U' R"]], ["Fall 17", "y' (R2' F R F' R) U2 (R' U R)", "", []], ["Fall 18", "y2 (L2 F' L' F L') U2 (L U' L')", "", []]]}, {"name": "ein Stein im Slot – Kante im Slot", "cases": [["Fall 1", "U (R U R') U2 (R U R')", "", []], ["Fall 2", "y U' (L' U' L) U2 (L' U' L)", "", []], ["Fall 3", "U' (R U2 R') U (R U R')", "", []], ["Fall 4", "y U (L' U2 L) U' (L' U' L)", "", []], ["Fall 5", "y U (L' U L) U2 (L' U L)", "", []], ["Fall 6", "U' R U' R' U2 R U' R'", "", []], ["Fall 7", "U (F' U' F) U' (R U R')", "", ["y2 U (f' L' f) U' (L U L')"]], ["Fall 8", "y U' (F U F') U (L' U' L)", "", ["y' U' (f R f') U (R' U' R)"]], ["Fall 9", "y U2 (L' U' L) (F' L F L')", "", []], ["Fall 10", "U2 (R U R') (F R' F' R)", "", []], ["Fall 11", "y U' M' (U' L' U l) (L' U L)", "", []], ["Fall 12", "U M' (U R U' r') (R U' R')", "", []], ["Fall 13", "y U' (L U F' L' F) (L' U L)", "", []], ["Fall 14", "U (R' U' F R F') (R U' R')", "", []], ["Fall 15", "y' U2 (R' U' R) y U (R U' R')", "", []], ["Fall 16", "y2 U2 (L U L') y' U' (L' U L)", "", []], ["Fall 17", "y' U2 R' U' M U' R U M'", "", []], ["Fall 18", "y2 U2 L U M U L' U' M'", "", []], ["Fall 19", "(U R U' R')3", "", []], ["Fall 20", "U' (R' F R F') (R U' R')", "", []], ["Fall 21", "(R U' R') (F' U2 F)", "", []], ["Fall 22", "y' R' U R' F R F' R", "", []], ["Fall 23", "y' U' (R' U2 R) (f R f')", "", []]]}, {"name": "ein Stein im Slot – Ecke im Slot", "cases": [["Fall 1", "(R U R') U' (R U R')", "", []], ["Fall 2", "y (L' U' L) U (L' U' L)", "", []], ["Fall 3", "y M' (U' L' U L) (U' L' U l)", "", []], ["Fall 4", "M' (U R U' R') (U R U' r')", "", []], ["Fall 5", "y (L F' L' F)2", "", []], ["Fall 6", "(R' F R F')2", "", []], ["Fall 7", "(R U' R') U (R U' R')", "", []], ["Fall 8", "y (L' U L) U' (L' U L)", "", []], ["Fall 9", "U' (R' F R F') (R U R')", "", []], ["Fall 10", "y U (L F' L' F) (L' U' L)", "", []], ["Fall 11", "(R' F' R) (U R U' R') F", "", []], ["Fall 12", "y (L F L') (U' L' U L) F'", "", []], ["Fall 13", "U' F' (R U R' U') (R' F R)", "", []], ["Fall 14", "y U F (L' U' L U) (L F' L')", "", []], ["Fall 15", "y U' (L' U L) (F' L F L')", "", []], ["Fall 16", "U (R U' R') (F R' F' R)", "", []], ["Fall 17", "y2 U' M U L U' M' U L'", "", ["y' U' R' U M U' R U M'"]], ["Fall 18", "y' U M U' R' U M' U' R", "", ["y2 U L U' M U L' U' M'"]]]}, {"name": "beide Steine im Slot – Beide im Slot", "cases": [["Fall 1", "(R U' R') U (R U2 R' U R U' R')", "", []], ["Fall 2", "y' (L' U L) U' (L' U2' L U' L' U L)", "", []], ["Fall 3", "y' (L' U L) U (L' U' L U2' L' U L)", "", []], ["Fall 4", "(R U' R') U' (R U R' U2 R U' R')", "", []], ["Fall 5", "(R U' R') (F' L' U2 L F)", "", []], ["Fall 6", "y (L' U L) (F R U2' R' F')", "", []], ["Fall 7", "y (F R U2' R' F') (L' U' L)", "", []], ["Fall 8", "(F' L' U2 L F) (R U R')", "", []], ["Fall 9", "y2 L2 F U F' U' L' U L'", "", []], ["Fall 10", "y' R2' F' U' F U R U' R", "", []], ["Fall 11", "y' R' U R' U' F' U F R2", "", []], ["Fall 12", "y2 L U' L U F U' F' L2'", "", []], ["Fall 13", "R2' U2' F R2 F' U2' R' U R'", "", []], ["Fall 14", "y L2 U2 F' L2' F U2 L U' L", "", []], ["Fall 15", "y' (f R' f') U (R' U2' R) U (R' U2' R)", "", []], ["Fall 16", "y2 (f' L f) U' (L U2 L') U' (L U2 L')", "", []]]}]},
+ {"id": "f2la", "chip": "F2L", "sub": "Advanced", "intro": "Advanced F2L: ein Stein steckt im falschen Slot.", "groups": [{"name": "Kante im falschen Slot – Weiss zeigt nach oben", "cases": [["Fall 1", "U' R' U R2 U' R'", "", []], ["Fall 2", "y U L U' L2' U L", "", []], ["Fall 3", "U2 (R' U R) U' (S R S')", "", []], ["Fall 4", "y U2 (L U' L') U (S' L' S)", "", []], ["Fall 5", "y R' F R2 U' R' U2 F'", "", []], ["Fall 6", "L F' L2' U L U2' F", "", []], ["Fall 7", "y2 U2 (L F' L' F) (L U L')", "", []], ["Fall 8", "y' U2 (R' F R F') (R' U' R)", "", []], ["Fall 9", "U2 L2' u L2 u' L2'", "", ["y2 U2 R2 u R2' u' R2"]], ["Fall 10", "L F' U F L'", "", []], ["Fall 11", "y U2 R2 u' R2' u R2", "", ["y' U2 L2' u' L2 u L2'"]], ["Fall 12", "y R' F U' F' R", "", []], ["Fall 13", "y' (L' u' L) U' (L' u L)", "", []], ["Fall 14", "y2 (R u R') U (R u' R')", "", []]]}, {"name": "Kante im falschen Slot – Weiss zur Seite", "cases": [["Fall 1", "R' U' R2 U R'", "", []], ["Fall 2", "y L U L2' U' L", "", []], ["Fall 3", "F D R D' F'", "", ["y' R u R u' R'"]], ["Fall 4", "y F' D' L' D F", "", ["y2 L' u' L' u L"]], ["Fall 5", "y R (F U F') R'", "", ["y2 F (L U L') F'"]], ["Fall 6", "L' (F' U' F) L", "", ["y' F' (R' U' R) F"]], ["Fall 7", "U' (L' U' L) (R U' R')", "", []], ["Fall 8", "U (R U R') (L' U L)", "", []], ["Fall 9", "y U2 L' U' L2 U L2' U' L", "", []], ["Fall 10", "y' U2' R U R2' U' R2 U R'", "", []], ["Fall 11", "(F U2 F') (R U R')", "", ["y L U2 L' F U F'", "y' R U2 R' f R f'"]], ["Fall 12", "y (F' U2 F) (L' U' L)", "", ["R' U2 R F' U' F", "y2 L' U2 L f' L' f"]], ["Fall 13", "U (R U R') (L U L')", "", []], ["Fall 14", "y U' (L' U' L) (R' U' R)", "", []], ["Fall 15", "U' (R U2 R') U' (L U L')", "", []], ["Fall 16", "y U (L' U2 L) U (R' U' R)", "", []], ["Fall 17", "y U (L' U L) (R' U R)", "", []], ["Fall 18", "U' (R U' R') (L U' L')", "", []], ["Fall 19", "U2 F' (L U L') F", "", ["y U2 L' (B U B') L", "y' U2 R' (F U F') R"]], ["Fall 20", "y U2' F (R' U' R) F'", "", ["U2' R (B' U' B) R'", "y2 U2' L (F' U' F) L'"]], ["Fall 21", "y2 f' U L U' f", "", []], ["Fall 22", "y' f U' R' U f'", "", []]]}, {"name": "Ecke im falschen Slot – Ecke im rechten Slot", "cases": [["Fall 1", "U (R U' R') (L' U L)", "", []], ["Fall 2", "y (L' U2 L) U' (L U L')", "", []], ["Fall 3", "y U2 (L' U L) U' (L U2 L')", "", []], ["Fall 4", "U2 (R U' R') U (L' U' L)", "", []], ["Fall 5", "y U' L' U' L2 U2 L'", "", []], ["Fall 6", "y (F' L F L') U' (L U2 L')", "", []], ["Fall 7", "(R U R') U' (L' U L)", "", []], ["Fall 8", "U' (R U R') (F U F')", "", ["y U' (F U F') (L U L')"]], ["Fall 9", "y (S' L S)", "", []], ["Fall 10", "y U (L' U L) U (L U L')", "", []]]}, {"name": "Ecke im falschen Slot – Ecke im linken Slot", "cases": [["Fall 1", "y U' (L' U L) (R U' R')", "", []], ["Fall 2", "(R U2 R') U (R' U' R)", "", []], ["Fall 3", "U2 (R U' R') U (R' U2 R)", "", []], ["Fall 4", "(F R' F' R) U (R' U2 R)", "", []], ["Fall 5", "U R U R2' U2 R", "", []], ["Fall 6", "y U2 (L' U L) U' (R U R')", "", []], ["Fall 7", "(S R' S')", "", []], ["Fall 8", "U (F U' F') (R' U' R)", "", []], ["Fall 9", "y (L' U' L) U (R U' R')", "", []], ["Fall 10", "U' (R U' R') U' (R' U R)", "", []], ["Fall 11", "y U (L' U' L) (F' U' F)", "", []]]}, {"name": "Ecke im falschen Slot – Ecke im gegenüberliegenden Slot", "cases": [["Fall 1", "U' (F' U F) (L U2 L')", "", []], ["Fall 2", "U (R U' R') U (f' L f)", "", []], ["Fall 3", "y U' (L' U L) U' (f R' f')", "", []], ["Fall 4", "y U (F U' F') (R' U2 R)", "", []], ["Fall 5", "(R U' R') (L U2 L')", "", []], ["Fall 6", "(R U R') (f' L f)", "", []], ["Fall 7", "y (L' U' L) (f R' f')", "", []], ["Fall 8", "y (L' U L) (R' U2 R)", "", []], ["Fall 9", "(R U' R') U (L U L')", "", []], ["Fall 10", "(R' F R F') (L U2 L')", "", []], ["Fall 11", "y (L F' L' F) (R' U2 R)", "", []], ["Fall 12", "y (L' U' L) U' (R' U' R)", "", []]]}]},
+ {"id": "f2le", "chip": "F2L", "sub": "Expert", "intro": "Expert F2L: beide Steine stecken in einem Slot (nur die einfachen Fälle).", "groups": [{"name": "Ecke gelöst", "cases": [["Fall 1", "R2 U' R2' U R2", "", ["y2 L2' U' L2 U L2'"]], ["Fall 2", "f' R' U R f", "", ["y R' u' R u R", "y' L' u' L u L"]], ["Fall 3", "y F' R' F2 R F", "", []], ["Fall 4", "y2 f' D' L D f", "", []], ["Fall 5", "y L2' U L2 U' L2'", "", ["y' R2 U R2' U' R2"]], ["Fall 6", "y f L U' L' f'", "", ["L u L' u' L'", "y2 R u R' u' R'"]], ["Fall 7", "F L F2' L' F'", "", []], ["Fall 8", "y' f D R' D' f'", "", []], ["Fall 9", "L2' u' L2 u L2'", "", ["y2 R2 u' R2' u R2"]], ["Fall 10", "(L' u' L) U (L' u L)", "", ["y2 (R' u' R) U (R' u R)"]], ["Fall 11", "y' R2 u R2' u' R2", "", ["y L2' u L2 u' L2'"]], ["Fall 12", "y' (R u R') U' (R u' R')", "", ["y (L u L') U' (L u' L')"]]]}, {"name": "Paar im falschen Slot", "cases": [["Fall 1", "R' F R2 U' R2' F' R", "", []], ["Fall 2", "y L F' L2' U L2 F L'", "", []], ["Fall 3", "L F' L2' U' L2 F L'", "", []], ["Fall 4", "y R' F R2 U R2' F' R", "", []], ["Fall 5", "y (f' L' f) U' (L' U L)", "", []], ["Fall 6", "(f R f') U (R U' R')", "", []], ["Fall 7", "y' (R U R') U' (f R' f')", "", []], ["Fall 8", "y2 (L' U' L) U (f' L f)", "", []], ["Fall 9", "y2 (f R f') (L U2 L')", "", []], ["Fall 10", "y' (f' L' f) (R' U2' R)", "", []], ["Fall 11", "R (L U2 L') R'", "", []], ["Fall 12", "y L' (R' U2 R) L", "", []]]}, {"name": "Kante verdreht, Ecke im Nachbar-Slot", "cases": [["Fall 1", "L F2' L' F U' F", "", ["(L F' L' U' F) U' (R U R')"]], ["Fall 2", "y R' F2 R F' U F'", "", ["y (R' F R U F') U (L' U' L)"]], ["Fall 3", "y (L U' F' L' F) (L' U L)", "", []], ["Fall 4", "(R' U F R F') (R U' R')", "", []], ["Fall 5", "(R' F R U' F') (R U' R')", "", []], ["Fall 6", "y (L F' L' U F) (L' U L)", "", []], ["Fall 7", "y (L' U' L) U (S' L' S)", "", []], ["Fall 8", "(R U R') U' (S R S')", "", []], ["Fall 9", "(L' U L) (M' U R U' r') (R U' R')", "", []], ["Fall 10", "y (R U' R') (M' U' L' U l) (L' U L)", "", []], ["Fall 11", "y (L U F' L' F) U2 (L' U' L)", "", []], ["Fall 12", "(R' U' F R F') U2 (R U R')", "", []], ["Fall 13", "y (L U L') (F U F') U' (L' U L)", "", []], ["Fall 14", "(R' U' R) (F' U' F) U (R U' R')", "", []]]}, {"name": "Weitere einfache Fälle", "cases": [["Fall 1", "(R' F R U' F') U (R U' R')", "", []], ["Fall 2", "y (L F' L' U F) U' (L' U L)", "", []], ["Fall 3", "R U' R2' u' R' u R", "", ["y2 L U' L2' u' L' u L"]], ["Fall 4", "y L' U L2 u L u' L'", "", ["y' R' U R2 u R u' R'"]]]}]},
+ {id:'oll',chip:'OLL',sub:'2-Look',intro:'Orientation of the Last Layer, als 2-Look: zuerst das gelbe Kreuz (3 Algorithmen), dann die gelben Ecken (7 Algorithmen). Gelb = schon richtig orientiert.',ll:'oll',groups:[
    {name:'Kanten',edges:true,cases:[
      ['Dot','F (R U R\' U\') F\' f (R U R\' U\') f\'','Line + L-Shape hintereinander.'],
      ['L-Shape','f (R U R\' U\') f\'',''],
@@ -395,7 +427,8 @@ const ALG_STEPS=[
      ['L (Bowtie)','x (R\' U R D\') (R\' U\' R D)','x = ganzen Würfel kippen, sodass du auf die Unterseite schaust.'],
      ['T (Chameleon)','x (L U R\' U\') (L\' U R U\')','x = ganzen Würfel kippen, sodass du auf die Unterseite schaust.'],
      ['U (Headlights)','R2 D R\' U2 R D\' R\' U2 R\'','']]}]},
- {id:'pll',name:'PLL',intro:'Permutation of the Last Layer, als 2-Look: zuerst die Ecken tauschen (2 Algorithmen), dann die Kanten (4 Algorithmen).',ll:'pll',groups:[
+ {"id": "oll57", "chip": "OLL", "sub": "Alle 57", "ll": "oll", "intro": "Full OLL: alle 57 Fälle in einem Schritt, gruppiert nach Form wie im Video.", "groups": [{"name": "Alle Kanten orientiert", "cases": [["OLL 21", "R U R' U R U' R' U R U2' R'", "", []], ["OLL 22", "R U2' R2' U' R2 U' R2' U2' R", "", []], ["OLL 23", "R2 D R' U2 R D' R' U2 R'", "", []], ["OLL 24", "r U R' U' r' F R F'", "", []], ["OLL 25", "F R' F' r U R U' r'", "", []], ["OLL 26", "R U2' R' U' R U' R'", "", []], ["OLL 27", "R U R' U R U2 R'", "", []]]}, {"name": "Alle Ecken orientiert", "cases": [["OLL 28", "r U R' U' r' R U R U' R'", "", []], ["OLL 57", "R U R' U' M' U R U' r'", "", []]]}, {"name": "T-Formen", "cases": [["OLL 33", "R U R' U' R' F R F'", "", []], ["OLL 45", "F R U R' U' F'", "", []]]}, {"name": "W-Formen", "cases": [["OLL 36", "L' U' L U' L' U L U L F' L' F", "", []], ["OLL 38", "R U R' U R U' R' U' R' F R F'", "", []]]}, {"name": "Quadrat-Formen", "cases": [["OLL 5", "l' U2 L U L' U l", "", []], ["OLL 6", "r U2' R' U' R U' r'", "", []]]}, {"name": "P-Formen", "cases": [["OLL 31", "R' U' F U R U' R' F' R", "", []], ["OLL 32", "L U F' U' L' U L F L'", "", []], ["OLL 43", "R' U' F' U F R", "", []], ["OLL 44", "F U R U' R' F'", "", []]]}, {"name": "Fisch-Formen", "cases": [["OLL 9", "R U R' U' R' F R2 U R' U' F'", "", []], ["OLL 10", "r R2' U2 R U R' U R U R r'", "", []], ["OLL 35", "R U2' R2' F R F' R U2' R'", "", []], ["OLL 37", "F R' F' R U R U' R'", "", []]]}, {"name": "C-Formen", "cases": [["OLL 34", "f R f' U' r' U' R U M'", "", []], ["OLL 46", "R' U' R' F R F' U R", "", []]]}, {"name": "Kleine Blitze", "cases": [["OLL 7", "r U R' U R U2' r'", "", []], ["OLL 8", "l' U' L U' L' U2 l", "", []], ["OLL 11", "S' U2 R U R' U R U2' R' S", "", []], ["OLL 12", "M' R' U' R U' R' U2 R U' R r'", "", []]]}, {"name": "Grosse Blitze", "cases": [["OLL 39", "f' L F L' U' L' U L S", "", []], ["OLL 40", "f R' F' R U R U' R' S'", "", []]]}, {"name": "Kleine L-Formen", "cases": [["OLL 47", "F R' F' R U2 R U' R' U R U2 R'", "", []], ["OLL 48", "F R U R' U' R U R' U' F'", "", []], ["OLL 49", "r U' r2' U r2 U r2' U' r", "", []], ["OLL 50", "l' U l2 U' l2' U' l2 U l'", "", []], ["OLL 53", "l' U' L U' L' U L U' L' U2 l", "", []], ["OLL 54", "r U R' U R U' R' U R U2 r'", "", []]]}, {"name": "Springer-Formen", "cases": [["OLL 13", "F U R U' R2' F' R U R U' R'", "", []], ["OLL 14", "R' F R U R' F' R F U' F'", "", []], ["OLL 15", "l' U' l L' U' L U l' U l", "", []], ["OLL 16", "r U r' R U R' U' r U' r'", "", []]]}, {"name": "I-Formen", "cases": [["OLL 51", "F U R U' R' U R U' R' F'", "", []], ["OLL 52", "R' F' U' F U' R U R' U R", "", []], ["OLL 55", "R' F U R U' R2' F' R2 U R' U' R", "", []], ["OLL 56", "r U r' U R U' R' U R U' M' U' r'", "", []]]}, {"name": "Kaktus / Awkward", "cases": [["OLL 29", "l D l' U l D' l2' U l U' l' U' l", "", []], ["OLL 30", "r' D' r U' r' D r2 U' r' U r U r'", "", []], ["OLL 41", "R U R' U R U2 R' F R U R' U' F'", "", []], ["OLL 42", "R' F R F' R' F R F' R U R' U' R U R'", "", []]]}, {"name": "Keine Kante orientiert", "cases": [["OLL 1", "R U2' R2' F R F' U2' R' F R F'", "", []], ["OLL 2", "L F L' U2 R U2' R' U2 L F' L'", "", []], ["OLL 3", "r' R2 U R' U r U2' r' U M'", "", []], ["OLL 4", "l L2' U' L U' l' U2 l U' M'", "", []], ["OLL 17", "F R' F' R2 r' U R U' R' U' M'", "", []], ["OLL 18", "r U R' U R U2' r2 U' R U' R' U2' r", "", []], ["OLL 19", "r' R U R U R' U' M' R' F R F'", "", []], ["OLL 20", "r U R' U' M2 U R U' R' U' M'", "", []]]}]},
+ {id:'pll',chip:'PLL',sub:'2-Look',intro:'Permutation of the Last Layer, als 2-Look: zuerst die Ecken tauschen (2 Algorithmen), dann die Kanten (4 Algorithmen).',ll:'pll',groups:[
    {name:'Ecken',cases:[
      ['Diagonal Corner Swap','(F R U\' R\' U\' R U R\' F\') (R U R\' U\' R\' F R F\')',''],
      ['Adjacent Corner Swap','(R U R\' U\' R\' F) R2 (U\' R\' U\' R U R\' F\')','']]},
@@ -405,6 +438,8 @@ const ALG_STEPS=[
    {name:'4 Kanten',cases:[
      ['4 Kanten 1 (H)','M2 U\' M2 U2 M2 U\' M2',''],
      ['4 Kanten 2 (Z)','M\' U\' M2 U\' M2 U\' M\' U2 M2','M\' = mittlere Schicht nach oben drehen.']]}]}
+,
+ {"id": "pll21", "chip": "PLL", "sub": "Alle 21", "ll": "pll", "intro": "Full PLL: alle 21 Fälle in einem Schritt, gruppiert nach Art des Tauschs. Falls nötig steht dabei, wie du am Ende noch die oberste Schicht drehen musst (AUF).", "groups": [{"name": "Nur Kanten", "cases": [["Ua-Perm", "R U' R U R U R U' R' U' R2", "", ["M2 U M U2 M' U M2"]], ["Ub-Perm", "R2 U R U R' U' R' U' R' U R'", "", ["M2 U' M U2 M' U' M2"]], ["H-Perm", "M2 U' M2 U2 M2 U' M2", "", []], ["Z-Perm", "M' U' M2 U' M2 U' M' U2 M2", "", []]]}, {"name": "Nur Ecken", "cases": [["Aa-Perm", "x L2 D2 L' U' L D2 L' U L'", "", []], ["Ab-Perm", "x' L2 D2 L U L' D2 L U' L", "", []], ["E-Perm", "x' L' U L D' L' U' L D L' U' L D' L' U L D", "", []]]}, {"name": "Benachbarte Ecken tauschen", "cases": [["T-Perm", "R U R' U' R' F R2 U' R' U' R U R' F'", "", []], ["F-Perm", "R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R", "", []], ["Ja-Perm", "x R2 F R F' R U2 r' U r U2 x'", "", []], ["Jb-Perm", "R U R' F' R U R' U' R' F R2 U' R'", "", []], ["Ra-Perm", "R U' R' U' R U R D R' U' R D' R' U2 R'", "", []], ["Rb-Perm", "R2 F R U R U' R' F' R U2 R' U2 R", "", []], ["Ga-Perm", "R2 U R' U R' U' R U' R2 U' D R' U R D'", "", []], ["Gb-Perm", "R' U' R U D' R2 U R' U R U' R U' R2 D", "", []], ["Gc-Perm", "R2 U' R U' R U R' U R2 U D' R U' R' D", "", []], ["Gd-Perm", "R U R' U' D R2 U' R U' R' U R' U R2 D'", "", []]]}, {"name": "Diagonale Ecken tauschen", "cases": [["V-Perm", "R' U R' U' y R' F' R2 U' R' U R' F R F", "", []], ["Y-Perm", "F R U' R' U' R U R' F' R U R' U' R' F R F'", "", []], ["Na-Perm", "R U R' U R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'", "", []], ["Nb-Perm", "R' U R U' R' F' U' F R U R' F R' F' R U' R", "", []]]}]}
 ];
 
 // ---------- Algorithmen-Seite ----------
@@ -422,35 +457,173 @@ function llSvg(alg,mode){
     q.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(w,h)/3.5}" fill="${col(s)}"/>`)}
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="${o-2}" y="${o-2}" width="${3*c+2*g+4}" height="${3*c+2*g+4}" rx="5" fill="#16181d"/>${q.join('')}</svg>`;
 }
-function f2lSvg(alg){
-  const cs=caseState(alg),k=13.2,P=(x,y,z)=>[50+(x-z)*0.866*k,50-y*k+(x+z)*0.5*k].map(v=>v.toFixed(2)).join(',');
-  const pair=s=>isEq(s.op,[1,0,1])||isEq(s.op,[1,-1,1]);
-  let out=`<polygon points="${[P(-1.5,1.5,-1.5),P(1.5,1.5,-1.5),P(1.5,1.5,1.5)].join(' ')} ${P(1.5,-1.5,1.5)} ${P(-1.5,-1.5,1.5)} ${P(-1.5,1.5,1.5)}" fill="#16181d" stroke="#16181d" stroke-width="2" stroke-linejoin="round"/>`;
+function f2lView(cs,back){
+  const k=13.2,P=(x,y,z)=>[50+(x-z)*0.866*k,50-y*k+(x+z)*0.5*k].map(v=>v.toFixed(2)).join(',');
+  if(back)cs=cs.map(s=>({...s,p:[-s.p[0],s.p[1],-s.p[2]],n:[-s.n[0],s.n[1],-s.n[2]]}));
+  let out=`<polygon points="${P(-1.5,1.5,-1.5)} ${P(1.5,1.5,-1.5)} ${P(1.5,1.5,1.5)} ${P(1.5,-1.5,1.5)} ${P(-1.5,-1.5,1.5)} ${P(-1.5,1.5,1.5)}" fill="#16181d" stroke="#16181d" stroke-width="2" stroke-linejoin="round"/>`;
   for(const s of cs){const n=s.n;if(!(n[1]===1||n[2]===1||n[0]===1))continue;
     const cen=s.p.map((v,i)=>v+n[i]*0.5),ax=[0,1,2].filter(i=>n[i]===0),d=0.42,pts=[];
     for(const [a,b] of [[1,1],[1,-1],[-1,-1],[-1,1]]){const v=cen.slice();v[ax[0]]+=a*d;v[ax[1]]+=b*d;pts.push(P(...v))}
-    const fill=(s.op[1]===1&&!pair(s))?'var(--g)':CUBE_COL[s.c];
+    const fill=s.op[1]===1?'var(--g)':CUBE_COL[s.c];
     out+=`<polygon points="${pts.join(' ')}" fill="${fill}" stroke="${fill}" stroke-width="1.2" stroke-linejoin="round"/>`}
   return `<svg viewBox="0 0 100 100" aria-hidden="true">${out}</svg>`;
 }
-let algStep='oll';
+function f2lSvg(alg){
+  const cs=caseState(alg),solved=s=>isEq(s.p,s.op)&&isEq(s.n,s.on);
+  // hinterer linker Slot betroffen? Dann zusätzlich Ansicht von hinten
+  const bl=cs.some(s=>s.op[1]<1&&!solved(s)&&((s.p[0]===-1&&s.p[2]===-1&&s.p[1]<1)||(s.op[0]===-1&&s.op[2]===-1)));
+  return f2lView(cs,false)+(bl?`<div class="back">${f2lView(cs,true)}<span>von hinten</span></div>`:'');
+}
+
+// ---------- Notation: animierte Züge ----------
+const NOTA=[
+ {name:'Grundregeln',rules:[
+  '<b>R L U D F B</b> = rechte, linke, obere, untere, vordere, hintere Seite um eine Vierteldrehung drehen.',
+  'Ohne Zusatz immer <b>im Uhrzeigersinn</b> – und zwar so, als würdest du direkt auf diese Seite schauen. Bei L, D und B also von links, unten bzw. hinten gesehen.',
+  '<b>\'</b> (z.B. R\') = gegen den Uhrzeigersinn.  <b>2</b> (z.B. R2) = zweimal, also eine halbe Drehung; die Richtung ist egal.',
+  '<b>Kleinbuchstaben</b> (r, l, u, f) oder <b>w</b> (Rw) = die Seite zusammen mit der mittleren Schicht drehen.',
+  '<b>M E S</b> = nur eine mittlere Schicht drehen. <b>x y z</b> = den ganzen Würfel in der Hand drehen.',
+  '<b>( )</b> fasst Züge nur zum besseren Merken zusammen. <b>(…)3</b> heisst: Klammer dreimal ausführen.',
+  'Tippe auf ein Beispiel, um den Zug langsam abzuspielen. Gelb ist oben, Grün vorne.']},
+ {name:'Äussere Seiten',moves:[
+  ['R','Rechte Seite im Uhrzeigersinn: Die Vorderseite der rechten Spalte geht nach oben.'],
+  ["R'",'Rechte Seite gegen den Uhrzeigersinn: Die rechte Spalte geht nach unten.'],
+  ['L','Linke Seite im Uhrzeigersinn (von links gesehen): Die linke Spalte geht vorne nach unten.'],
+  ["L'",'Linke Spalte geht vorne nach oben.'],
+  ['U','Oberseite im Uhrzeigersinn: Die vordere Reihe geht nach links.'],
+  ["U'",'Die vordere Reihe geht nach rechts.'],
+  ['F','Vorderseite im Uhrzeigersinn: Die Oberseite der vorderen Schicht geht nach rechts.'],
+  ["F'",'Vorderseite gegen den Uhrzeigersinn.'],
+  ['D','Unterseite im Uhrzeigersinn (von unten gesehen): Die vordere Reihe geht nach rechts.'],
+  ["D'",'Die untere vordere Reihe geht nach links.'],
+  ['B','Rückseite im Uhrzeigersinn (von hinten gesehen): Oben geht die Reihe nach links.'],
+  ["B'",'Rückseite gegen den Uhrzeigersinn.']]},
+ {name:'Doppelte Züge',moves:[
+  ['R2','Rechte Seite halb herum (zweimal R). Die Richtung ist egal.'],
+  ['U2','Oberseite halb herum (zweimal U). Funktioniert bei allen Seiten gleich.']]},
+ {name:'Zwei Schichten (breite Züge)',moves:[
+  ['r','Wie R, aber zusammen mit der mittleren Schicht. Auch «Rw» geschrieben.'],
+  ['l','Wie L, zusammen mit der mittleren Schicht.'],
+  ['u','Wie U, zusammen mit der mittleren Schicht.'],
+  ['f','Wie F, zusammen mit der mittleren Schicht.']]},
+ {name:'Mittlere Schichten',moves:[
+  ['M','Mittlere Schicht zwischen R und L, dreht wie L: vorne nach unten.'],
+  ["M'",'Mittlere Schicht vorne nach oben.'],
+  ['E','Mittlere Schicht zwischen U und D, dreht wie D: vorne nach rechts.'],
+  ['S','Mittlere Schicht zwischen F und B, dreht wie F: oben nach rechts.']]},
+ {name:'Ganzer Würfel',moves:[
+  ['x','Ganzen Würfel kippen wie R: Die Vorderseite geht nach oben, du schaust danach auf die bisherige Unterseite.'],
+  ["x'",'Ganzen Würfel kippen wie R\': Die Oberseite kommt nach vorne.'],
+  ['y','Ganzen Würfel drehen wie U: Die Vorderseite geht nach links, die rechte Seite kommt nach vorne.'],
+  ["y'",'Wie U\': Die linke Seite kommt nach vorne.'],
+  ['z','Ganzen Würfel drehen wie F: Die Oberseite geht nach rechts.'],
+  ["z'",'Wie F\': Die Oberseite geht nach links.']]}];
+function rotC(v,ax,a){const c=Math.cos(a),s=Math.sin(a);let [x,y,z]=v;if(ax===0)[y,z]=[y*c-z*s,y*s+z*c];else if(ax===1)[z,x]=[z*c-x*s,z*s+x*c];else[x,y]=[x*c-y*s,x*s+y*c];return [x,y,z]}
+function cubeSvg(st,mv,t){
+  let ax=0,sel=()=>false,ang=0;
+  if(mv){const [f,k]=mv,m=MOVES[f];ax=m[0];sel=m[1];ang=m[2]*k*t*Math.PI/2}
+  const kk=12.5,P=([x,y,z])=>[50+(x-z)*0.866*kk,50-y*kk+(x+z)*0.5*kk],depth=([x,y,z])=>x+y+z;
+  const faces=[],fmt=pts=>pts.map(q=>q[0].toFixed(2)+','+q[1].toFixed(2)).join(' '),map={};
+  for(const s of st)map[s.p.join()+'|'+s.n.join()]=s.c;
+  for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){if(!x&&!y&&!z)continue;const p=[x,y,z],mov=sel(p[ax]),tr=v=>mov?rotC(v,ax,ang):v;
+    for(const n of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){
+      if(depth(tr(n))<=0.001)continue;const a2=[0,1,2].filter(i=>n[i]===0),cen=p.map((u,i)=>u+n[i]*0.5);
+      const quad=d=>[[1,1],[1,-1],[-1,-1],[-1,1]].map(([a,b])=>{const v=cen.slice();v[a2[0]]+=a*d;v[a2[1]]+=b*d;return P(tr(v))});
+      const c=map[p.join()+'|'+n.join()];
+      let svg=`<polygon points="${fmt(quad(0.5))}" fill="#16181d" stroke="#16181d" stroke-width=".6" stroke-linejoin="round"/>`;
+      if(c)svg+=`<polygon points="${fmt(quad(0.41))}" fill="${CUBE_COL[c]}" stroke="${CUBE_COL[c]}" stroke-width="1" stroke-linejoin="round"/>`;
+      faces.push({d:depth(tr(cen)),svg})}}
+  faces.sort((a,b)=>a.d-b.d);
+  return `<svg viewBox="-6 -6 112 112" aria-hidden="true">${faces.map(f=>f.svg).join('')}</svg>`;
+}
+const SOLVED=solvedCube();
+function moveSvg(mv,t){return cubeSvg(SOLVED,parseAlg(mv)[0],t)}
+function renderNota(){
+  let h='';
+  for(const g of NOTA){h+=`<h3>${esc(g.name)}</h3>`;
+    if(g.rules)h+=`<ul class="rules">${g.rules.map(r=>`<li>${r}</li>`).join('')}</ul>`;
+    if(g.moves)h+=`<div class="nota">${g.moves.map(([m,d])=>`<div class="mv" data-m="${esc(m)}" role="button" tabindex="0" aria-label="Zug ${esc(m)} abspielen">${moveSvg(m,0)}<div><b>${esc(m)}</b><p>${esc(d)}</p></div></div>`).join('')}</div>`}
+  $('algBody').innerHTML=h;
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)startLoops();
+}
+const anim=new Map();
+function playMove(el,loop){
+  const m=el.dataset.m;if(anim.get(el)?.busy)return;const a={busy:true};anim.set(el,a);let t0=performance.now();
+  const step=now=>{if(!el.isConnected){anim.delete(el);return}const e=now-t0,dur=900;
+    const t=Math.min(1,e/dur),ease=t<.5?2*t*t:1-(-2*t+2)**2/2;el.querySelector('svg').outerHTML=moveSvg(m,ease);
+    if(t<1)requestAnimationFrame(step);else setTimeout(()=>{if(!el.isConnected)return;el.querySelector('svg').outerHTML=moveSvg(m,0);a.busy=false;if(loop&&el.dataset.vis)setTimeout(()=>el.dataset.vis&&playMove(el,true),500)},900)};
+  requestAnimationFrame(step);
+}
+let io=null;
+function startLoops(){io?.disconnect();io=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting){e.target.dataset.vis=1;playMove(e.target,true)}else delete e.target.dataset.vis}},{threshold:.6});document.querySelectorAll('.mv').forEach(el=>io.observe(el))}
+$('algBody').addEventListener('click',e=>{const el=e.target.closest('.mv');if(el)playMove(el,false)});
+let algChip='OLL',algSub={};
+function curStep(){const list=ALG_STEPS.filter(x=>x.chip===algChip);return list.find(x=>x.sub===algSub[algChip])||list[0]}
 function renderAlgs(){
-  $('stepSeg').innerHTML=ALG_STEPS.map(st=>`<button data-s="${st.id}" aria-pressed="${st.id===algStep}">${st.name}</button>`).join('');
-  const st=ALG_STEPS.find(x=>x.id===algStep),L=S.learned||{};
+  if(algChip==='Notation'){io?.disconnect();}
+  const chips=['Notation',...new Set(ALG_STEPS.map(x=>x.chip))];$('stepSeg').innerHTML=chips.map(c=>`<button data-c="${c}" aria-pressed="${c===algChip}">${c}</button>`).join('');
+  if(algChip==='Notation'){$('subSeg').innerHTML='';renderNota();return}
+  io?.disconnect();const st=curStep(),subs=ALG_STEPS.filter(x=>x.chip===algChip);
+  $('stepSeg').innerHTML=chips.map(c=>`<button data-c="${c}" aria-pressed="${c===algChip}">${c}</button>`).join('');
+  $('subSeg').innerHTML=subs.length>1?subs.map(x=>`<button data-s="${x.id}" aria-pressed="${x===st}">${esc(x.sub)}</button>`).join(''):'';
+  const L=S.learned||{},isF2L=st.chip==='F2L';
   let h=`<p class="intro">${esc(st.intro)}</p>`;
   if(st.tips)h+=`<ul class="tips">${st.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
   for(const g of st.groups||[]){
     const done=g.cases.filter(c=>L[st.id+':'+c[0]]).length;
     h+=`<h3>${esc(g.name)}<span class="cnt">${done}/${g.cases.length} gelernt</span></h3><div class="cases">`;
-    h+=g.cases.map(([n,a,hint])=>{const key=st.id+':'+n,svgc=st.id==='f2l'?f2lSvg(a):llSvg(a,st.id==='pll'?'pll':g.edges?'edges':'oll');
-      return `<div class="case${L[key]?' done':''}">${svgc}<div><b>${esc(n)}</b><div class="alg">${esc(a)}</div>${hint?`<div class="hint">${esc(hint)}</div>`:''}<div class="setup" hidden>Fall aufbauen (vom gelösten Würfel): <b>${esc(invStr(a))}</b></div><label><input type="checkbox" data-k="${esc(key)}"${L[key]?' checked':''}>gelernt</label> <button class="sbtn" type="button">Fall aufbauen</button></div></div>`}).join('');
+    h+=g.cases.map(([n,a,hint,alts])=>{const auf=st.ll==='pll'?pllAuf(a):'',full=auf?a+' '+auf:a;if(auf)hint=(hint?hint+' ':'')+'Am Ende noch '+auf+' drehen (AUF).';const key=st.id+':'+n,pic=isF2L?f2lSvg(a):llSvg(full,st.ll==='pll'?'pll':g.edges?'edges':'oll');
+      const alt=alts&&alts.length?`<div class="alts">Alternativen:${alts.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'';
+      return `<div class="case${L[key]?' done':''}"><div class="pics">${pic}</div><div><b>${esc(n)}</b><div class="alg">${esc(a)}</div>${hint?`<div class="hint">${esc(hint)}</div>`:''}${alt}<div class="setup" hidden>Fall aufbauen (vom gelösten Würfel): <b>${esc(invStr(full))}</b></div><label><input type="checkbox" data-k="${esc(key)}"${L[key]?' checked':''}>gelernt</label> <button class="pbtn" type="button" data-a="${esc(a)}" data-auf="${esc(auf)}" data-n="${esc(n)}">▶ Abspielen</button> <button class="sbtn" type="button">Fall aufbauen</button></div></div>`}).join('');
     h+='</div>';
   }
   $('algBody').innerHTML=h;
 }
+$('subSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;algSub[algChip]=ALG_STEPS.find(x=>x.id===b.dataset.s).sub;renderAlgs()});
 $('algBody').addEventListener('click',e=>{const b=e.target.closest('.sbtn');if(!b)return;const d=b.parentElement.querySelector('.setup');d.hidden=!d.hidden;b.textContent=d.hidden?'Fall aufbauen':'Ausblenden'});
-$('stepSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;algStep=b.dataset.s;renderAlgs()});
+$('stepSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;algChip=b.dataset.c;renderAlgs()});
 $('algBody').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;S.learned=S.learned||{};if(e.target.checked)S.learned[k]=1;else delete S.learned[k];save();renderAlgs()});
+
+
+// ---------- Algorithmus-Player ----------
+const PL={moves:[],labels:[],states:[],i:0,playing:false,anim:false,dur:650,timer:0};
+const mvLabel=([f,k])=>f+(k===2?'2':k<0?"'":'');
+function openPlayer(name,alg,auf){
+  const full=auf?alg+' '+auf:alg;
+  PL.moves=parseAlg(alg);if(auf)PL.moves=PL.moves.concat(parseAlg(auf));
+  PL.labels=PL.moves.map(mvLabel);PL.aufFrom=auf?PL.moves.length-parseAlg(auf).length:-1;
+  const st0=caseState(full);PL.states=[st0];
+  for(const m of PL.moves){const c=PL.states[PL.states.length-1].map(s=>({...s,p:s.p.slice(),n:s.n.slice()}));PL.states.push(applyMoves(c,[m]))}
+  PL.i=0;PL.playing=false;$('pTitle').textContent=name;
+  $('pMoves').innerHTML=PL.labels.map((l,i)=>`<button data-i="${i}"${i>=PL.aufFrom&&PL.aufFrom>=0?' title="AUF"':''}>${esc(l)}</button>`).join('');
+  $('player').hidden=false;document.body.style.overflow='hidden';plDraw();
+}
+function plDraw(mv,t){
+  $('pCube').innerHTML=cubeSvg(PL.states[PL.i],mv||null,t||0);
+  [...$('pMoves').children].forEach((b,i)=>{b.className=i<PL.i?'done':i===PL.i&&(PL.playing||mv)?'cur':''});
+  const n=PL.moves.length;
+  $('pInfo').textContent=PL.i>=n?'Fertig – gelöst!':PL.i===0&&!PL.playing?'Ausgangslage. Drücke Play oder tippe auf einen Zug.':`Zug ${PL.i+1} von ${n}: ${PL.labels[PL.i]}${PL.i>=PL.aufFrom&&PL.aufFrom>=0?' (AUF)':''}`;
+  $('pPlay').textContent=PL.playing?'❚❚ Pause':PL.i>=n?'Nochmal':'▶ Play';
+}
+function plStep(then){
+  if(PL.i>=PL.moves.length||PL.anim)return;PL.anim=true;const mv=PL.moves[PL.i],t0=performance.now(),dur=PL.dur;
+  const f=now=>{if($('player').hidden){PL.anim=false;return}const t=Math.min(1,(now-t0)/dur),e=t<.5?2*t*t:1-(-2*t+2)**2/2;plDraw(mv,e);
+    if(t<1)requestAnimationFrame(f);else{PL.i++;PL.anim=false;plDraw();then&&then()}};
+  requestAnimationFrame(f);
+}
+function plLoop(){if(!PL.playing)return;if(PL.i>=PL.moves.length){PL.playing=false;plDraw();return}plStep(()=>{PL.timer=setTimeout(plLoop,PL.dur*0.25)})}
+function plStop(){PL.playing=false;clearTimeout(PL.timer)}
+$('pPlay').addEventListener('click',()=>{if(PL.playing){plStop();plDraw();return}if(PL.i>=PL.moves.length)PL.i=0;PL.playing=true;plDraw();plLoop()});
+$('pNext').addEventListener('click',()=>{plStop();plStep()});
+$('pBack').addEventListener('click',()=>{if(PL.anim)return;plStop();if(PL.i>0)PL.i--;plDraw()});
+$('pReset').addEventListener('click',()=>{if(PL.anim)return;plStop();PL.i=0;plDraw()});
+$('pMoves').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||PL.anim)return;plStop();PL.i=+b.dataset.i;plDraw();plStep()});
+$('pSpeed').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;PL.dur=+b.dataset.v;[...$('pSpeed').children].forEach(x=>x.setAttribute('aria-pressed',x===b))});
+function closePlayer(){plStop();$('player').hidden=true;document.body.style.overflow=''}
+$('pClose').addEventListener('click',closePlayer);
+$('player').addEventListener('click',e=>{if(e.target.id==='player')closePlayer()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('player').hidden)closePlayer()});
+$('algBody').addEventListener('click',e=>{const b=e.target.closest('.pbtn');if(b)openPlayer(b.dataset.n,b.dataset.a,b.dataset.auf);const pic=e.target.closest('.case .pics');if(pic){const pb=pic.parentElement.querySelector('.pbtn');pb&&pb.click()}});
 
 // ---------- Tabs ----------
 function tab(v){for(const [k,id,b] of [['timer','timerView','tabTimer'],['stats','statsView','tabStats'],['algs','algView','tabAlgs']]){$(id).hidden=k!==v;$(b).setAttribute('aria-pressed',k===v)}if(v==='stats')renderStats();if(v==='algs')renderAlgs();window.scrollTo(0,0)}
