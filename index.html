@@ -197,6 +197,8 @@ textarea{width:100%;min-height:90px;font-size:16px;border:1px solid var(--line);
 .bplay{min-height:44px;padding:0 16px;border-radius:12px;background:var(--go);color:#0b1a10;font-weight:800}
 .bnav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 6px}
 .bnav button{min-height:48px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:800}
+.btitle{display:flex;align-items:center;justify-content:space-between;gap:10px}.btitle h3{margin:4px 0 10px}
+.brst{flex:none;white-space:nowrap;min-height:32px;padding:0 2px;font-size:13px;font-weight:700;color:var(--blue)}
 .bnav button:last-child{background:var(--acc);border-color:var(--acc);color:#111418}.bnav button:disabled{opacity:.35}
 
 .nota{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}
@@ -673,15 +675,16 @@ function playBeg(){const st=BEG[S.beg|0],c=st.cases[begCase];openPlayer(c.n,c.a,
 function renderBeg(){
   const i=Math.max(0,Math.min(BEG.length-1,S.beg|0)),st=BEG[i];
   let h=`<div class="beg"><div class="bprog"><span>Schritt ${i} von ${BEG.length-1}</span><div class="dots">${BEG.map((_,k)=>`<i class="${k<i?'d':k===i?'c':''}"></i>`).join('')}</div></div>
-   <h3>${esc(st.t)}</h3><div class="ba"><figure>${st.before()}<figcaption>Vorher<br><span>${esc(st.bcap)}</span></figcaption></figure><div class="arr" aria-hidden="true">→</div><figure class="aft">${st.goal()}<figcaption>Nachher<br><span>${esc(st.acap)}</span></figcaption></figure></div><p class="cap">${esc(st.cap)}</p>${st.p.map(x=>`<p>${esc(x)}</p>`).join('')}`;
+   <div class="btitle"><h3>${esc(st.t)}</h3>${i>0?'<button class="brst" data-restart>⟲ Neu starten</button>':''}</div><div class="ba"><figure>${st.before()}<figcaption>Vorher<br><span>${esc(st.bcap)}</span></figcaption></figure><div class="arr" aria-hidden="true">→</div><figure class="aft">${st.goal()}<figcaption>Nachher<br><span>${esc(st.acap)}</span></figcaption></figure></div><p class="cap">${esc(st.cap)}</p>${st.p.map(x=>`<p>${esc(x)}</p>`).join('')}`;
   if(st.cases){h+=`<h4>Welcher Fall liegt bei dir vor?</h4><div class="bcases">${st.cases.map((c,k)=>`<button data-b="${k}" aria-pressed="${k===begCase}">${c.img()}<span>${esc(c.n)}</span></button>`).join('')}</div>`;
     if(begCase>=0&&st.cases[begCase]){const c=st.cases[begCase];h+=`<div class="bsel"><b>${esc(c.n)}</b><div class="alg">${esc(c.a)}</div>${c.note?`<p class="hint">${esc(c.note)}</p>`:''}<button class="bplay" type="button">▶ Abspielen</button></div>`}}
   if(st.tips)h+=`<ul class="tips">${st.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
-  h+=`<div class="bnav"><button data-go="-1"${i===0?' disabled':''}>◀ Zurück</button><button data-go="1"${i===BEG.length-1?' disabled':''}>Weiter ▶</button></div></div>`;
+  h+=`<div class="bnav"><button data-go="-1"${i===0?' disabled':''}>◀ Zurück</button>${i===BEG.length-1?'<button data-restart>⟲ Neu starten</button>':'<button data-go="1">Weiter ▶</button>'}</div></div>`;
   $('algBody').innerHTML=h;
 }
 $('algBody').addEventListener('click',e=>{
   if(algChip!=='Anfänger')return;
+  if(e.target.closest('[data-restart]')){S.beg=0;save();begCase=-1;renderBeg();$('algView').scrollIntoView();return}
   const go=e.target.closest('[data-go]');if(go){S.beg=Math.max(0,Math.min(BEG.length-1,(S.beg|0)+ +go.dataset.go));save();begCase=-1;renderBeg();$('algView').scrollIntoView();return}
   const cb=e.target.closest('[data-b]');if(cb){begCase=+cb.dataset.b;renderBeg();playBeg();return}
   if(e.target.closest('.bplay'))playBeg();
