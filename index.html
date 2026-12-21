@@ -226,6 +226,7 @@ textarea{width:100%;min-height:90px;font-size:16px;border:1px solid var(--line);
 
 .chips.sub{margin-top:-4px}.chips.sub:empty{display:none}.chips.sub button{min-height:36px;font-size:14px}
 .chips.sub button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pbl2{display:flex;flex-direction:column;gap:4px}.pbl2 svg{width:84px!important;height:auto!important}
 .pics{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
 .back{display:flex;flex-direction:column;align-items:center}.back svg{width:60px!important;height:60px!important}.back span{font-size:11px;color:var(--mute)}
 .alts{font-size:13px;color:var(--mute);margin:2px 0 4px}.alts span{display:block;color:var(--ink);font-weight:600;-webkit-user-select:text;user-select:text}
@@ -529,16 +530,16 @@ function llStateSvg(cs,mode,marks){
     q.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(w,h)/3.5}" fill="${col(s)}"/>`);}
   return `<svg viewBox="0 0 100 108" aria-hidden="true"><rect x="${o-2}" y="${o-2}" width="${3*c+2*g+4}" height="${3*c+2*g+4}" rx="5" fill="#16181d"/>${q.join('')}${ring.join('')}<text x="50" y="105" text-anchor="middle" font-size="8.5" font-weight="800" fill="currentColor" opacity=".7">▼ vorne</text></svg>`;
 }
-function llStateSvg2(cs,mode){
+function llStateSvg2(cs,mode,ly,lab){ly=ly||1;
   const o=19,c=30,g=2,q=[];const col=s=>{if(mode==='pll'||mode==='pllc')return CUBE_COL[s.c];if(s.c!=='U')return 'var(--g)';return CUBE_COL.U};
-  for(const s of cs){if(s.p[1]!==1||!s.p[0]||!s.p[2])continue;const i=(s.p[0]+1)/2,j=(s.p[2]+1)/2;let x,y,w=c,h=c;
-    if(s.n[1]===1){x=o+i*(c+g);y=o+j*(c+g)}
+  for(const s of cs){if(s.p[1]!==ly||!s.p[0]||!s.p[2])continue;const i=(s.p[0]+1)/2,j=(s.p[2]+1)/2;let x,y,w=c,h=c;
+    if(s.n[1]===ly){x=o+i*(c+g);y=o+j*(c+g)}
     else if(s.n[2]===1){x=o+i*(c+g);y=o+2*c+g+3;h=8}
     else if(s.n[2]===-1){x=o+i*(c+g);y=o-11;h=8}
     else if(s.n[0]===1){x=o+2*c+g+3;y=o+j*(c+g);w=8}
     else{x=o-11;y=o+j*(c+g);w=8}
     q.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(w,h)/3.5}" fill="${col(s)}"/>`)}
-  return `<svg viewBox="0 0 100 108" aria-hidden="true"><rect x="${o-2}" y="${o-2}" width="${2*c+g+4}" height="${2*c+g+4}" rx="5" fill="#16181d"/>${q.join('')}<text x="50" y="105" text-anchor="middle" font-size="8.5" font-weight="800" fill="currentColor" opacity=".7">▼ vorne</text></svg>`;
+  return `<svg viewBox="0 0 100 108" aria-hidden="true"><rect x="${o-2}" y="${o-2}" width="${2*c+g+4}" height="${2*c+g+4}" rx="5" fill="#16181d"/>${q.join('')}<text x="50" y="105" text-anchor="middle" font-size="8.5" font-weight="800" fill="currentColor" opacity=".7">${lab||'▼ vorne'}</text></svg>`;
 }
 function f2lView(cs,back){
   const k=13.2,P=(x,y,z)=>[50+(x-z)*0.866*k,50-y*k+(x+z)*0.5*k].map(v=>v.toFixed(2)).join(',');
@@ -750,7 +751,7 @@ const ALG2=[
   tips:['Plane die ganze Fläche während der Inspektion – sie braucht meist nur 4 bis 6 Züge.','Baue zuerst zwei weisse Ecken nebeneinander und füge dann die anderen zwei ein.','Löse die Fläche direkt unten, dann kannst du ohne Umgreifen mit OLL weitermachen.']},
  {id:'o2oll',chip:'OLL',ll:'oll',intro:'Ortega-Methode, Schritt 2: Oben alles gelb in einem Algorithmus. Es sind dieselben 7 Fälle wie bei den gelben Ecken im 2-Look-OLL des 3x3.',groups:[
    {name:'Alle 7 Fälle',cases:[['Sune',"R U R' U R U2 R'",''],['Antisune',"L' U' L U' L' U2 L",''],['H',"F (R U R' U')3 F'",''],['Pi',"R U2 (R2 U' R2 U' R2) U2 R",''],['U (Headlights)',"R2 D R' U2 R D' R' U2 R'",''],['T (Chameleon)',"x (L U R' U') (L' U R U')",''],['L (Bowtie)',"x (R' U R D') (R' U' R D)",'']]}]},
- {id:'o2pbl',chip:'PBL',pbl:true,intro:'Ortega-Methode, Schritt 3: Permute Both Layers – oben und unten werden gleichzeitig richtig angeordnet. Erkenne für jede Schicht, ob zwei Ecken benachbart (Scheinwerfer) oder diagonal getauscht sind.',groups:[
+ {id:'o2pbl',chip:'PBL',pbl:true,intro:'Ortega-Methode, Schritt 3: Permute Both Layers – oben und unten werden gleichzeitig richtig angeordnet. Erkenne für jede Schicht, ob zwei Ecken benachbart (Scheinwerfer) oder diagonal getauscht sind. Die Bilder zeigen die obere Schicht von oben und darunter die untere Schicht – so, als würdest du von oben durch den Würfel schauen.',groups:[
    {name:'Nur eine Schicht',cases:[['Oben benachbart',"R U R' U' R' F R2 U' R' U' R U R' F'",'Scheinwerfer oben nach links halten.'],['Oben diagonal',"F R U' R' U' R U R' F' R U R' U' R' F R F'",''],
      ['Unten benachbart',"x2 R U R' U' R' F R2 U' R' U' R U R' F' x2",'x2 = Würfel umdrehen, dann wie «Oben benachbart».'],['Unten diagonal',"x2 F R U' R' U' R U R' F' R U R' U' R' F R F' x2",'x2 = Würfel umdrehen, dann wie «Oben diagonal».']]},
    {name:'Beide Schichten',cases:[['Beide benachbart',"R2 U' B2 U2 R2 U' R2",'Oben und unten die Scheinwerfer nach vorne halten.'],['Beide diagonal',"R2 F2 R2",''],['Oben benachbart, unten diagonal',"R U' R F2 R' U R'",'Scheinwerfer oben nach vorne halten.'],['Oben diagonal, unten benachbart',"x2 R U' R F2 R' U R' x2",'x2 = Würfel umdrehen, dann wie «Oben benachbart, unten diagonal».']]}]}
@@ -798,7 +799,7 @@ function renderAlgs(){
   for(const g of st.groups||[]){
     const done=g.cases.filter(c=>L[st.id+':'+c[0]]).length;
     h+=`<h3>${esc(g.name)}<span class="cnt">${done}/${g.cases.length} gelernt</span></h3><div class="cases">`;
-    h+=g.cases.map(([n,a,hint,alts])=>{const auf=st.ll==='pll'?pllAuf(a):'',full=auf?a+' '+auf:a;if(auf)hint=(hint?hint+' ':'')+'Am Ende noch '+auf+' drehen (AUF).';const key=st.id+':'+n,pic=st.pbl?cubeSvg(caseState(full),null,0,null,null,true):isF2L?f2lSvg(a):llSvg(full,st.ll==='pll'?'pll':g.edges?'edges':'oll');
+    h+=g.cases.map(([n,a,hint,alts])=>{const auf=st.ll==='pll'?pllAuf(a):'',full=auf?a+' '+auf:a;if(auf)hint=(hint?hint+' ':'')+'Am Ende noch '+auf+' drehen (AUF).';const key=st.id+':'+n,pic=st.pbl?(()=>{const cs=caseState(full);return `<div class="pbl2">${llStateSvg2(cs,'pll',1,'oben · ▼ vorne')}${llStateSvg2(cs,'pll',-1,'unten · ▼ vorne')}</div>`})():isF2L?f2lSvg(a):llSvg(full,st.ll==='pll'?'pll':g.edges?'edges':'oll');
       const alt=alts&&alts.length?`<div class="alts">Alternativen:${alts.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'';
       return `<div class="case${L[key]?' done':''}"><div class="pics">${pic}</div><div><b>${esc(n)}</b><div class="alg">${esc(a)}</div>${hint?`<div class="hint">${esc(hint)}</div>`:''}${alt}<div class="setup" hidden>Fall aufbauen (vom gelösten Würfel): <b>${esc(invStr(full))}</b></div><div class="row2"><button class="pbtn" type="button" data-a="${esc(a)}" data-auf="${esc(auf)}" data-n="${esc(n)}" data-ll="${st.ll||''}">▶ Abspielen</button><button class="sbtn" type="button">Aufbauen</button><label><input type="checkbox" data-k="${esc(key)}"${L[key]?' checked':''}>gelernt</label></div></div></div>`}).join('');
     h+='</div>';
