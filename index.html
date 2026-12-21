@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Cube Timer</title>
+<meta name="claude:search" content="Ein Speedcubing-Timer für 2x2- und 3x3-Würfel, gedacht für das iPhone. Man hält den Bildschirm gedrückt, bis die Zeit grün wird, lässt los und der Timer läuft; ein erneutes Tippen stoppt ihn. Eine Statistikseite zeigt die Entwicklung der Zeiten als Grafik sowie Durchschnitt, Bestzeit, Ao5 und Ao12 für die letzten 10, 100 oder alle Solves. Ähnlich wie csTimer.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cube Timer">
+<meta name="theme-color" content="#15181d">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAEcElEQVR4Xu3cwW7dRBSAYRf6CkQUqTwMXbBkwXOyYMmifZhWaqW+AxKqjJBzk/GdMz5n5JjvWyeZUXzmj3Uj+9UPP75d4Dnf+bXQYjgwHMQpB8pBnHKgHMQpB8pBnHKgHMQpB8pBnHKgHMQpB8pBnHKgHMQpB8pBnHKgHMQpB8pB3Ov4t4R9ff8p/D3PeXh36OG8k2zj+z9/Tflt/P3bXyk/Z8er0schs67H1sCInGQbWWOxVToiVcNRcT0GRuQk26gYiwkjUnJDWn1JlqVriZNso3oylqVqiZLh4Bryh2PCeV3tL3SSbUzIxqpiofzh4DKSh2Paed2Px0m2UXGad6QvlzwcXInhoMlwYDiIUw6UgzjlQDmIUw6UgzjlQDmIUw6UgzjlQDmIUw6UgzjlQDmIUw6UgzjlYFY5Bh6BP6K13Em2UfoI/FPpyykHs8qxLPNO7X4epsVjf6H009xSsZByMLEcc+LRE4aerzmoZ4mKM32jaImqN/usKh5o7rkeN06yjfQHnZelaixWtcOROyIDY7GVNSIHt5E1IkW12JoxHLxQbkiZe0PKNSgHykGccqAcxP2fXoz/y5v47+cZDx++HPk5X798PPLt/3l483PKz9lR+zlH1udOWwOfQWWNxaNtxEckaywebaNyRKqGo2IsBkakYiwGRqRiLCaMSMkNafVkdP7Xpnoyvm2j409V9WR820bSn6obJcPBNeQPx4RsrO68GL/jTKfYX6joTD9VsVD+cHAZycMxLRv78ZiWjX+30ahUxWnekb5c8nBwJYaDJsOB4SBOOVAO4pQD5SBOOVAO4pQD5SBOOVAO4pQD5SBOOVAO4pQD5SBOOVAO4pSDWeUYeAT+iOaL8eOPwB/RWq70Efin0pdTDmaVY867rVd3Xow/Kx77C6Wf5paKhZSDieW4e6ZT9NzcTIhHzxIVZ/pG0RJVb/ZZVTxX3TMWNyqeq+4Zi9ttFLxipWgsVrXDkTsiA2OxlTUiA2PxaBtJI1I6FvOGgxfKDSlNhgPDQZxyoBzEKQdNM16M/9PvOa+C//zHoVfBZ30id/TjlvefUubx4DZ61H4IljUWWwMjknU9tgauzUm20a9qOCrGYmBEKq7HwIicZBtRJfcc1ZOxLF1LVF+Szn8enWQbA0qGg2vIH44J2VjtLzThvK7uvJ8/6fbzroqF8oeDy0gejmnZ2I9HxTHa0VruJNsYljwcXInhoMlwYDiIUw6UgzjlQDmIUw6UgzjlQDmIUw6UgzjlQDmIUw6UgzjlQDmIUw6UgzjlYFY5Bh6BP6K13MAj8Ec038//7u2RHxuVvpxyMKscyzIvHvuVSj9GLXfezz8rHhULKQcTyzEnHj03NxWH6UbPEj1fc1DRElVv9llVPFfdMxY3Kh5oHrgeJ9lGv9rhyB2RgbHYyro2A2Nxwm30mDEcvFBuSJl7Q8o1KAfKQZxyoBzEKQfKQZxyoBzEKQfKQZxyoBzEKQfKQZxyoBzEKQfKQZxyoBzEKQfKQZxy0PQPfsgvDnK1+10AAAAASUVORK5CYII=">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAEcElEQVR4Xu3cwW7dRBSAYRf6CkQUqTwMXbBkwXOyYMmifZhWaqW+AxKqjJBzk/GdMz5n5JjvWyeZUXzmj3Uj+9UPP75d4Dnf+bXQYjgwHMQpB8pBnHKgHMQpB8pBnHKgHMQpB8pBnHKgHMQpB8pBnHKgHMQpB8pBnHKgHMQpB8pB3Ov4t4R9ff8p/D3PeXh36OG8k2zj+z9/Tflt/P3bXyk/Z8er0schs67H1sCInGQbWWOxVToiVcNRcT0GRuQk26gYiwkjUnJDWn1JlqVriZNso3oylqVqiZLh4Bryh2PCeV3tL3SSbUzIxqpiofzh4DKSh2Paed2Px0m2UXGad6QvlzwcXInhoMlwYDiIUw6UgzjlQDmIUw6UgzjlQDmIUw6UgzjlQDmIUw6UgzjlQDmIUw6UgzjlYFY5Bh6BP6K13Em2UfoI/FPpyykHs8qxLPNO7X4epsVjf6H009xSsZByMLEcc+LRE4aerzmoZ4mKM32jaImqN/usKh5o7rkeN06yjfQHnZelaixWtcOROyIDY7GVNSIHt5E1IkW12JoxHLxQbkiZe0PKNSgHykGccqAcxP2fXoz/y5v47+cZDx++HPk5X798PPLt/3l483PKz9lR+zlH1udOWwOfQWWNxaNtxEckaywebaNyRKqGo2IsBkakYiwGRqRiLCaMSMkNafVkdP7Xpnoyvm2j409V9WR820bSn6obJcPBNeQPx4RsrO68GL/jTKfYX6joTD9VsVD+cHAZycMxLRv78ZiWjX+30ahUxWnekb5c8nBwJYaDJsOB4SBOOVAO4pQD5SBOOVAO4pQD5SBOOVAO4pQD5SBOOVAO4pQD5SBOOVAO4pSDWeUYeAT+iOaL8eOPwB/RWq70Efin0pdTDmaVY867rVd3Xow/Kx77C6Wf5paKhZSDieW4e6ZT9NzcTIhHzxIVZ/pG0RJVb/ZZVTxX3TMWNyqeq+4Zi9ttFLxipWgsVrXDkTsiA2OxlTUiA2PxaBtJI1I6FvOGgxfKDSlNhgPDQZxyoBzEKQdNM16M/9PvOa+C//zHoVfBZ30id/TjlvefUubx4DZ61H4IljUWWwMjknU9tgauzUm20a9qOCrGYmBEKq7HwIicZBtRJfcc1ZOxLF1LVF+Szn8enWQbA0qGg2vIH44J2VjtLzThvK7uvJ8/6fbzroqF8oeDy0gejmnZ2I9HxTHa0VruJNsYljwcXInhoMlwYDiIUw6UgzjlQDmIUw6UgzjlQDmIUw6UgzjlQDmIUw6UgzjlQDmIUw6UgzjlYFY5Bh6BP6K13MAj8Ec038//7u2RHxuVvpxyMKscyzIvHvuVSj9GLXfezz8rHhULKQcTyzEnHj03NxWH6UbPEj1fc1DRElVv9llVPFfdMxY3Kh5oHrgeJ9lGv9rhyB2RgbHYyro2A2Nxwm30mDEcvFBuSJl7Q8o1KAfKQZxyoBzEKQfKQZxyoBzEKQfKQZxyoBzEKQfKQZxyoBzEKQfKQZxyoBzEKQfKQZxy0PQPfsgvDnK1+10AAAAASUVORK5CYII=">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#15181d);--card:light-dark(#ffffff,#1f232a);--ink:light-dark(#111418,#f2f3f5);--mute:light-dark(#5d6470,#9aa1ad);--line:light-dark(#dde0e5,#2e333c);--acc:#ffd500;--go:#18c964;--hold:#ff4d4f;--blue:#2f6bff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{display:flex;flex-direction:column;min-height:100dvh;max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 16px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:22px;font-weight:800;margin:0;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+h1 i{display:inline-grid;grid-template-columns:repeat(3,6px);gap:2px}
+h1 i b{width:6px;height:6px;border-radius:1.5px;background:var(--acc)}
+h1 i b:nth-child(3){background:var(--go)}h1 i b:nth-child(5){background:#ff5a36}h1 i b:nth-child(7){background:var(--blue)}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{min-height:38px;padding:0 14px;border-radius:9px;font-weight:700;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+body.running header,body.running nav,body.running .hideRun{visibility:hidden}
+</style>
+<div id="app">
+<header>
+  <h1><i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i>Cube Timer</h1>
+  <div class="seg" id="cubeSeg" role="group" aria-label="Würfel"></div>
+</header>
+
+<style>
+#timerView{flex:1;display:flex;flex-direction:column}
+#scramble{margin:14px 0 0;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;font-size:17px;font-weight:700;line-height:1.45;word-spacing:.18em;text-align:center;width:100%;min-height:56px}
+#scramble small{display:block;font-size:12px;font-weight:500;color:var(--mute);word-spacing:0}
+#pad{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px;touch-action:none;position:relative}
+#time{font-size:clamp(72px,24vw,150px);font-weight:800;line-height:1;letter-spacing:-.03em;transition:color .08s}
+#pad.holding #time{color:var(--hold)}#pad.ready #time{color:var(--go)}
+#hint{margin-top:14px;color:var(--mute);font-size:15px;text-align:center}
+#flag{margin-top:6px;font-weight:700;min-height:24px;color:var(--hold)}
+.acts{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.acts button{padding:0 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700}
+.acts button[aria-pressed=true]{background:var(--hold);border-color:var(--hold);color:#fff}
+.acts button:disabled{opacity:.35}
+.mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+.mini div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center}
+.mini span{display:block;font-size:12px;color:var(--mute)}
+.mini b{font-size:19px;font-weight:800}
+</style>
+<main id="timerView">
+  <button id="scramble" class="hideRun" aria-label="Neuen Scramble erzeugen"></button>
+  <section id="pad" aria-label="Timer-Fläche">
+    <div id="time" class="num">0.00</div>
+    <div id="flag"></div>
+    <div id="hint" class="hideRun">Gedrückt halten bis grün – loslassen startet</div>
+    <div class="acts hideRun">
+      <button id="bPlus2" aria-pressed="false" disabled>+2</button>
+      <button id="bDnf" aria-pressed="false" disabled>DNF</button>
+      <button id="bDel" disabled>Löschen</button>
+    </div>
+  </section>
+  <div class="mini hideRun num" id="mini"></div>
+</main>
+
+<style>
+#statsView{flex:1;padding-top:14px}
+#statsView[hidden],#timerView[hidden]{display:none}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h2{font-size:28px;font-weight:800;line-height:1.1;margin:0}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.big div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.big div:first-child{background:var(--acc);border-color:var(--acc);color:#111418;grid-column:1/-1}
+.big span{display:block;font-size:13px;opacity:.75}
+.big b{font-size:clamp(19px,5.5vw,26px);font-weight:800}
+.big div:first-child b{font-size:44px;line-height:1.1}
+.chartBox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px 6px}
+#chart{display:block;width:100%;height:230px}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--mute);padding:4px 8px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+h3{font-size:18px;margin:22px 0 8px}
+#list{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#list li{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 6px 6px 14px;border-top:1px solid var(--line)}
+#list li:first-child{border-top:0}
+#list .n{color:var(--mute);font-size:13px}
+#list .t{font-weight:800;font-size:17px}
+#list .t small{display:block;font-weight:500;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list button{padding:0 12px;color:var(--mute);font-size:14px}
+.empty{color:var(--mute);padding:18px;text-align:center}
+details{margin:18px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 14px 12px}
+summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.btns button,.btns label{padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:700;display:inline-flex;align-items:center;min-height:44px;cursor:pointer}
+.btns .danger{color:var(--hold)}
+textarea{width:100%;min-height:90px;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);-webkit-user-select:text;user-select:text}
+#msg{font-size:14px;color:var(--mute);min-height:20px}
+</style>
+<section id="statsView" hidden>
+  <div class="row">
+    <h2 id="sTitle">Statistik</h2>
+    <div class="seg" id="rangeSeg" role="group" aria-label="Zeitraum"></div>
+  </div>
+  <div class="big num" id="big"></div>
+  <div class="chartBox">
+    <svg id="chart" role="img" aria-label="Verlauf der Zeiten"></svg>
+    <div class="legend"><span><i style="background:var(--mute)"></i>Einzelzeit</span><span><i style="background:var(--blue)"></i>gleitender Ø</span><span><i style="background:var(--go)"></i>Bestzeit</span></div>
+  </div>
+  <h3>Solves</h3>
+  <ul id="list" class="num"></ul>
+  <details>
+    <summary>Backup &amp; Daten</summary>
+    <p style="margin:0;color:var(--mute);font-size:14px">Die Zeiten sind nur auf diesem Gerät gespeichert. Mach ab und zu ein Backup.</p>
+    <div class="btns">
+      <button id="bCopy">Backup kopieren</button>
+      <button id="bSave">Als Datei sichern</button>
+      <label>Datei laden<input id="fileIn" type="file" accept=".json,application/json" hidden></label>
+    </div>
+    <textarea id="pasteIn" placeholder="Backup hier einfügen …"></textarea>
+    <div class="btns">
+      <button id="bImport">Eingefügtes Backup laden</button>
+      <button id="bWipe" class="danger">Zeiten dieses Würfels löschen</button>
+    </div>
+    <div id="msg"></div>
+  </details>
+</section>
+
+<style>
+nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+nav button{border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:800;min-height:50px}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<nav>
+  <button id="tabTimer" aria-pressed="true">Timer</button>
+  <button id="tabStats" aria-pressed="false">Statistik</button>
+</nav>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='cubetimer.v1', CUBES=['2x2','3x3'], RANGES=[['10',10],['100',100],['Alle',0]], HOLD=300;
+
+// ---------- Speicher ----------
+let S={cube:'3x3',range:10,solves:{'2x2':[],'3x3':[]}};
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.solves){S={...S,...d};for(const c of CUBES)S.solves[c]=S.solves[c]||[]}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+load();
+const list=()=>S.solves[S.cube];
+
+// ---------- Hilfen ----------
+const val=s=>s.p<0?Infinity:s.t+(s.p||0);
+function fmt(ms){if(ms==null||isNaN(ms))return '–';if(ms===Infinity)return 'DNF';const c=Math.floor(ms/10),cs=c%100,sTot=Math.floor(c/100),m=Math.floor(sTot/60),s=sTot%60;return (m?m+':'+String(s).padStart(2,'0'):s)+'.'+String(cs).padStart(2,'0')}
+const fmtS=s=>s.p<0?'DNF':fmt(val(s))+(s.p?'+':'');
+function aoN(arr,n){if(arr.length<n)return null;const v=arr.slice(-n).map(val).sort((a,b)=>a-b);const mid=v.slice(1,-1);if(mid.some(x=>x===Infinity))return Infinity;return mid.reduce((a,b)=>a+b,0)/mid.length}
+function mean(arr){const v=arr.map(val).filter(x=>x!==Infinity);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
+function best(arr){const v=arr.map(val).filter(x=>x!==Infinity);return v.length?Math.min(...v):null}
+function worst(arr){const v=arr.map(val).filter(x=>x!==Infinity);return v.length?Math.max(...v):null}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- Scramble ----------
+let scr='';
+function scramble(cube){
+  const mods=['',"'",'2'],out=[];
+  if(cube==='2x2'){const f=['R','U','F'];let last=-1;for(let i=0;i<10;i++){let k;do k=Math.floor(Math.random()*3);while(k===last);last=k;out.push(f[k]+mods[Math.floor(Math.random()*3)])}}
+  else{const f=['U','D','R','L','F','B'],ax=k=>k>>1;let a=-1,b=-1;for(let i=0;i<20;i++){let k;do k=Math.floor(Math.random()*6);while(k===a||(b>=0&&ax(k)===ax(a)&&ax(a)===ax(b)));b=a;a=k;out.push(f[k]+mods[Math.floor(Math.random()*3)])}}
+  return out.join(' ');
+}
+function newScr(){scr=scramble(S.cube);$('scramble').innerHTML=esc(scr)+'<small>Tippen für neuen Scramble</small>'}
+$('scramble').addEventListener('click',newScr);
+
+// ---------- Würfel-Wahl ----------
+function renderSeg(){
+  $('cubeSeg').innerHTML=CUBES.map(c=>`<button data-c="${c}" aria-pressed="${c===S.cube}">${c}</button>`).join('');
+  $('rangeSeg').innerHTML=RANGES.map(([l,n])=>`<button data-r="${n}" aria-pressed="${n===S.range}">${l}</button>`).join('');
+}
+$('cubeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||state==='running')return;S.cube=b.dataset.c;save();renderSeg();newScr();lastSolve=null;$('time').textContent='0.00';renderAll()});
+$('rangeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.range=+b.dataset.r;save();renderSeg();renderStats()});
+
+// ---------- Timer ----------
+const pad=$('pad'),timeEl=$('time');
+let state='idle',holdT=0,t0=0,raf=0,lastSolve=null,wake=null,swallowUp=false;
+async function lockOn(){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}
+function setPad(c){pad.className=c}
+function tick(){timeEl.textContent=fmt(performance.now()-t0);raf=requestAnimationFrame(tick)}
+function start(){state='running';t0=performance.now();document.body.classList.add('running');setPad('');$('flag').textContent='';raf=requestAnimationFrame(tick);lockOn()}
+function stop(){
+  const t=Math.round(performance.now()-t0);cancelAnimationFrame(raf);state='idle';document.body.classList.remove('running');
+  timeEl.textContent=fmt(t);
+  lastSolve={t,p:0,d:Date.now(),s:scr};list().push(lastSolve);save();newScr();renderAll();
+}
+function press(){
+  if(state==='running'){stop();swallowUp=true;return}
+  if(state!=='idle')return;
+  state='holding';setPad('holding');timeEl.textContent='0.00';$('flag').textContent='';
+  holdT=setTimeout(()=>{if(state==='holding'){state='ready';setPad('ready')}},HOLD);
+}
+function release(){
+  if(swallowUp){swallowUp=false;return}
+  clearTimeout(holdT);
+  if(state==='ready')start();
+  else if(state==='holding'){state='idle';setPad('');if(lastSolve)showLast();else timeEl.textContent='0.00'}
+}
+document.addEventListener('pointerdown',e=>{
+  if(!$('statsView').hidden)return;
+  if(state==='running'){e.preventDefault();press();return}
+  if(e.target.closest('button,label,textarea,input')||!e.target.closest('#pad'))return;
+  e.preventDefault();press();
+},{passive:false});
+document.addEventListener('pointerup',release);
+document.addEventListener('pointercancel',()=>{if(state!=='running'){clearTimeout(holdT);state='idle';setPad('')}});
+document.addEventListener('touchmove',e=>{if(e.target.closest('#pad')||state==='running')e.preventDefault()},{passive:false});
+document.addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat||!$('statsView').hidden)return;e.preventDefault();press()});
+document.addEventListener('keyup',e=>{if(e.code!=='Space'||!$('statsView').hidden)return;e.preventDefault();release()});
+
+// ---------- letzter Solve: +2 / DNF / Löschen ----------
+function showLast(){
+  const s=lastSolve;['bPlus2','bDnf','bDel'].forEach(id=>$(id).disabled=!s);
+  $('bPlus2').setAttribute('aria-pressed',!!(s&&s.p===2000));$('bDnf').setAttribute('aria-pressed',!!(s&&s.p<0));
+  if(s){timeEl.textContent=s.p<0?'DNF':fmt(val(s));$('flag').textContent=s.p===2000?'+2 Strafe':s.p<0?'DNF ('+fmt(s.t)+')':''}
+}
+$('bPlus2').addEventListener('click',()=>{if(!lastSolve)return;lastSolve.p=lastSolve.p===2000?0:2000;save();renderAll()});
+$('bDnf').addEventListener('click',()=>{if(!lastSolve)return;lastSolve.p=lastSolve.p<0?0:-1;save();renderAll()});
+$('bDel').addEventListener('click',()=>{if(!lastSolve)return;const a=list(),i=a.indexOf(lastSolve);if(i>=0)a.splice(i,1);lastSolve=null;save();timeEl.textContent='0.00';$('flag').textContent='';renderAll()});
+
+function renderMini(){
+  const a=list();
+  $('mini').innerHTML=[['Ao5',fmt(aoN(a,5))],['Ao12',fmt(aoN(a,12))],['Best',fmt(best(a))],['Solves',a.length]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join('');
+}
+
+// ---------- Statistik ----------
+function sel(){const a=list();return S.range?a.slice(-S.range):a}
+function renderStats(){
+  const a=sel(),all=list(),lbl=S.range?'letzte '+Math.min(S.range,all.length):'alle';
+  $('sTitle').textContent='Statistik '+S.cube;
+  $('big').innerHTML=[[`Durchschnitt (${lbl})`,fmt(mean(a))],['Bestzeit',fmt(best(a))],['Langsamste',fmt(worst(a))],['Solves',a.length],['Ao5 aktuell',fmt(aoN(all,5))],['Ao12 aktuell',fmt(aoN(all,12))],['DNF',a.filter(s=>s.p<0).length]]
+    .map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join('');
+  const off=all.length-a.length;
+  $('list').innerHTML=a.length?a.map((s,i)=>({s,i:i+off})).reverse().map(({s,i})=>`<li><span class="n">#${i+1}</span><span class="t">${fmtS(s)}<small>${esc(new Date(s.d).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))} · ${esc(s.s||'')}</small></span><button data-i="${i}" aria-label="Solve ${i+1} löschen">Löschen</button></li>`).join(''):'<li class="empty">Noch keine Solves – ab zum Timer!</li>';
+  draw();
+}
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-i]');if(!b)return;
+  if(b.dataset.armed){const s=list().splice(+b.dataset.i,1)[0];if(s===lastSolve)lastSolve=null;save();renderAll()}
+  else{b.dataset.armed=1;b.textContent='Sicher?';b.style.color='var(--hold)';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Löschen';b.style.color=''}},2500)}
+});
+
+const svg=$('chart'),NS='http://www.w3.org/2000/svg';
+function draw(){
+  const W=svg.clientWidth||320,H=svg.clientHeight||230;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const all=list(),a=sel(),off=all.length-a.length;
+  const pts=a.map((s,i)=>({x:i,y:val(s)})).filter(p=>p.y!==Infinity);
+  if(pts.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".55" font-size="14">Mindestens 2 Solves für die Grafik</text>`;return}
+  const ys=pts.map(p=>p.y);let lo=Math.min(...ys),hi=Math.max(...ys);const pad=(hi-lo)*.12||500;lo=Math.max(0,lo-pad);hi+=pad;
+  const L=46,R=10,T=10,B=24,n=a.length;
+  const X=i=>L+(n<2?0:(i/(n-1))*(W-L-R)),Y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
+  let g='';
+  for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4,y=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${fmt(v)}</text>`}
+  const xl=[0,n-1];if(n>4)xl.splice(1,0,Math.floor((n-1)/2));
+  for(const i of xl)g+=`<text x="${X(i)}" y="${H-6}" text-anchor="${i===0?'start':i===n-1?'end':'middle'}" font-size="11" fill="currentColor" opacity=".6">#${i+1+off}</text>`;
+  g+=`<polyline fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5" points="${pts.map(p=>X(p.x)+','+Y(p.y)).join(' ')}"/>`;
+  if(n<=150)g+=pts.map(p=>`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${n>60?2:3}" fill="currentColor" opacity=".55"/>`).join('');
+  const w=Math.max(3,Math.min(25,Math.round(pts.length/10)));
+  if(pts.length>=w){const m=[];for(let i=w-1;i<pts.length;i++){const s=pts.slice(i-w+1,i+1);m.push(X(pts[i].x)+','+Y(s.reduce((q,p)=>q+p.y,0)/w))}g+=`<polyline fill="none" stroke="var(--blue)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${m.join(' ')}"/>`}
+  const bp=pts.reduce((q,p)=>p.y<q.y?p:q);g+=`<circle cx="${X(bp.x)}" cy="${Y(bp.y)}" r="5.5" fill="var(--go)" stroke="var(--card)" stroke-width="2"/>`;
+  svg.innerHTML=g;
+}
+const ro=new ResizeObserver(()=>{if(!$('statsView').hidden)draw()});ro.observe(svg);
+
+// ---------- Tabs ----------
+function tab(stats){$('timerView').hidden=stats;$('statsView').hidden=!stats;$('tabTimer').setAttribute('aria-pressed',!stats);$('tabStats').setAttribute('aria-pressed',stats);if(stats)renderStats();window.scrollTo(0,0)}
+$('tabTimer').addEventListener('click',()=>tab(false));
+$('tabStats').addEventListener('click',()=>tab(true));
+
+// ---------- Backup ----------
+const msg=t=>$('msg').textContent=t;
+$('bCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));msg('Backup in die Zwischenablage kopiert.')}catch(e){$('pasteIn').value=JSON.stringify(S);msg('Kopieren nicht erlaubt – das Backup steht jetzt im Textfeld.')}});
+$('bSave').addEventListener('click',()=>{try{const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='cubetimer-backup-'+new Date().toLocaleDateString('sv')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);msg('Datei wird gespeichert …')}catch(e){msg('Speichern ist hier nicht möglich – nutze «Backup kopieren».')}});
+function importJSON(txt){try{const d=JSON.parse(txt);if(!d||!d.solves)throw 0;let n=0;for(const c of CUBES){const have=new Set(S.solves[c].map(s=>s.d+':'+s.t));for(const s of d.solves[c]||[]){if(typeof s.t==='number'&&!have.has(s.d+':'+s.t)){S.solves[c].push(s);n++}}S.solves[c].sort((x,y)=>x.d-y.d)}save();renderAll();msg(n+' Solves importiert.')}catch(e){msg('Das sieht nicht nach einem gültigen Backup aus.')}}
+$('bImport').addEventListener('click',()=>importJSON($('pasteIn').value));
+$('fileIn').addEventListener('change',e=>{const f=e.target.files[0];if(f)f.text().then(importJSON);e.target.value=''});
+$('bWipe').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.armed){S.solves[S.cube]=[];lastSolve=null;save();renderAll();msg('Alle '+S.cube+'-Zeiten gelöscht.');delete b.dataset.armed;b.textContent='Zeiten dieses Würfels löschen'}else{b.dataset.armed=1;b.textContent='Wirklich alle '+S.cube+'-Zeiten löschen?';setTimeout(()=>{delete b.dataset.armed;b.textContent='Zeiten dieses Würfels löschen'},3000)}});
+
+function renderAll(){renderMini();showLast();if(!$('statsView').hidden)renderStats()}
+renderSeg();newScr();renderAll();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&state==='running')lockOn()});
+}
+</script>
+</body>
+</html>
