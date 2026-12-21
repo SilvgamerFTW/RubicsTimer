@@ -223,7 +223,7 @@ function release(){
   if(swallowUp){swallowUp=false;return}
   clearTimeout(holdT);
   if(state==='ready')start();
-  else if(state==='holding'){state='idle';setPad('');if(lastSolve)showLast();else timeEl.textContent='0.00'}
+  else if(state==='holding'){state='idle';setPad('');timeEl.textContent='0.00';$('flag').textContent=''}
 }
 document.addEventListener('pointerdown',e=>{
   if(!$('statsView').hidden)return;
