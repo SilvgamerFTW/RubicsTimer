@@ -24,12 +24,28 @@ button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;min-height:44px}
 button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}
+
+@media (max-width:360px){
+  h1{font-size:19px;gap:6px}#cubeSeg button{padding:0 10px;min-height:34px}
+  nav button{font-size:13px}#scramble{font-size:15px;padding:10px}
+  .mini{gap:6px}.mini div{padding:8px 4px}.mini b{font-size:16px}.mini span{font-size:11px}
+  .acts button{padding:0 12px}#hint{font-size:14px}
+  .big b{font-size:19px}.big div{padding:10px}.big span{font-size:12px}
+  .case{grid-template-columns:72px minmax(0,1fr);gap:10px;padding:10px}.case svg{width:72px;height:72px}
+  .mv{grid-template-columns:90px minmax(0,1fr)}.mv svg{width:90px;height:90px}
+}
+@media (max-height:700px){
+  #time{font-size:clamp(60px,20vw,120px)}#hint{margin-top:8px}
+  #pCube svg{width:min(62vw,230px);height:min(62vw,230px)}#player .sheet{padding-top:10px}
+  #pMoves button{min-height:34px}#pCtrl button{min-height:44px}
+}
+@media (max-height:600px){#pCube{margin:0}#pCube svg{width:170px;height:170px}#pInfo{font-size:13px}#pMoves{margin:2px 0 8px}#pSpeed{margin-top:6px}#pSpeed button{min-height:36px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-#app{display:flex;flex-direction:column;min-height:100dvh;max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 16px)}
+#app{display:flex;flex-direction:column;min-height:100dvh;max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 80px) calc(env(safe-area-inset-left) + 16px)}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 h1{font-size:22px;font-weight:800;margin:0;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
 h1 i{display:inline-grid;grid-template-columns:repeat(3,6px);gap:2px}
@@ -40,6 +56,8 @@ h1 i b:nth-child(1){background:#e5262d}h1 i b:nth-child(3){background:#2f6bff}h1
 .seg button{min-height:38px;padding:0 14px;border-radius:9px;font-weight:700;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 body.running header,body.running nav,body.running .hideRun{visibility:hidden}
+body.algs #cubeSeg{display:none}
+header{min-height:52px}
 </style>
 <div id="app">
 <header>
@@ -51,7 +69,7 @@ body.running header,body.running nav,body.running .hideRun{visibility:hidden}
 #timerView{flex:1;display:flex;flex-direction:column}
 #scramble{margin:14px 0 0;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;font-size:17px;font-weight:700;line-height:1.45;word-spacing:.18em;text-align:center;width:100%;min-height:56px}
 #scramble small{display:block;font-size:12px;font-weight:500;color:var(--mute);word-spacing:0}
-#pad{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px;touch-action:none;position:relative}
+#pad{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:220px;touch-action:none;position:relative}
 #time{font-size:clamp(72px,24vw,150px);font-weight:800;line-height:1;letter-spacing:-.03em;transition:color .08s}
 #pad.holding #time{color:var(--hold)}#pad.ready #time{color:var(--go)}
 #hint{margin-top:14px;color:var(--mute);font-size:15px;text-align:center}
@@ -84,7 +102,7 @@ body.running header,body.running nav,body.running .hideRun{visibility:hidden}
 #statsView{flex:1;padding-top:14px}
 #statsView[hidden],#timerView[hidden],#algView[hidden]{display:none}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-h2{font-size:28px;font-weight:800;line-height:1.1;margin:0}
+h2{font-size:26px;font-weight:800;line-height:1.1;margin:0}
 .big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
 .big div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
 .big div:first-child{background:var(--acc);border-color:var(--acc);color:#111418;grid-column:1/-1}
@@ -102,7 +120,7 @@ h3{font-size:18px;margin:22px 0 8px}
 #list .n{color:var(--mute);font-size:13px}
 #list .t{font-weight:800;font-size:17px}
 #list .t small{display:block;font-weight:500;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#list button{padding:0 12px;color:var(--mute);font-size:14px}
+#list button{padding:0 8px;color:var(--mute);font-size:13px}
 .empty{color:var(--mute);padding:18px;text-align:center}
 details{margin:18px 0 8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 14px 12px}
 summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
@@ -143,18 +161,19 @@ textarea{width:100%;min-height:90px;font-size:16px;border:1px solid var(--line);
 
 <style>
 #algView{flex:1;padding-top:14px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
-.chips button{padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:800}
+.chips{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:12px -16px;padding:0 16px}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:40px;padding:0 15px;font-size:15px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:800}
 .chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#111418}
 .intro{color:var(--mute);margin:0 0 6px;font-size:15px}
 #algBody h3 .cnt{font-weight:500;color:var(--mute);font-size:14px;margin-left:6px}
 .cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:8px}
-.case{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px 10px 10px}
-.case svg{width:88px;height:88px;display:block}
+.case{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px 10px 10px}
+.case svg{width:84px;height:84px;display:block}
+.row2{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin-top:2px}
 .case b{display:block;font-size:15px}
-.case .alg{font-size:17px;font-weight:700;letter-spacing:.01em;word-spacing:.12em;margin:2px 0;-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}
+.case .alg{font-size:16px;font-weight:700;letter-spacing:.01em;word-spacing:.12em;margin:2px 0;-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}
 .case .hint{font-size:13px;color:var(--mute)}
-.case label{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);min-height:32px;cursor:pointer}
+.case label{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mute);min-height:36px;cursor:pointer}
 .case input{width:18px;height:18px;accent-color:var(--go)}
 .case.done{border-color:var(--go)}
 .nota{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}
@@ -170,7 +189,7 @@ textarea{width:100%;min-height:90px;font-size:16px;border:1px solid var(--line);
 .back{display:flex;flex-direction:column;align-items:center}.back svg{width:60px!important;height:60px!important}.back span{font-size:11px;color:var(--mute)}
 .alts{font-size:13px;color:var(--mute);margin:2px 0 4px}.alts span{display:block;color:var(--ink);font-weight:600;-webkit-user-select:text;user-select:text}
 
-.case .sbtn{min-height:32px;padding:0 10px;font-size:13px;color:var(--blue);font-weight:700}
+.case .sbtn{min-height:36px;padding:0;font-size:14px;color:var(--blue);font-weight:700}
 .setup{font-size:13px;color:var(--mute);margin:4px 0;-webkit-user-select:text;user-select:text}.setup b{color:var(--ink);font-size:14px;display:block}
 .tips{margin:0;padding-left:20px}.tips li{margin:6px 0}
 .notation{font-size:14px;color:var(--mute)}
@@ -194,12 +213,12 @@ textarea{width:100%;min-height:90px;font-size:16px;border:1px solid var(--line);
 #pMoves button{min-height:36px;min-width:40px;padding:0 8px;border-radius:9px;font-weight:800;font-size:16px;background:var(--card);border:1px solid var(--line)}
 #pMoves button.done{color:var(--mute)}
 #pMoves button.cur{background:var(--acc);border-color:var(--acc);color:#111418}
-#pCtrl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#pCtrl{display:grid;grid-template-columns:1fr 1fr 2fr 1fr;gap:8px}
 #pCtrl button{white-space:nowrap;font-size:15px;padding:0 4px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:800;min-height:50px}
 #pCtrl #pPlay{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #pSpeed{display:flex;justify-content:center;margin-top:10px}
 #pInfo{text-align:center;color:var(--mute);font-size:14px;min-height:20px}
-.case .pbtn{min-height:32px;padding:0 10px;font-size:13px;color:var(--go);font-weight:800}
+.case .pbtn{min-height:36px;padding:0;font-size:14px;color:var(--go);font-weight:800}
 </style>
 <div id="player" hidden role="dialog" aria-modal="true" aria-labelledby="pTitle">
   <div class="sheet">
@@ -208,18 +227,18 @@ textarea{width:100%;min-height:90px;font-size:16px;border:1px solid var(--line);
     <div id="pInfo"></div>
     <div id="pMoves"></div>
     <div id="pCtrl">
-      <button id="pReset" aria-label="Von vorne">⟲ Start</button>
-      <button id="pBack" aria-label="Schritt zurück">◀ Zurück</button>
+      <button id="pReset" aria-label="Von vorne">⟲</button>
+      <button id="pBack" aria-label="Schritt zurück">◀</button>
       <button id="pPlay">▶ Play</button>
-      <button id="pNext" aria-label="Schritt vor">Vor ▶</button>
+      <button id="pNext" aria-label="Schritt vor">▶▏</button>
     </div>
     <div id="pSpeed" class="seg" role="group" aria-label="Tempo"><button data-v="1100">Langsam</button><button data-v="650" aria-pressed="true">Normal</button><button data-v="350">Schnell</button></div>
   </div>
 </div>
 
 <style>
-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
-nav button{border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:800;min-height:50px}
+nav{position:fixed;z-index:20;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:720px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 12px);background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+nav button{border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:800;min-height:48px;font-size:15px;padding:0 4px;white-space:nowrap}
 nav button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 </style>
 <nav>
@@ -574,13 +593,13 @@ function renderAlgs(){
     h+=`<h3>${esc(g.name)}<span class="cnt">${done}/${g.cases.length} gelernt</span></h3><div class="cases">`;
     h+=g.cases.map(([n,a,hint,alts])=>{const auf=st.ll==='pll'?pllAuf(a):'',full=auf?a+' '+auf:a;if(auf)hint=(hint?hint+' ':'')+'Am Ende noch '+auf+' drehen (AUF).';const key=st.id+':'+n,pic=isF2L?f2lSvg(a):llSvg(full,st.ll==='pll'?'pll':g.edges?'edges':'oll');
       const alt=alts&&alts.length?`<div class="alts">Alternativen:${alts.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'';
-      return `<div class="case${L[key]?' done':''}"><div class="pics">${pic}</div><div><b>${esc(n)}</b><div class="alg">${esc(a)}</div>${hint?`<div class="hint">${esc(hint)}</div>`:''}${alt}<div class="setup" hidden>Fall aufbauen (vom gelösten Würfel): <b>${esc(invStr(full))}</b></div><label><input type="checkbox" data-k="${esc(key)}"${L[key]?' checked':''}>gelernt</label> <button class="pbtn" type="button" data-a="${esc(a)}" data-auf="${esc(auf)}" data-n="${esc(n)}">▶ Abspielen</button> <button class="sbtn" type="button">Fall aufbauen</button></div></div>`}).join('');
+      return `<div class="case${L[key]?' done':''}"><div class="pics">${pic}</div><div><b>${esc(n)}</b><div class="alg">${esc(a)}</div>${hint?`<div class="hint">${esc(hint)}</div>`:''}${alt}<div class="setup" hidden>Fall aufbauen (vom gelösten Würfel): <b>${esc(invStr(full))}</b></div><div class="row2"><button class="pbtn" type="button" data-a="${esc(a)}" data-auf="${esc(auf)}" data-n="${esc(n)}">▶ Abspielen</button><button class="sbtn" type="button">Aufbauen</button><label><input type="checkbox" data-k="${esc(key)}"${L[key]?' checked':''}>gelernt</label></div></div></div>`}).join('');
     h+='</div>';
   }
   $('algBody').innerHTML=h;
 }
 $('subSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;algSub[algChip]=ALG_STEPS.find(x=>x.id===b.dataset.s).sub;renderAlgs()});
-$('algBody').addEventListener('click',e=>{const b=e.target.closest('.sbtn');if(!b)return;const d=b.parentElement.querySelector('.setup');d.hidden=!d.hidden;b.textContent=d.hidden?'Fall aufbauen':'Ausblenden'});
+$('algBody').addEventListener('click',e=>{const b=e.target.closest('.sbtn');if(!b)return;const d=b.parentElement.querySelector('.setup');d.hidden=!d.hidden;b.textContent=d.hidden?'Aufbauen':'Ausblenden'});
 $('stepSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;algChip=b.dataset.c;renderAlgs()});
 $('algBody').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;S.learned=S.learned||{};if(e.target.checked)S.learned[k]=1;else delete S.learned[k];save();renderAlgs()});
 
@@ -626,7 +645,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('player').hidden
 $('algBody').addEventListener('click',e=>{const b=e.target.closest('.pbtn');if(b)openPlayer(b.dataset.n,b.dataset.a,b.dataset.auf);const pic=e.target.closest('.case .pics');if(pic){const pb=pic.parentElement.querySelector('.pbtn');pb&&pb.click()}});
 
 // ---------- Tabs ----------
-function tab(v){for(const [k,id,b] of [['timer','timerView','tabTimer'],['stats','statsView','tabStats'],['algs','algView','tabAlgs']]){$(id).hidden=k!==v;$(b).setAttribute('aria-pressed',k===v)}if(v==='stats')renderStats();if(v==='algs')renderAlgs();window.scrollTo(0,0)}
+function tab(v){document.body.classList.toggle('algs',v==='algs');for(const [k,id,b] of [['timer','timerView','tabTimer'],['stats','statsView','tabStats'],['algs','algView','tabAlgs']]){$(id).hidden=k!==v;$(b).setAttribute('aria-pressed',k===v)}if(v==='stats')renderStats();if(v==='algs')renderAlgs();window.scrollTo(0,0)}
 $('tabTimer').addEventListener('click',()=>tab('timer'));
 $('home').addEventListener('click',()=>tab('timer'));
 $('tabStats').addEventListener('click',()=>tab('stats'));
