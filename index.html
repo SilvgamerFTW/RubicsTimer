@@ -27,7 +27,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 
 @media (max-width:360px){
   h1{font-size:19px;gap:6px}#cubeSeg button{padding:0 10px;min-height:34px}
-  nav button{font-size:13px}#scramble{font-size:15px;padding:10px}
+  nav{gap:5px;padding-left:calc(env(safe-area-inset-left) + 8px);padding-right:calc(env(safe-area-inset-right) + 8px)}nav button{font-size:12.5px;padding:0 2px}#scramble{font-size:15px;padding:10px}
   .mini{gap:6px}.mini div{padding:8px 4px}.mini b{font-size:16px}.mini span{font-size:11px}
   .acts button{padding:0 12px}#hint{font-size:14px}
   .big b{font-size:19px}.big div{padding:10px}.big span{font-size:12px}
@@ -176,6 +176,29 @@ textarea{width:100%;min-height:90px;font-size:16px;border:1px solid var(--line);
 .case label{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mute);min-height:36px;cursor:pointer}
 .case input{width:18px;height:18px;accent-color:var(--go)}
 .case.done{border-color:var(--go)}
+.beg h3{font-size:22px;margin:4px 0 10px}.beg p{margin:0 0 10px;font-size:16px}
+.bprog{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute)}
+.dots{display:flex;gap:4px}.dots i{width:16px;height:6px;border-radius:3px;background:var(--line)}.dots i.d{background:var(--go)}.dots i.c{background:var(--acc)}
+.ba{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 8px}
+.ba figure{margin:0;display:flex;flex-direction:column;align-items:center}.ba svg{width:min(34vw,140px);height:min(34vw,140px)}
+.ba figcaption{font-size:13px;font-weight:800;text-align:center;line-height:1.3}.ba figcaption span{font-weight:500;color:var(--mute)}
+.ba .aft figcaption{color:var(--go)}.arr{font-size:26px;font-weight:800;color:var(--mute)}
+.beg .cap{font-size:13px;color:var(--mute);margin:6px 2px 12px}
+.goal{margin:0 0 12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;align-items:center}
+.goal svg{width:150px;height:150px}.goal figcaption{font-size:14px;color:var(--mute);text-align:center}
+.beg h4{font-size:17px;margin:16px 0 8px}
+.bcases{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.bcases button{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:700;line-height:1.25}
+.bcases button[aria-pressed=true]{border-color:var(--acc)}
+.bcases svg{width:76px;height:76px}
+.bsel{margin-top:10px;background:var(--card);border:2px solid var(--acc);border-radius:16px;padding:12px 14px}
+.bsel .alg{font-size:20px;font-weight:800;word-spacing:.12em;margin:4px 0;-webkit-user-select:text;user-select:text}
+.bsel .hint{font-size:14px;color:var(--mute);margin:0 0 6px}
+.bplay{min-height:44px;padding:0 16px;border-radius:12px;background:var(--go);color:#0b1a10;font-weight:800}
+.bnav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 6px}
+.bnav button{min-height:48px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:800}
+.bnav button:last-child{background:var(--acc);border-color:var(--acc);color:#111418}.bnav button:disabled{opacity:.35}
+
 .nota{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}
 .mv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 12px 8px 8px;cursor:pointer}
 .mv svg{width:110px;height:110px;display:block}
@@ -214,7 +237,7 @@ textarea{width:100%;min-height:90px;font-size:16px;border:1px solid var(--line);
 #pMoves button.done{color:var(--mute)}
 #pMoves button.cur{background:var(--acc);border-color:var(--acc);color:#111418}
 #pCtrl{display:grid;grid-template-columns:1fr 1fr 2fr 1fr;gap:8px}
-#pCtrl button{white-space:nowrap;font-size:20px;padding:0 4px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:800;min-height:50px}
+#pCtrl button{display:flex;align-items:center;justify-content:center;white-space:nowrap;font-size:20px;padding:0 4px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:800;min-height:50px}
 #pCtrl #pPlay{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #pSpeed{display:flex;justify-content:center;margin-top:10px}
 #pInfo{text-align:center;color:var(--mute);font-size:14px;min-height:20px}
@@ -227,10 +250,10 @@ textarea{width:100%;min-height:90px;font-size:16px;border:1px solid var(--line);
     <div id="pInfo"></div>
     <div id="pMoves"></div>
     <div id="pCtrl">
-      <button id="pReset" aria-label="Von vorne">⟲</button>
-      <button id="pBack" aria-label="Schritt zurück">◀</button>
-      <button id="pPlay" aria-label="Abspielen">▶</button>
-      <button id="pNext" aria-label="Schritt vor">▶▏</button>
+      <button id="pReset" aria-label="Von vorne"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M3 3.5v6h6z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+      <button id="pBack" aria-label="Schritt zurück"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M18 4.5v15L6 12z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+      <button id="pPlay" aria-label="Abspielen"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M7 4.5v15L19 12z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></button>
+      <button id="pNext" aria-label="Schritt vor"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 4.5v15L15.5 12z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><rect x="16.5" y="4.5" width="3.2" height="15" rx="1" fill="currentColor"/></svg></button>
     </div>
     <div id="pSpeed" class="seg" role="group" aria-label="Tempo"><button data-v="1100">Langsam</button><button data-v="650" aria-pressed="true">Normal</button><button data-v="350">Schnell</button></div>
   </div>
@@ -464,9 +487,10 @@ const ALG_STEPS=[
 // ---------- Algorithmen-Seite ----------
 const invStr=a=>invert(fullAlg(a)).map(([f,k])=>f+(k===2?'2':k<0?"'":'')).join(' ');
 const isEq=(a,b)=>a[0]===b[0]&&a[1]===b[1]&&a[2]===b[2];
-function llSvg(alg,mode){
-  const cs=caseState(alg),o=17,c=20,g=2,q=[];
-  const col=s=>{if(mode==='pll')return CUBE_COL[s.c];if(s.c!=='U')return 'var(--g)';if(mode==='edges'&&s.op.filter(v=>v!==0).length===3)return 'var(--g)';return CUBE_COL.U};
+function llSvg(alg,mode){return llStateSvg(caseState(alg),mode)}
+function llStateSvg(cs,mode){
+  const o=17,c=20,g=2,q=[];
+  const col=s=>{if(mode==='pll')return CUBE_COL[s.c];if(mode==='pllc'){if(s.n[1]!==1&&s.op.filter(v=>v!==0).length===2)return 'var(--g)';return CUBE_COL[s.c]}if(s.c!=='U')return 'var(--g)';if(mode==='edges'&&s.op.filter(v=>v!==0).length===3)return 'var(--g)';return CUBE_COL.U};
   for(const s of cs){if(s.p[1]!==1)continue;const i=s.p[0]+1,j=s.p[2]+1;let x,y,w=c,h=c;
     if(s.n[1]===1){x=o+i*(c+g);y=o+j*(c+g)}
     else if(s.n[2]===1){x=o+i*(c+g);y=o+3*c+2*g+2;h=7}
@@ -576,12 +600,99 @@ function playMove(el,loop){
 let io=null;
 function startLoops(){io?.disconnect();io=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting){e.target.dataset.vis=1;playMove(e.target,true)}else delete e.target.dataset.vis}},{threshold:.6});document.querySelectorAll('.mv').forEach(el=>io.observe(el))}
 $('algBody').addEventListener('click',e=>{const el=e.target.closest('.mv');if(el)playMove(el,false)});
+
+// ---------- Anfänger-Tutorial ----------
+const cloneSt=st=>st.map(s=>({...s,p:s.p.slice(),n:s.n.slice(),op:s.op,on:s.on}));
+CUBE_COL.X='var(--g)';
+const nz=v=>v.filter(x=>x!==0).length;
+function masked(st,keep,rot){const c=cloneSt(st).map(s=>keep(s)?s:{...s,c:'X'});if(rot)applyMoves(c,parseAlg(rot));return c}
+const isCenter=s=>nz(s.op)===1;
+function flatSvg(g){const o=14,c=22,gp=2;return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="${o-3}" y="${o-3}" width="${3*c+2*gp+6}" height="${3*c+2*gp+6}" rx="6" fill="#16181d"/>${g.map((k,i)=>`<rect x="${o+(i%3)*(c+gp)}" y="${o+Math.floor(i/3)*(c+gp)}" width="${c}" height="${c}" rx="4" fill="${CUBE_COL[k]}"/>`).join('')}</svg>`}
+// Fälle für «Gelbe Fläche»: Lage so drehen, wie die Anfänger-Regel es verlangt
+function sunePos(alg,rule){const base=caseState(alg);for(const k of ['','U','U2',"U'"]){const st=cloneSt(base);if(k)applyMoves(st,parseAlg(k));
+  const fl=st.filter(s=>s.c==='U'&&nz(s.op)===3&&s.p.join()==='-1,1,1')[0];if(!fl)continue;
+  if(rule==='one'&&fl.n[1]===1)return st;if(rule==='zero'&&fl.n[0]===-1)return st;if(rule==='two'&&fl.n[2]===1)return st}return base}
+function flippedFR(){const st=solvedCube();const e=st.filter(s=>s.op.join()==='1,0,1');const a=e[0].c;e[0].c=e[1].c;e[1].c=a;return st}
+const SUNE="R U R' U R U2 R'",NIK="R' F R' B2 R F' R' B2 R2";
+const SCRAMBLED=applyMoves(solvedCube(),parseAlg("R U F' L2 D B' R2 U' F L D2 B R' U2"));
+const BEG=[
+ {t:'Bevor es losgeht',before:()=>cubeSvg(SCRAMBLED),bcap:'Gemischt',acap:'Gelöst',goal:()=>cubeSvg(SOLVED),cap:'Das Ziel: jede Seite einfarbig.',
+  p:['Diese Anleitung löst den Würfel Schicht für Schicht – die Anfängermethode. Du brauchst nur wenige, kurze Algorithmen.',
+     'Mittelsteine bewegen sich nie gegeneinander: Die Mitte bestimmt die Farbe ihrer Seite. Gelb liegt gegenüber von Weiss.',
+     'Algorithmen sind in Notation geschrieben (R, U, F …). Schau dir dazu die Seite «Notation» an – dort siehst du jeden Zug als Animation.',
+     'Bei jedem Schritt siehst du zuerst, wie es am Ende aussehen soll. Später wählst du den Fall, den du vor dir hast, und bekommst den passenden Algorithmus.']},
+ {t:'1. Gänseblümchen',before:()=>cubeSvg(SCRAMBLED),bcap:'Gemischt',acap:'Gänseblümchen (von oben)',goal:()=>flatSvg(['X','D','X','D','U','D','X','D','X']),cap:'Von oben: vier weisse Kanten um die gelbe Mitte.',
+  p:['Halte den Würfel mit der gelben Mitte nach oben.','Suche die vier weissen Kanten (Steine mit zwei Farben, eine davon weiss) und bringe sie nach oben rund um die gelbe Mitte. Weiss muss nach oben zeigen.',
+     'Das geht ohne Algorithmus: Probiere einfach aus. Wenn der Platz, an den eine Kante soll, schon besetzt ist, drehe zuerst die obere Schicht (U), damit du keine fertige Kante wieder herausdrehst.'],
+  tips:['Die Ecken sind hier egal – nur die vier Kanten zählen.']},
+ {t:'2. Weisses Kreuz',before:()=>flatSvg(['X','D','X','D','U','D','X','D','X']),bcap:'Gänseblümchen',acap:'Weisses Kreuz (Weiss oben gezeigt)',goal:()=>cubeSvg(masked(SOLVED,s=>isCenter(s)||(s.op[1]===-1&&nz(s.op)===2),'z2')),cap:'Weiss hier oben gezeigt: Die Seitenfarben der Kanten passen zu den Mitten.',
+  p:['Schau dir die Seitenfarbe einer weissen Kante im Gänseblümchen an. Drehe die obere Schicht, bis diese Farbe über der gleichfarbigen Mitte steht.',
+     'Drehe dann diese Seite zweimal (z.B. F2). Die Kante landet unten, mit Weiss nach unten.',
+     'Wiederhole das für alle vier Kanten. Danach ist unten ein weisses Kreuz, und die Seitenfarben passen zu den Mitten.'],
+  tips:['Prüfe das Kreuz: Jede Kante muss auch seitlich zur Mitte passen, nicht nur unten weiss sein.']},
+ {t:'3. Weisse Ecken',mask:s=>s.op[1]===-1||isCenter(s),before:()=>cubeSvg(masked(SOLVED,s=>isCenter(s)||(s.op[1]===-1&&nz(s.op)===2),'z2')),bcap:'Weisses Kreuz',acap:'Erste Schicht (Weiss oben gezeigt)',goal:()=>cubeSvg(masked(SOLVED,s=>isCenter(s)||s.op[1]===-1,'z2')),cap:'Weiss hier oben gezeigt: Die erste Schicht ist komplett.',
+  p:['Ab jetzt hältst du den Würfel immer so: Weiss unten, Gelb oben.','Suche oben eine Ecke mit Weiss. Drehe die obere Schicht, bis die Ecke über ihrem Platz steht: Ihre zwei anderen Farben gehören zu den beiden Mitten darunter.',
+     'Halte den Würfel so, dass die Ecke vorne rechts oben ist. Wähle dann, wohin das Weiss zeigt:'],
+  cases:[{n:'Weiss zeigt nach rechts',a:"R U R'",img:()=>cornerImg("R U R'")},
+         {n:'Weiss zeigt nach vorne',a:"F' U' F",img:()=>cornerImg("F' U' F")},
+         {n:'Weiss zeigt nach oben',a:"R U2 R' U' R U R'",img:()=>cornerImg("R U2 R' U' R U R'")},
+         {n:'Ecke steckt unten falsch',a:"R U R' U'",note:'Damit kommt die Ecke nach oben. Danach den passenden Fall anwenden.',start:()=>caseState("(R U R' U')2"),img:()=>cornerImg("(R U R' U')2")}]},
+ {t:'4. Zweite Schicht',mask:s=>s.op[1]<=0||isCenter(s),before:()=>cubeSvg(masked(SOLVED,s=>isCenter(s)||s.op[1]===-1)),bcap:'Erste Schicht',acap:'Zwei Schichten',goal:()=>cubeSvg(masked(SOLVED,s=>s.op[1]<=0)),cap:'Die unteren zwei Schichten sind fertig.',
+  p:['Suche oben eine Kante ohne Gelb. Drehe die obere Schicht, bis ihre vordere Farbe zur vorderen Mitte passt – es entsteht ein umgedrehtes «T».',
+     'Schau dann, wohin die Kante muss: Passt ihre obere Farbe zur rechten oder zur linken Mitte?'],
+  cases:[{n:'Kante muss nach rechts',a:"U R U' R' U' F' U F",img:()=>l2Img("U R U' R' U' F' U F")},
+         {n:'Kante muss nach links',a:"U' L' U L U F U' F'",img:()=>l2Img("U' L' U L U F U' F'")},
+         {n:'Kante steckt verdreht im Slot',a:"U R U' R' U' F' U F",note:'Damit kommt die Kante nach oben. Danach ganz normal einsetzen.',start:()=>flippedFR(),img:()=>cubeSvg(masked(flippedFR(),s=>s.op[1]<=0))}]},
+ {t:'5. Gelbes Kreuz',mask:s=>s.op[1]<1||isCenter(s)||(s.c==='U'&&nz(s.op)===2),before:()=>llSvg("F R U R' U' F' f R U R' U' f'",'edges'),bcap:'Kein Kreuz',acap:'Gelbes Kreuz',goal:()=>llStateSvg(SOLVED,'edges'),cap:'Von oben: gelbes Kreuz (die Ecken sind noch egal).',
+  p:['Schau nur auf die gelben Kanten oben (nicht auf die Ecken). Welches Muster siehst du?'],
+  cases:[{n:'Linie',a:"F R U R' U' F'",note:'Linie waagrecht halten.',img:()=>llSvg("F R U R' U' F'",'edges')},
+         {n:'L-Form',a:"F U R U' R' F'",note:'Das L hinten links halten.',img:()=>llSvg("F U R U' R' F'",'edges')},
+         {n:'Punkt',a:"F R U R' U' F'",note:'Danach hast du ein L oder eine Linie – dann diesen Fall anwenden.',start:()=>caseState("F R U R' U' F' f R U R' U' f'"),img:()=>llSvg("F R U R' U' F' f R U R' U' f'",'edges')}]},
+ {t:'6. Gelbe Fläche',mask:s=>s.op[1]<1||s.c==='U',before:()=>llStateSvg(SOLVED,'edges'),bcap:'Gelbes Kreuz',acap:'Ganze Fläche gelb',goal:()=>llStateSvg(SOLVED,'oll'),cap:'Von oben: alles gelb.',
+  p:['Jetzt brauchst du nur einen Algorithmus, den «Sune». Wichtig ist, wie du den Würfel davor hältst. Zähle, wie viele Ecken oben schon Gelb zeigen:',
+     '0 Ecken: Halte ihn so, dass vorne links ein Gelb nach links zeigt. 1 Ecke: Diese Ecke nach vorne links. 2 Ecken: Halte ihn so, dass vorne links ein Gelb nach vorne zeigt.',
+     'Mach den Sune und prüfe dann neu – manchmal braucht es zwei oder drei Durchgänge.'],
+  cases:[['Fisch (1 Ecke)',"R U R' U R U2 R'",'one'],['Fisch andersrum (1 Ecke)',"L' U' L U' L' U2 L",'one'],['Keine Ecke (H)',"F (R U R' U')3 F'",'zero'],['Keine Ecke (Pi)',"R U2 (R2 U' R2 U' R2) U2 R",'zero'],
+         ['2 Ecken nebeneinander',"R2 D R' U2 R D' R' U2 R'",'two'],['2 Ecken, Scheinwerfer seitlich',"x (L U R' U') (L' U R U')",'two'],['2 Ecken diagonal',"x (R' U R D') (R' U' R D)",'two']]
+   .map(([n,a,r])=>({n,a:SUNE,note:r==='one'?'Ecke vorne links halten.':r==='zero'?'Vorne links zeigt Gelb nach links.':'Vorne links zeigt Gelb nach vorne.',start:()=>sunePos(a,r),img:()=>llStateSvg(sunePos(a,r),'oll')}))},
+ {t:'7. Gelbe Ecken',mask:s=>s.op[1]<1||s.c==='U'||nz(s.op)===3,before:()=>llStateSvg(caseState("F R U' R' U' R U R' F' R U R' U' R' F R F'"),'pllc'),bcap:'Ecken vertauscht',acap:'Ecken am richtigen Platz',goal:()=>llStateSvg(SOLVED,'pllc'),cap:'Von oben: Die Ecken passen zu ihren Seiten (Kanten noch egal).',
+  p:['Drehe die obere Schicht und suche eine Seite, auf der beide Ecken die gleiche Farbe haben («Scheinwerfer»).'],
+  cases:[{n:'Scheinwerfer gefunden',a:NIK,note:'Scheinwerfer nach hinten halten. Danach die obere Schicht drehen, bis die Ecken passen.',img:()=>llStateSvg(caseState(NIK),'pllc')},
+         {n:'Keine Scheinwerfer',a:NIK,note:'Einmal ausführen, egal wie gehalten. Danach hast du Scheinwerfer.',start:()=>caseState("F R U' R' U' R U R' F' R U R' U' R' F R F'"),img:()=>llStateSvg(caseState("F R U' R' U' R U R' F' R U R' U' R' F R F'"),'pllc')}]},
+ {t:'8. Gelbe Kanten',before:()=>llSvg("R U' R U R U R U' R' U' R2",'pll'),bcap:'Kanten vertauscht',acap:'Gelöst!',goal:()=>cubeSvg(SOLVED),cap:'Geschafft – der Würfel ist gelöst!',
+  p:['Fast fertig! Suche eine Seite, die schon komplett ist, und halte sie nach hinten. Schau dann, in welche Richtung die anderen drei Kanten wandern müssen.'],
+  cases:[{n:'Im Uhrzeigersinn',a:"F2 U L R' F2 L' R U F2",img:()=>llSvg("F2 U L R' F2 L' R U F2",'pll')},
+         {n:'Gegen den Uhrzeigersinn',a:"F2 U' L R' F2 L' R U' F2",img:()=>llSvg("F2 U' L R' F2 L' R U' F2",'pll')},
+         {n:'Keine Seite fertig',a:"F2 U L R' F2 L' R U F2",note:'Einmal ausführen, danach ist eine Seite fertig.',start:()=>caseState("M2 U M2 U2 M2 U M2"),img:()=>llSvg("M2 U M2 U2 M2 U M2",'pll')}],
+  tips:['Gratuliere! Wenn du schneller werden willst: Lerne als Nächstes F2L und die 2-Look-Algorithmen bei OLL und PLL.']}
+];
+function cornerImg(a){return cubeSvg(masked(caseState(a),s=>s.op[1]===-1||isCenter(s)))}
+function l2Img(a){return cubeSvg(masked(caseState(a),s=>s.op[1]===-1||isCenter(s)||(s.op[1]===0&&!(s.op[0]===1&&s.op[2]===1)&&!(s.op[0]===-1&&s.op[2]===1))||(s.op[1]===0&&s.p[1]===1)))}
+let begCase=-1;
+function playBeg(){const st=BEG[S.beg|0],c=st.cases[begCase];openPlayer(c.n,c.a,'',c.start?c.start():null,st.mask,c.note)}
+function renderBeg(){
+  const i=Math.max(0,Math.min(BEG.length-1,S.beg|0)),st=BEG[i];
+  let h=`<div class="beg"><div class="bprog"><span>Schritt ${i} von ${BEG.length-1}</span><div class="dots">${BEG.map((_,k)=>`<i class="${k<i?'d':k===i?'c':''}"></i>`).join('')}</div></div>
+   <h3>${esc(st.t)}</h3><div class="ba"><figure>${st.before()}<figcaption>Vorher<br><span>${esc(st.bcap)}</span></figcaption></figure><div class="arr" aria-hidden="true">→</div><figure class="aft">${st.goal()}<figcaption>Nachher<br><span>${esc(st.acap)}</span></figcaption></figure></div><p class="cap">${esc(st.cap)}</p>${st.p.map(x=>`<p>${esc(x)}</p>`).join('')}`;
+  if(st.cases){h+=`<h4>Welcher Fall liegt bei dir vor?</h4><div class="bcases">${st.cases.map((c,k)=>`<button data-b="${k}" aria-pressed="${k===begCase}">${c.img()}<span>${esc(c.n)}</span></button>`).join('')}</div>`;
+    if(begCase>=0&&st.cases[begCase]){const c=st.cases[begCase];h+=`<div class="bsel"><b>${esc(c.n)}</b><div class="alg">${esc(c.a)}</div>${c.note?`<p class="hint">${esc(c.note)}</p>`:''}<button class="bplay" type="button">▶ Abspielen</button></div>`}}
+  if(st.tips)h+=`<ul class="tips">${st.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+  h+=`<div class="bnav"><button data-go="-1"${i===0?' disabled':''}>◀ Zurück</button><button data-go="1"${i===BEG.length-1?' disabled':''}>Weiter ▶</button></div></div>`;
+  $('algBody').innerHTML=h;
+}
+$('algBody').addEventListener('click',e=>{
+  if(algChip!=='Anfänger')return;
+  const go=e.target.closest('[data-go]');if(go){S.beg=Math.max(0,Math.min(BEG.length-1,(S.beg|0)+ +go.dataset.go));save();begCase=-1;renderBeg();$('algView').scrollIntoView();return}
+  const cb=e.target.closest('[data-b]');if(cb){begCase=+cb.dataset.b;renderBeg();playBeg();return}
+  if(e.target.closest('.bplay'))playBeg();
+});
 let algChip='OLL',algSub={};
 function curStep(){const list=ALG_STEPS.filter(x=>x.chip===algChip);return list.find(x=>x.sub===algSub[algChip])||list[0]}
 function renderAlgs(){
   if(algChip==='Notation'){io?.disconnect();}
-  const chips=['Notation',...new Set(ALG_STEPS.map(x=>x.chip))];$('stepSeg').innerHTML=chips.map(c=>`<button data-c="${c}" aria-pressed="${c===algChip}">${c}</button>`).join('');
+  const chips=['Anfänger','Notation',...new Set(ALG_STEPS.map(x=>x.chip))];$('stepSeg').innerHTML=chips.map(c=>`<button data-c="${c}" aria-pressed="${c===algChip}">${c}</button>`).join('');
   if(algChip==='Notation'){$('subSeg').innerHTML='';renderNota();return}
+  if(algChip==='Anfänger'){io?.disconnect();$('subSeg').innerHTML='';renderBeg();return}
   io?.disconnect();const st=curStep(),subs=ALG_STEPS.filter(x=>x.chip===algChip);
   $('stepSeg').innerHTML=chips.map(c=>`<button data-c="${c}" aria-pressed="${c===algChip}">${c}</button>`).join('');
   $('subSeg').innerHTML=subs.length>1?subs.map(x=>`<button data-s="${x.id}" aria-pressed="${x===st}">${esc(x.sub)}</button>`).join(''):'';
@@ -599,30 +710,33 @@ function renderAlgs(){
   $('algBody').innerHTML=h;
 }
 $('subSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;algSub[algChip]=ALG_STEPS.find(x=>x.id===b.dataset.s).sub;renderAlgs()});
-$('algBody').addEventListener('click',e=>{const b=e.target.closest('.sbtn');if(!b)return;const d=b.parentElement.querySelector('.setup');d.hidden=!d.hidden;b.textContent=d.hidden?'Aufbauen':'Ausblenden'});
+$('algBody').addEventListener('click',e=>{const b=e.target.closest('.sbtn');if(!b)return;const d=b.closest('.case').querySelector('.setup');d.hidden=!d.hidden;b.textContent=d.hidden?'Aufbauen':'Ausblenden'});
 $('stepSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;algChip=b.dataset.c;renderAlgs()});
 $('algBody').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;S.learned=S.learned||{};if(e.target.checked)S.learned[k]=1;else delete S.learned[k];save();renderAlgs()});
 
 
 // ---------- Algorithmus-Player ----------
+const ICO={"play": "<svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><path d=\"M7 4.5v15L19 12z\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/></svg>", "pause": "<svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><rect x=\"6\" y=\"4.5\" width=\"4.2\" height=\"15\" rx=\"1\" fill=\"currentColor\"/><rect x=\"13.8\" y=\"4.5\" width=\"4.2\" height=\"15\" rx=\"1\" fill=\"currentColor\"/></svg>", "reset": "<svg viewBox=\"0 0 24 24\" width=\"28\" height=\"28\" aria-hidden=\"true\"><path d=\"M4.5 12a7.5 7.5 0 1 0 2.2-5.3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.4\" stroke-linecap=\"round\"/><path d=\"M3 3.5v6h6z\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linejoin=\"round\"/></svg>"};
 const PL={moves:[],labels:[],states:[],i:0,playing:false,anim:false,dur:650,timer:0};
 const mvLabel=([f,k])=>f+(k===2?'2':k<0?"'":'');
-function openPlayer(name,alg,auf){
+function openPlayer(name,alg,auf,start,mask,note){
+  PL.mask=mask||null;PL.note=note||'';
   const full=auf?alg+' '+auf:alg;
   PL.moves=parseAlg(alg);if(auf)PL.moves=PL.moves.concat(parseAlg(auf));
   PL.labels=PL.moves.map(mvLabel);PL.aufFrom=auf?PL.moves.length-parseAlg(auf).length:-1;
-  const st0=caseState(full);PL.states=[st0];
+  const st0=start?cloneSt(start):caseState(full);PL.states=[st0];
   for(const m of PL.moves){const c=PL.states[PL.states.length-1].map(s=>({...s,p:s.p.slice(),n:s.n.slice()}));PL.states.push(applyMoves(c,[m]))}
   PL.i=0;PL.playing=false;$('pTitle').textContent=name;
   $('pMoves').innerHTML=PL.labels.map((l,i)=>`<button data-i="${i}"${i>=PL.aufFrom&&PL.aufFrom>=0?' title="AUF"':''}>${esc(l)}</button>`).join('');
   $('player').hidden=false;document.body.style.overflow='hidden';plDraw();
 }
 function plDraw(mv,t){
-  $('pCube').innerHTML=cubeSvg(PL.states[PL.i],mv||null,t||0);
-  [...$('pMoves').children].forEach((b,i)=>{b.className=i<PL.i?'done':i===PL.i&&(PL.playing||mv)?'cur':''});
+  const cur=PL.mask?masked(PL.states[PL.i],PL.mask):PL.states[PL.i];$('pCube').innerHTML=cubeSvg(cur,mv||null,t||0);
+  [...$('pMoves').children].forEach((b,i)=>{b.className=i<PL.i?'done':i===PL.i&&(PL.playing||mv||PL.i>0)?'cur':''});
   const n=PL.moves.length;
-  $('pInfo').textContent=PL.i>=n?'Fertig – gelöst!':PL.i===0&&!PL.playing?'Ausgangslage. Tippe auf ▶ oder auf einen Zug.':`Zug ${PL.i+1} von ${n}: ${PL.labels[PL.i]}${PL.i>=PL.aufFrom&&PL.aufFrom>=0?' (AUF)':''}`;
-  $('pPlay').textContent=PL.playing?'❚❚':PL.i>=n?'⟲':'▶';$('pPlay').setAttribute('aria-label',PL.playing?'Pause':PL.i>=n?'Nochmal abspielen':'Abspielen');
+  const solvedNow=()=>{const by={};for(const x of PL.states[PL.i]){const k=x.n.join();(by[k]=by[k]||new Set()).add(x.c)}return Object.values(by).every(v=>v.size===1)};
+  $('pInfo').textContent=PL.i>=n?(solvedNow()?'Fertig – gelöst!':'Algorithmus fertig – schau, welcher Fall jetzt vorliegt.'):PL.i===0&&!PL.playing?(PL.note?PL.note+' ':'')+'Starte mit Play oder tippe auf einen Zug.':`Zug ${PL.i+1} von ${n}: ${PL.labels[PL.i]}${PL.i>=PL.aufFrom&&PL.aufFrom>=0?' (AUF)':''}`;
+  $('pPlay').innerHTML=PL.playing?ICO.pause:PL.i>=n?ICO.reset:ICO.play;$('pPlay').setAttribute('aria-label',PL.playing?'Pause':PL.i>=n?'Nochmal abspielen':'Abspielen');
 }
 function plStep(then){
   if(PL.i>=PL.moves.length||PL.anim)return;PL.anim=true;const mv=PL.moves[PL.i],t0=performance.now(),dur=PL.dur;
