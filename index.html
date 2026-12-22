@@ -299,7 +299,8 @@ textarea{width:100%;min-height:90px;font-size:16px;border:1px solid var(--line);
 #player .sheet{background:var(--bg);width:100%;max-width:720px;border-radius:22px 22px 0 0;padding:14px 16px calc(env(safe-area-inset-bottom) + 16px);max-height:94dvh;overflow:auto}
 #player .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 #player h3{margin:0;font-size:20px}
-#player .x{font-size:15px;font-weight:700;padding:0 14px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.xbtn{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%}
+.xbtn svg{box-sizing:content-box;padding:8px;border-radius:50%;background:light-dark(#e6e9ee,#2e333c)}
 #pCube{display:flex;justify-content:center;margin:6px 0}#pCube svg{width:min(78vw,300px);height:min(78vw,300px)}
 #pCube.two{gap:10px;align-items:center}#pCube.two .p3d svg{width:min(52vw,230px);height:min(52vw,230px)}
 .ptop{display:flex;flex-direction:column;align-items:center}.ptop svg{width:min(32vw,140px)!important;height:auto!important}.ptop span{font-size:12px;color:var(--mute);font-weight:700}
@@ -323,7 +324,7 @@ textarea{width:100%;min-height:90px;font-size:16px;border:1px solid var(--line);
 </style>
 <div id="player" hidden role="dialog" aria-modal="true" aria-labelledby="pTitle">
   <div class="sheet">
-    <div class="top"><h3 id="pTitle"></h3><button class="x" id="pClose">Schliessen</button></div>
+    <div class="top"><h3 id="pTitle"></h3><button class="xbtn" id="pClose" type="button" aria-label="Schliessen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
     <div id="pChap" hidden><button id="pcPrev" type="button">◀ Teil</button><div class="pcm"><b id="pcStep"></b><span id="pcLbl"></span></div><button id="pcNext" type="button">Teil ▶</button></div>
     <div id="pCube"></div>
     <div id="pInfo"></div>
@@ -346,22 +347,22 @@ textarea{width:100%;min-height:90px;font-size:16px;border:1px solid var(--line);
 #menu button[aria-current=page]{background:var(--ink);color:var(--bg)}
 #toTop{position:fixed;z-index:15;right:max(calc(env(safe-area-inset-right) + 16px),calc(50% - 344px));bottom:calc(env(safe-area-inset-bottom) + 16px);width:52px;height:52px;display:grid;place-items:center;padding:0;border-radius:50%;background:var(--ink);color:var(--bg);box-shadow:0 4px 16px rgba(0,0,0,.35)}
 #info{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.5)}
-#info .box{width:min(100%,360px);max-height:calc(100dvh - 32px);overflow:auto;padding:20px;border-radius:22px;background:var(--card);border:1px solid var(--line);text-align:center}
+#info .box{position:relative;width:min(100%,360px);max-height:calc(100dvh - 32px);overflow:auto;padding:20px;border-radius:22px;background:var(--card);border:1px solid var(--line);text-align:center}
 #info .box>i{display:inline-grid;grid-template-columns:repeat(3,16px);gap:5px}#info .box>i b{width:16px;height:16px;border-radius:4px;background:var(--acc)}
 #info .box>i b:nth-child(1){background:#e5262d}#info .box>i b:nth-child(3){background:#2f6bff}#info .box>i b:nth-child(9){background:#ff7a00}
 #info h2{margin:10px 0 12px;font-size:24px}
 #info dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0 0 14px;padding:12px 0;border:solid var(--line);border-width:1px 0;font-size:15px;text-align:left}
 #info dt{color:var(--mute)}#info dd{margin:0;font-weight:700;text-align:right}
-#info p{margin:0 0 14px;font-size:14px;color:var(--mute)}
-#iClose{width:100%;min-height:48px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:800}
+#info p{margin:0;font-size:14px;color:var(--mute)}
+#iClose{position:absolute;top:8px;right:8px}
 </style>
 <div id="info" hidden role="dialog" aria-modal="true" aria-labelledby="iTitle">
   <div class="box">
+    <button class="xbtn" id="iClose" type="button" aria-label="Schliessen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
     <i aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i>
     <h2 id="iTitle">Cube Timer</h2>
     <dl id="iData" class="num"></dl>
     <p>Deine Zeiten sind nur auf diesem Gerät gespeichert. Ein Backup machst du unter «Statistik».</p>
-    <button id="iClose" type="button">Schliessen</button>
   </div>
 </div>
 <div id="menuBack" hidden>
@@ -1311,7 +1312,7 @@ $('menuBtn').addEventListener('click',()=>menu(true));
 $('menuBack').addEventListener('click',e=>{const b=e.target.closest('#menu button');if(!b&&e.target.closest('#menu'))return;menu(false);if(b)tab(b.dataset.v)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menuBack').hidden)menu(false)});
 // ---------- Info ----------
-const APP={version:'1.4',date:'22.12.2026'}; // bei jedem Update anpassen
+const APP={version:'1.5',date:'22.12.2026'}; // bei jedem Update anpassen
 function info(open){
   if(open){
     const n=c=>S.solves[c].length;
