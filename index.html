@@ -290,6 +290,10 @@ ul.bsteps>li{padding-left:20px;min-height:0}ul.bsteps>li::before{content:'';posi
 #scan{position:fixed;inset:0;z-index:60;background:#0d0f13;color:#f2f3f5;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 14px) calc(env(safe-area-inset-left) + 16px);overflow:auto;--line:#2e333c;--g:#4a505b}
 #scan .stop{width:100%;max-width:560px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 #scan .stop button,#scBack{padding:0 14px;border-radius:12px;background:#1f232a;border:1px solid #2e333c;font-weight:700;font-size:15px}
+#scBar[hidden],#scPick[hidden]{display:none!important}
+#scPick{width:100%;max-width:440px;min-height:104px;display:flex;flex-direction:column;justify-content:center;gap:8px}#scPick>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;line-height:1.3}
+#scPickX{flex:none;padding:0 12px;border-radius:12px;background:#1f232a;border:1px solid #2e333c;font-weight:700;font-size:14px}
+#scPickB{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}#scPickB button{min-height:50px;border-radius:12px;font-size:12px;font-weight:800;padding:0}@media (max-width:345px){#scPickB button{font-size:11px}}
 #scTxt{text-align:center;min-height:50px;max-width:560px;font-size:15px;line-height:1.35;color:#c5cad3}#scTxt b{display:block;font-size:18px;color:#fff}#scTxt.warn b{color:#ff8083}
 #scMid{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
 .sside{width:62%;max-width:320px;border-radius:10px;text-align:center;font-weight:800;font-size:15px;line-height:26px}.sside[hidden]{display:none}
@@ -314,6 +318,7 @@ ul.bsteps>li{padding-left:20px;min-height:0}ul.bsteps>li::before{content:'';posi
   <div id="scBox"><video id="scVid" playsinline muted autoplay></video><svg id="scGrid" viewBox="0 0 100 100" aria-hidden="true"></svg></div>
   <div id="scBot" class="sside"></div></div>
   <div id="scBar"><div id="scHelp"></div><button id="scShot" type="button" aria-label="Seite aufnehmen" disabled></button><button id="scBack" type="button">◀ Zurück</button></div>
+  <div id="scPick" hidden role="group" aria-labelledby="scPickT"><div><b id="scPickT" aria-live="polite"></b><button id="scPickX" type="button">Zurück</button></div></div>
 </div>
 
 <style>
@@ -1240,7 +1245,25 @@ function rgbLab([r,g,b]){const l=v=>{v/=255;return v>.04045?((v+.055)/1.055)**2.
 const labD=(a,b)=>.05*(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;
 // Farbe unabhängig von der Helligkeit: auf gleiche Stärke gebracht, damit Schatten Rot und Orange nicht verschieben
 const tone=c=>{const k=lin(Math.max(...c,12));return rgbLab(c.map(v=>unlin(lin(v)/k*.85)))};
-const NOMLAB=[[235,220,20],[240,108,38],[25,150,55],[228,226,222],[185,34,38],[25,75,165]].map(tone);
+// Farbmuster (Gelb, Orange, Grün, Weiss, Rot, Blau): zwei übliche Würfelarten, dazu die gelernten aus S.scanPal
+const NOMRGB=[[235,220,20],[240,108,38],[25,150,55],[228,226,222],[185,34,38],[25,75,165]],NOMLAB=NOMRGB.map(tone);
+const PRESETS=[NOMRGB,[[226,228,2],[250,40,0],[2,168,3],[217,213,202],[182,18,29],[20,62,150]]].map(rgb=>({rgb,lab:rgb.map(tone)}));
+let PAL=PRESETS[0]; // Muster, das am besten zu den bisher gesehenen Feldern passt
+const FAR=4200,isPal=p=>Array.isArray(p)&&p.length===6&&p.every((c,k)=>Array.isArray(c)&&c.length===3&&c.every(v=>v>=0&&v<=255)&&labD(tone(c),NOMLAB[k])<FAR);
+const palettes=()=>[...PRESETS,...(Array.isArray(S.scanPal)?S.scanPal:[]).filter(isPal).map(rgb=>({rgb,lab:rgb.map(tone),own:true}))];
+const near=(l,lab)=>{let b=0;for(let c=1;c<6;c++)if(labD(l,lab[c])<labD(l,lab[b]))b=c;return b};
+const samePal=(a,b)=>a.every((c,k)=>labD(tone(c),tone(b[k]))<150);
+// Neues Muster vorne einreihen, sehr ähnliche ersetzen, höchstens acht behalten. old = bisheriger Stand desselben Musters
+function savePal(rgb,old){
+  rgb=rgb.map(c=>c.map(Math.round));if(!isPal(rgb))return;
+  S.scanPal=[rgb,...(Array.isArray(S.scanPal)?S.scanPal:[]).filter(p=>isPal(p)&&p!==old&&!samePal(p,rgb))].slice(0,8);save();
+}
+// Aus einem bestätigten Scan lernen: mittlere Farbe je Würfelfarbe, nur wenn sie die Felder auch wirklich trennt
+function learnScan(shots,f,two){
+  const by=[[],[],[],[],[],[]];for(let a=0;a<6;a++)for(const c of two?[0,2,6,8]:[0,1,2,3,4,5,6,7,8])by[f[a*9+c]].push(shots[a][c]);
+  const rgb=by.map(l=>[0,1,2].map(k=>l.map(t=>t[k]).sort((x,y)=>x-y)[l.length>>1])),lab=rgb.map(tone);let ok=0,all=0;
+  by.forEach((l,c)=>l.forEach(t=>{all++;ok+=near(tone(t),lab)===c}));if(ok>=all*.9)savePal(rgb);
+}
 // Zuordnung mit den kleinsten Gesamtkosten (Ungarische Methode); Rückgabe: Spalte je Zeile
 function assign(C){const n=C.length,u=Array(n+1).fill(0),v=Array(n+1).fill(0),p=Array(n+1).fill(0),w=Array(n+1).fill(0);
   for(let i=1;i<=n;i++){p[0]=i;let j0=0;const mn=Array(n+1).fill(Infinity),us=Array(n+1).fill(false);
@@ -1275,7 +1298,7 @@ function recognise(shots,two){
   const run=refs=>{let as=[],R=refs;for(let k=0;k<6;k++){const C=lab.map(l=>{const row=[];for(let c=0;c<6;c++)for(let q=0;q<cap;q++)row.push(labD(l,R[c]));return row});
       const n=assign(C).map(x=>x/cap|0);if(k&&n.every((x,i)=>x===as[i]))break;as=n;R=R.map((_,c)=>{const m=lab.filter((_,i)=>as[i]===c);return [0,1,2].map(d=>m.reduce((s,l)=>s+l[d],0)/m.length)})}
     const f=Array(54).fill(null);as.forEach((c,i)=>f[idx[i]]=c);if(!two)for(let a=0;a<6;a++)f[a*9+4]=a;return {f,as,R}};
-  const runs=(two?[NOMLAB]:[cen,NOMLAB]).map(run);
+  const runs=[...(two?[]:[cen]),PAL.lab,...(PAL===PRESETS[0]?[]:[NOMLAB])].map(run);
   const turn=(s,q)=>{for(;q--;)s=[6,3,0,7,4,1,8,5,2].map(i=>s[i]);return s};
   // Sucht die Lage mit den wenigsten gedrehten Seiten, bei der der Würfel aufgeht (nur wenn sie eindeutig ist)
   const turned=(f,maps)=>{for(const mp of maps){const F=[];mp.forEach((to,from)=>{const s=f.slice(from*9,from*9+9);if(!two)s[4]=to;F[to]=[0,1,2,3].map(q=>turn(s,q))});
@@ -1329,7 +1352,7 @@ function renderSolve(){
     h=`<p>Scanne deinen gemischten ${S.cube} mit der Kamera. Die App berechnet eine möglichst kurze Lösung und spielt sie dir Zug für Zug vor.</p>
      <div class="sgo"><button class="main" type="button" data-s="cam">Mit Kamera scannen</button><button type="button" data-s="hand">Farben von Hand eingeben</button></div>
      ${v.note?`<div id="sStat" class="bad">${esc(v.note)}</div>`:''}
-     <ul class="tips"><li>Halte den Würfel gerade und so weit weg, dass das Bild scharf ist. Das Raster findet ihn selbst und wird grün.</li><li>Gutes, gleichmässiges Licht hilft. Vermeide Spiegelungen auf den Farbfeldern.</li><li>Nach dem Scan kannst du jede Farbe korrigieren.</li><li>Die Kamerabilder bleiben auf deinem Gerät.</li></ul>`;
+     <ul class="tips"><li>Halte den Würfel gerade und so weit weg, dass das Bild scharf ist. Das Raster findet ihn selbst und wird grün.</li><li>Gutes, gleichmässiges Licht hilft. Vermeide Spiegelungen auf den Farbfeldern.</li><li>Zeigt ein Punkt beim Scannen die falsche Farbe? Tippe auf das Feld und wähle die richtige. Die App merkt sich das für diesen Würfel.</li><li>Auch nach dem Scan kannst du jede Farbe korrigieren.</li><li>Die Kamerabilder bleiben auf deinem Gerät.</li></ul>`;
   }else if(v.busy){
     h=`<div id="sBusy"><div id="sbCube"></div><div id="sbTxt" role="status"></div>${is2()?'':'<div id="sbBest" class="num"></div><div id="sbBar"><i></i></div>'}</div>
      <div class="sgo"><button type="button" data-s="stop">Abbrechen</button></div>`;
@@ -1378,9 +1401,9 @@ $('sBody').addEventListener('click',e=>{
     renderSolve();return}
   if(!b)return;const s=b.dataset.s;
   if(s==='cam')openScan();
-  if(s==='hand'){v.note='';v.f=emptyCells();v.cur=cellOrder()[0];renderSolve()}
+  if(s==='hand'){v.note='';v.shots=null;v.f=emptyCells();v.cur=cellOrder()[0];renderSolve()}
   if(s==='clear'){Object.assign(v,{f:null,res:null,busy:0,note:'',cur:-1});renderSolve()}
-  if(s==='solve')runSolver(v);
+  if(s==='solve'){if(v.shots)learnScan(v.shots,v.f,is2());v.shots=null;runSolver(v)}
   if(s==='stop'){stopSolver(v);renderSolve()}
   if(s==='play')openPlayer('Lösung',v.res.moves.join(' '),'',cellsToState(v.f),null,is2()?'Halte den Würfel wie im Bild.':'So halten: Gelb oben, Grün vorne.',null,{end:'Fertig – der Würfel ist gelöst!'});
 });
@@ -1460,14 +1483,23 @@ function sampleFrame(quick){
   const q=Math.min(w,hh);ctx.drawImage(vid,(w-q)/2,(hh-q)/2,q,q,0,0,CAM,CAM);
   const px=ctx.getImageData(0,0,CAM,CAM).data,n=is2()?2:3;let p=locate(px,n,SC.pose,quick);
   if(quick&&SC.pose?.hit&&p.score<SC.pose.score-.08)p=locate(px,n,SC.pose);
-  SC.pose=p.hit?p:POSE0;return readCells(px,n,SC.pose,FSTEP[SC.k]);
+  SC.pose=p.hit?p:POSE0;let f=readCells(px,n,SC.pose,FSTEP[SC.k]);
+  if(SC.pose.hit&&pickPal(f))f=readCells(px,n,SC.pose,FSTEP[SC.k]);return f;
+}
+// Muster wählen, das alle bisher gesehenen Felder am besten trifft. Nach einer Korrektur von Hand bleibt es dabei
+function pickPal(f){
+  if(SC.fixed)return false;
+  const ls=[];SC.shots.forEach((s,k)=>{if(s&&k!==FSTEP[SC.k])s.forEach(t=>ls.push(tone(t)))});f.forEach(t=>ls.push(tone(t)));
+  const r=palettes().map(p=>({p,cost:ls.reduce((s,l)=>s+Math.min(1500,labD(l,p.lab[near(l,p.lab)])),0)})).sort((a,b)=>a.cost-b.cost);
+  SC.maybe=r.filter(x=>x.cost<=r[0].cost*1.3+150).map(x=>x.p);
+  const same=r[0].p.rgb.join()===PAL.rgb.join();PAL=r[0].p;return !same;
 }
 // Medianfarbe in der Mitte jedes Felds. Auf der Mitte (3x3) kann ein Logo sein: dort zählen nur die Punkte, die am besten zur erwarteten Farbe passen
 function readCells(px,n,p,want){
   const k=CAM/100,w=p.s*k/n,c=Math.cos(p.r),d=Math.sin(p.r),out=[];
   for(const f of n===2?[0,2,6,8]:[0,1,2,3,4,5,6,7,8]){const cu=(n===2?(f%3)/2:f%3)+.5-n/2,cv=(n===2?(f/3|0)/2:f/3|0)+.5-n/2,ch=[[],[],[]];
     for(let a=-5;a<=5;a++)for(let b=-5;b<=5;b++){const g=n===3&&f===4?.065:.045,u=(cu+a*g)*w,v=(cv+b*g)*w,x=Math.round(p.x*k+u*c-v*d),y=Math.round(p.y*k+u*d+v*c);if(x<0||y<0||x>=CAM||y>=CAM)continue;const i=(y*CAM+x)*4;for(let m=0;m<3;m++)ch[m].push(px[i+m])}
-    if(n===3&&f===4&&want!=null){out.centre=centreSeen(ch[0].map((_,i)=>[ch[0][i],ch[1][i],ch[2][i]]),want);const o=ch[0].map((_,i)=>{const t=[ch[0][i],ch[1][i],ch[2][i]];return [labD(tone(t),NOMLAB[want]),t]}).sort((x,y)=>x[0]-y[0]).slice(0,Math.ceil(ch[0].length*.35));for(let m=0;m<3;m++)ch[m]=o.map(q=>q[1][m])}
+    if(n===3&&f===4&&want!=null){out.centre=centreSeen(ch[0].map((_,i)=>[ch[0][i],ch[1][i],ch[2][i]]),want);const o=ch[0].map((_,i)=>{const t=[ch[0][i],ch[1][i],ch[2][i]];return [labD(tone(t),PAL.lab[want]),t]}).sort((x,y)=>x[0]-y[0]).slice(0,Math.ceil(ch[0].length*.35));for(let m=0;m<3;m++)ch[m]=o.map(q=>q[1][m])}
     if(n===2){ // Logo auf dem Stein: ist die Fläche nicht einfarbig, zählt die häufigste Farbe des ganzen Steins
       const med=tone(ch.map(a=>a.slice().sort((x,y)=>x-y)[a.length>>1])),same=ch[0].filter((_,i)=>labD(tone([ch[0][i],ch[1][i],ch[2][i]]),med)<500).length;
       if(same<ch[0].length*.75){const by=[[],[],[],[],[],[]];
@@ -1477,16 +1509,16 @@ function readCells(px,n,p,want){
   return out;
 }
 // vorläufige Farbe für die Anzeige; die endgültige Zuordnung macht recognise() mit allen sechs Seiten
-const nomColor=l=>{let b=0;NOMLAB.forEach((r,c)=>{if(labD(l,r)<labD(l,NOMLAB[b]))b=c});return b};
-function quickColor(rgb){const l=tone(rgb);let b=0,bd=Infinity;NOMLAB.forEach((r,c)=>{const seen=!is2()&&SC.shots[c]?tone(SC.shots[c][4]):null;const d=labD(l,seen&&nomColor(seen)===c&&labD(seen,r)<900?seen:r);if(d<bd){bd=d;b=c}});return b}
+const nomColor=l=>near(l,PAL.lab);
+function quickColor(rgb){const l=tone(rgb);let b=0,bd=Infinity;PAL.lab.forEach((r,c)=>{const seen=!is2()&&!SC.fixed&&SC.shots[c]?tone(SC.shots[c][4]):null;const d=labD(l,seen&&nomColor(seen)===c&&labD(seen,r)<900?seen:r);if(d<bd){bd=d;b=c}});return b}
 // Zeigt die Kamera eine andere Mitte als verlangt? Auf Weiss darf ein farbiges Logo sein
 function centreSeen(px,want){
-  const n=Array(6).fill(0);let all=0;for(const t of px){const l=tone(t),b=nomColor(l),near=want%3===1&&b%3===1;n[labD(l,NOMLAB[want])<(near?1.3:2)*labD(l,NOMLAB[b])+(near?60:350)?want:b]++;all++} // im Zweifel, etwa bei Lampenlicht, gilt die verlangte Farbe
+  const n=Array(6).fill(0);let all=0;for(const t of px){const l=tone(t),b=nomColor(l),warm=want%3===1&&b%3===1;n[labD(l,PAL.lab[want])<(warm?1.3:2)*labD(l,PAL.lab[b])+(warm?60:350)?want:b]++;all++} // im Zweifel, etwa bei Lampenlicht, gilt die verlangte Farbe
   const top=n.indexOf(Math.max(...n));return n[want]>=all*(want===3?.2:.4)?want:top;
 }
 // Falsche Mitte: erst nach ein paar Bildern hintereinander melden, damit der Hinweis nicht flackert
 function centreCheck(f){
-  const a=FSTEP[SC.k],bad=!is2()&&SC.pose.hit&&f.centre!=null&&f.centre!==a;SC.badN=bad?(SC.badN||0)+1:0;
+  const a=FSTEP[SC.k],bad=!is2()&&SC.pose.hit&&f.centre!=null&&f.centre!==a&&!(SC.maybe||[]).some(p=>near(tone(f[4]),p.lab)===a);SC.badN=bad?(SC.badN||0)+1:0;
   const w=SC.badN>=4?f.centre:-1;if(w===SC.wrong)return;SC.wrong=w;SC.force=false;scText();
 }
 const adj=k=>(FCOL[k]+'e').replace('Orangee','Orange');
@@ -1498,6 +1530,7 @@ function drawGrid(s){
   const n=is2()?2:3,{x,y,s:size,r,hit}=SC.pose||POSE0,w=size/n;let h=`<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(r*180/Math.PI).toFixed(1)})">`;
   for(const c of cells()){const u=(is2()?(c%3)/2:c%3)*w-size/2,v=(is2()?(c/3|0)/2:c/3|0)*w-size/2,q=Math.min(3.4,w*.16);
     h+=`<rect x="${u+.8}" y="${v+.8}" width="${w-1.6}" height="${w-1.6}" rx="2.6" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="1.8"/><rect x="${u+.8}" y="${v+.8}" width="${w-1.6}" height="${w-1.6}" rx="2.6" fill="none" stroke="${SC.wrong>=0?'#ff4d4f':hit?'#18c964':'#fff'}" stroke-width="1"/>`;
+    if(c===SC.pick)h+=`<rect x="${u+2}" y="${v+2}" width="${w-4}" height="${w-4}" rx="2" fill="none" stroke="#fff" stroke-width="2"/>`;
     if(s)h+=`<circle cx="${u+w-q-2}" cy="${v+w-q-2}" r="${q}" fill="${CUBE_COL[FN[quickColor(s[c])]]}" stroke="#111418" stroke-width=".9"/>`}
   h+='</g>';
   $('scGrid').innerHTML=h;
@@ -1527,24 +1560,44 @@ async function camStart(){
     const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
     if(w!==SC.wait){s.getTracks().forEach(t=>t.stop());return}
     SC.stream=s;const vid=$('scVid');vid.srcObject=s;vid.play().catch(()=>{});
-    let tick=0;SC.live=setInterval(()=>{const f=sampleFrame(++tick%5!==0);if(f){centreCheck(f);drawGrid(f)}$('scShot').disabled=!f},80);
+    let tick=0;SC.live=setInterval(()=>{if(SC.pick>=0)return;const f=sampleFrame(++tick%5!==0);SC.last=f;if(f){centreCheck(f);drawGrid(f)}$('scShot').disabled=!f},80);
   }catch(e){
     if(w!==SC.wait)return;closeScan();const v=sv();
     v.note=e.name==='NotAllowedError'?'Die App darf die Kamera nicht benutzen. Erlaube den Zugriff in den Einstellungen deines Browsers oder gib die Farben von Hand ein.':'Hier ist keine Kamera verfügbar. Du kannst die Farben von Hand eingeben.';
     if(v.f)v.f=v.res=null;v.busy=0;renderSolve();
   }
 }
-function openScan(){DIM=is2()?2:3;SC.k=0;SC.shots=[];SC.pose=null;$('scan').hidden=false;document.body.style.overflow='hidden';drawGrid(null);scShow();camStart();warmSolver()}
-function closeScan(){SC.run++;camStop();$('scan').hidden=true;document.body.style.overflow=''}
+function openScan(){DIM=is2()?2:3;SC.k=0;SC.shots=[];SC.pose=null;SC.maybe=null;SC.fixed=null;PAL=PRESETS[0];pickOpen(-1);$('scan').hidden=false;document.body.style.overflow='hidden';drawGrid(null);scShow();camStart();warmSolver()}
+function closeScan(){SC.run++;SC.pick=-1;camStop();$('scan').hidden=true;document.body.style.overflow=''}
 $('scClose').addEventListener('click',closeScan);
 $('scBack').addEventListener('click',()=>{if(SC.k>0){SC.k--;delete SC.shots[FSTEP[SC.k]];scShow()}});
+// Feld antippen und die richtige Farbe wählen: gilt sofort und bleibt für diesen Würfel gespeichert
+function pickOpen(c){
+  SC.pick=c;const on=c>=0,vid=$('scVid');$('scPick').hidden=!on;$('scBar').hidden=on;
+  if(SC.stream){if(on)vid.pause();else vid.play().catch(()=>{})}
+  if(on){SC.rgb=SC.last[c].slice();$('scPickT').textContent='Welche Farbe hat dieses Feld?'}
+}
+$('scBox').addEventListener('click',e=>{
+  if(!SC.last||!SC.stream)return;
+  const b=$('scBox').getBoundingClientRect(),n=is2()?2:3,p=SC.pose||POSE0,x=(e.clientX-b.left)/b.width*100-p.x,y=(e.clientY-b.top)/b.height*100-p.y,c=Math.cos(p.r),d=Math.sin(p.r);
+  const i=Math.floor((x*c+y*d)/p.s*n+n/2),j=Math.floor((y*c-x*d)/p.s*n+n/2);if(i<0||j<0||i>=n||j>=n){if(SC.pick>=0){pickOpen(-1);drawGrid(SC.last)}return}
+  pickOpen(n===2?j*6+i*2:j*3+i);drawGrid(SC.last);
+});
+$('scPick').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;if(b.id==='scPickX'){pickOpen(-1);drawGrid(SC.last);return}
+  const k=+b.dataset.k;
+  if(labD(tone(SC.rgb),NOMLAB[k])>=FAR){$('scPickT').textContent=`Das sieht nicht nach ${FCOL[k]} aus. Liegt das Raster richtig auf dem Würfel?`;return}
+  if(quickColor(SC.rgb)!==k){const old=SC.fixed,rgb=PAL.rgb.slice();rgb[k]=SC.rgb.map(Math.round);PAL={rgb,lab:rgb.map(tone),own:true};SC.fixed=rgb;SC.maybe=null;savePal(rgb,old);SC.badN=0;SC.wrong=-1;SC.force=false;scShow()}
+  pickOpen(-1);drawGrid(SC.last);
+});
+$('scPick').insertAdjacentHTML('beforeend',`<div id="scPickB">${[0,3,1,4,2,5].map(k=>`<button type="button" data-k="${k}" style="background:${CUBE_COL[FN[k]]};color:${k>3?'#fff':'#111418'}">${FCOL[k]}</button>`).join('')}</div>`);
 $('scShot').addEventListener('click',()=>{
   if(SC.wrong>=0&&!SC.force){SC.force=true;scText();navigator.vibrate?.([40,60,40]);return}
   const s=sampleFrame();if(!s)return;SC.shots[FSTEP[SC.k]]=s;navigator.vibrate?.(30);
   const b=$('scBox');b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash');
   if(SC.k<5){SC.k++;scShow();return}
-  const r=recognise(SC.shots,is2());closeScan();
-  Object.assign(sv(),{f:r.f,cur:-1,res:null,busy:0,note:r.turned?'Mindestens eine Seite war anders gehalten als gezeigt. Das wurde korrigiert.':r.unsure?.length?'Einzelne Farben waren schwer zu erkennen und wurden aus den anderen Steinen abgeleitet.':''});renderSolve();window.scrollTo(0,0);
+  const r=recognise(SC.shots,is2()),shots=r.turned?null:SC.shots;closeScan();
+  Object.assign(sv(),{shots,f:r.f,cur:-1,res:null,busy:0,note:r.turned?'Mindestens eine Seite war anders gehalten als gezeigt. Das wurde korrigiert.':r.unsure?.length?'Einzelne Farben waren schwer zu erkennen und wurden aus den anderen Steinen abgeleitet.':''});renderSolve();window.scrollTo(0,0);
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('scan').hidden)closeScan()});
 document.addEventListener('visibilitychange',()=>{if($('scan').hidden)return;if(document.visibilityState==='visible')camStart();else camStop()});
@@ -1566,7 +1619,7 @@ $('menuBtn').addEventListener('click',()=>menu(true));
 $('menuBack').addEventListener('click',e=>{const b=e.target.closest('#menu button');if(!b&&e.target.closest('#menu'))return;menu(false);if(b)b.id==='introBtn'?tour(1):tab(b.dataset.v)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menuBack').hidden)menu(false)});
 // ---------- Info ----------
-const APP={version:'1.17',date:'22.12.2026'}; // bei jedem Update anpassen
+const APP={version:'1.18',date:'22.12.2026'}; // bei jedem Update anpassen
 function info(open){
   if(open){
     const n=c=>S.solves[c].length;
