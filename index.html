@@ -270,6 +270,12 @@ svg.tv{height:auto!important}svg.tv text{font-size:15.5px;font-weight:800;fill:c
 #sPal button[data-k="1"],#sPal button[data-k="4"],#sPal button[data-k="5"]{color:#fff}#sPal button[data-k="1"]{color:#111418}
 #sStat{margin:12px 0;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:15px}
 #sStat.ok{border-color:var(--go)}#sStat.bad{border-color:var(--hold)}
+#sBusy{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;text-align:center}
+#sbCube svg{display:block;width:min(56vw,220px);height:min(56vw,220px);margin:0 auto}
+#sbTxt{font-size:18px;font-weight:800;margin-top:6px}
+#sbBest{min-height:44px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;color:var(--mute)}
+#sbBest s{opacity:.75}#sbBest b{font-size:24px;color:var(--ink);animation:sbPop .35s ease-out}@keyframes sbPop{0%{transform:scale(.6)}60%{transform:scale(1.2)}}
+#sbBar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;max-width:320px;margin:4px auto}#sbBar i{display:block;height:100%;border-radius:4px;background:var(--go);transform:scaleX(0);transform-origin:left}
 #sRes{background:var(--card);border:2px solid var(--go);border-radius:16px;padding:12px 14px;margin:12px 0}
 #sRes[hidden]{display:none}
 #sRes b{font-size:20px}#sRes .alg{font-size:20px;font-weight:800;line-height:1.5;word-spacing:.18em;margin:6px 0;-webkit-user-select:text;user-select:text}
@@ -1187,7 +1193,7 @@ const HOLD3=['Gelb vorne, Grün unten','Orange vorne, Gelb oben','Grün vorne, G
 function cellPos(i){const f=i/9|0,r=(i%9)/3|0,c=i%3,a=c-1,b=1-r;return [[[a,1,r-1],[0,1,0]],[[1,b,1-c],[1,0,0]],[[a,b,1],[0,0,1]],[[a,-1,1-r],[0,-1,0]],[[-1,b,a],[-1,0,0]],[[1-c,b,-1],[0,0,-1]]][f]}
 function cellsToState(f){const m={};for(let i=0;i<54;i++){const [p,n]=cellPos(i);m[p.join()+'|'+n.join()]=f[i]==null?'X':FN[f[i]]}return solvedCube().map(s=>({...s,c:m[s.p.join()+'|'+s.n.join()]}))}
 const SV={};
-const sv=()=>SV[S.cube]||(SV[S.cube]={f:null,cur:-1,res:null,busy:0,note:'',live:0});
+const sv=()=>SV[S.cube]||(SV[S.cube]={f:null,cur:-1,res:null,busy:0,note:'',live:[],t0:0});
 const emptyCells=()=>Array.from({length:54},(_,i)=>!is2()&&i%9===4?i/9|0:null);
 const cellOrder=()=>FSTEP.flatMap(a=>cells().filter(c=>is2()||c!==4).map(c=>a*9+c));
 function checkCells(f){
@@ -1214,17 +1220,45 @@ function renderSolve(){
      <div class="sgo"><button class="main" type="button" data-s="cam">Mit Kamera scannen</button><button type="button" data-s="hand">Farben von Hand eingeben</button></div>
      ${v.note?`<div id="sStat" class="bad">${esc(v.note)}</div>`:''}
      <ul class="tips"><li>Halte den Würfel gerade und so weit weg, dass das Bild scharf ist. Das Raster findet ihn selbst und wird grün.</li><li>Gutes, gleichmässiges Licht hilft. Vermeide Spiegelungen auf den Farbfeldern.</li><li>Nach dem Scan kannst du jede Farbe korrigieren.</li><li>Die Kamerabilder bleiben auf deinem Gerät.</li></ul>`;
+  }else if(v.busy){
+    h=`<div id="sBusy"><div id="sbCube"></div><div id="sbTxt" role="status"></div>${is2()?'':'<div id="sbBest" class="num"></div><div id="sbBar"><i></i></div>'}</div>
+     <div class="sgo"><button type="button" data-s="stop">Abbrechen</button></div>`;
   }else{
     const c=checkCells(v.f),a=v.cur<0?-1:v.cur/9|0;
     const res=v.res?`<div id="sRes"><b>${v.res.moves.length===0?'Der Würfel ist schon gelöst.':`Lösung: ${v.res.moves.length} ${v.res.moves.length===1?'Zug':'Züge'}`}</b>${v.res.moves.length?`<div class="alg">${esc(v.res.moves.join(' '))}</div><p class="hint">${is2()?'Halte den Würfel wie beim ersten Bild, also so wie in der Animation.':'So halten: Gelb oben, Grün vorne.'} ${v.res.optimal?'Kürzer geht es nicht.':'Das ist sehr kurz, aber nicht garantiert die allerkürzeste Lösung.'}</p><div class="sgo"><button class="main" type="button" data-s="play">▶ Animation starten</button></div>`:''}</div>`:'';
     h=`${res}${netSvg(v.f,v.cur,c.bad||[])}
      <div id="sHold">${a<0?'Tippe auf ein Feld, um seine Farbe zu ändern.':is2()?`${FPOS[a][0].toUpperCase()+FPOS[a].slice(1)}: Farbe wählen`:`So halten: ${HOLD3[a]}`}</div>
      <div id="sPal"${v.cur<0?' hidden':''}>${[0,3,1,4,2,5].map(k=>`<button type="button" data-k="${k}" style="background:${CUBE_COL[FN[k]]}">${FCOL[k]}</button>`).join('')}</div>
-     ${v.res?'':`<div id="sStat" role="status" class="${c.ok?'ok':c.open?'':'bad'}">${v.busy?`Suche eine kurze Lösung …${v.live?` Bisher beste: ${v.live} Züge.`:''}`:esc((v.note&&c.ok?v.note+' ':'')+c.msg)}</div>
-     <div class="sgo"><button class="main" type="button" data-s="solve"${c.ok&&!v.busy?'':' disabled'}>Lösung berechnen</button></div>`}
+     ${v.res?'':`<div id="sStat" role="status" class="${c.ok?'ok':c.open?'':'bad'}">${esc((v.note&&c.ok?v.note+' ':'')+c.msg)}</div>
+     <div class="sgo"><button class="main" type="button" data-s="solve"${c.ok?'':' disabled'}>Lösung berechnen</button></div>`}
      <div class="sgo two"><button type="button" data-s="cam">Neu scannen</button><button type="button" data-s="clear">Verwerfen</button></div>`;
   }
   $('sBody').innerHTML=h;const p=$('sPal');if(p&&p.hidden)p.style.display='none';
+  if(v.f&&v.busy)busyAnim(v);
+}
+function busyBest(v){
+  const el=$('sbBest');if(!el)return;const l=v.live.slice(-4),n=l.pop();
+  el.innerHTML=n?`<span>Bisher beste:</span>${l.map(x=>`<s>${x}</s>`).join('')}<b>${n} Züge</b>`:'';
+}
+// Während der Suche probiert der eigene Würfel Züge aus und nimmt sie wieder zurück
+function busyAnim(v){
+  const box=$('sbCube'),bar=$('sbBar')?.firstElementChild,txt=$('sbTxt'),id=v.busy,calm=matchMedia('(prefers-reduced-motion: reduce)').matches,D=300;
+  let st=cellsToState(v.f),todo=[],mv=null,t0=0,said='';
+  const say=t=>{if(t!==said)txt.textContent=said=t};
+  const next=()=>{if(!todo.length){const n=2+Math.floor(Math.random()*3);for(let last='';todo.length<n;){const f='URF'[Math.floor(Math.random()*3)];if(f!==last)todo.push([last=f,[1,-1,2][Math.floor(Math.random()*3)]])}todo.push(...invert(todo))}return todo.shift()};
+  box.innerHTML=cubeSvg(st);busyBest(v);
+  const step=now=>{
+    if(v.busy!==id||!box.isConnected)return;
+    const gone=v.t0?performance.now()-v.t0:0;
+    if(bar)bar.style.transform=`scaleX(${Math.min(1,gone/SOLVE_MS)})`;
+    say(is2()?'Suche die kürzeste Lösung …':gone>SOLVE_MS+400?'Prüfe, ob es noch kürzer geht …':'Suche die beste Lösung …');
+    if(!calm&&!$('solveView').hidden){
+      if(mv&&now-t0>=D){applyMoves(st,[mv]);mv=null}
+      if(!mv){mv=next();t0=now}
+      const t=(now-t0)/D;box.innerHTML=cubeSvg(st,mv,t<.5?2*t*t:1-(-2*t+2)**2/2);
+    }
+    requestAnimationFrame(step)};
+  requestAnimationFrame(step);
 }
 $('sBody').addEventListener('click',e=>{
   const v=sv(),b=e.target.closest('[data-s]'),g=e.target.closest('g[data-i]'),k=e.target.closest('[data-k]');
@@ -1237,24 +1271,28 @@ $('sBody').addEventListener('click',e=>{
   if(s==='hand'){v.note='';v.f=emptyCells();v.cur=cellOrder()[0];renderSolve()}
   if(s==='clear'){Object.assign(v,{f:null,res:null,busy:0,note:'',cur:-1});renderSolve()}
   if(s==='solve')runSolver(v);
+  if(s==='stop'){stopSolver(v);renderSolve()}
   if(s==='play')openPlayer('Lösung',v.res.moves.join(' '),'',cellsToState(v.f),null,is2()?'Halte den Würfel wie im Bild.':'So halten: Gelb oben, Grün vorne.',null,{end:'Fertig – der Würfel ist gelöst!'});
 });
 
 // ---------- Löser im Hintergrund ----------
-const SOLVE_MS=5000;let wk=null,jobId=0;const jobs=new Map();
+const SOLVE_MS=5000,SHOW_MS=1200;let wk=null,jobId=0;const jobs=new Map();
 function worker(){
   if(wk)return wk;
-  const u=URL.createObjectURL(new Blob([`const L=(${solverLib})();onmessage=e=>{const {id,f,two,ms}=e.data;if(!f){two?L.init2():L.init3();return}const r=two?L.solve2(f):L.solve3(f,ms,m=>postMessage({id,n:m.length}));postMessage({id,r})}`],{type:'text/javascript'}));
+  const u=URL.createObjectURL(new Blob([`const L=(${solverLib})(),R={};onmessage=e=>{const {id,f,two,ms}=e.data;if(!R[two]){R[two]=1;two?L.init2():L.init3()}if(!f)return;const r=two?L.solve2(f):L.solve3(f,ms,m=>postMessage({id,n:m.length}));postMessage({id,r})}`],{type:'text/javascript'}));
   wk=new Worker(u);wk.onmessage=e=>{const j=jobs.get(e.data.id);if(!j)return;if(e.data.r){jobs.delete(e.data.id);j.done(e.data.r)}else j.live(e.data.n)};
   wk.onerror=()=>{wk=null;for(const [id,j] of jobs){jobs.delete(id);j.local()}};return wk;
 }
 function warmSolver(){try{worker().postMessage({two:is2()})}catch(e){}}
+function stopSolver(v){jobs.delete(v.busy);v.busy=0;if(!jobs.size&&wk){wk.terminate();wk=null;warmSolver()}}
 function runSolver(v){
-  const id=++jobId,two=is2(),f=v.f.slice();v.busy=id;v.live=0;v.res=null;v.cur=-1;
+  const from=performance.now(),id=++jobId,two=is2(),f=v.f.slice();v.busy=id;v.live=[];v.t0=0;v.res=null;v.cur=-1;
   const show=()=>{if(!$('solveView').hidden&&sv()===v)renderSolve()};
-  const done=r=>{if(v.busy!==id)return;v.busy=0;v.res=r;show();if(!$('solveView').hidden&&sv()===v)window.scrollTo(0,0)};
+  const done=r=>{if(v.busy!==id)return;
+    const rest=from+SHOW_MS-performance.now();if(rest>0){setTimeout(()=>done(r),rest);return} // sonst blitzt die Animation beim 2x2 nur kurz auf
+    v.busy=0;v.res=r;show();if(!$('solveView').hidden&&sv()===v)window.scrollTo(0,0)};
   const local=()=>setTimeout(()=>done(two?SOLVER.solve2(f):SOLVER.solve3(f,SOLVE_MS)),50);
-  jobs.set(id,{done,local,live:n=>{if(v.busy===id){v.live=n;show()}}});show();
+  jobs.set(id,{done,local,live:n=>{if(v.busy===id){v.t0=v.t0||performance.now();v.live.push(n);if(sv()===v)busyBest(v)}}});show();window.scrollTo(0,0);
   try{worker().postMessage({id,f,two,ms:SOLVE_MS})}catch(e){jobs.delete(id);local()}
 }
 
@@ -1404,7 +1442,7 @@ $('menuBtn').addEventListener('click',()=>menu(true));
 $('menuBack').addEventListener('click',e=>{const b=e.target.closest('#menu button');if(!b&&e.target.closest('#menu'))return;menu(false);if(b)tab(b.dataset.v)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menuBack').hidden)menu(false)});
 // ---------- Info ----------
-const APP={version:'1.10',date:'22.12.2026'}; // bei jedem Update anpassen
+const APP={version:'1.11',date:'22.12.2026'}; // bei jedem Update anpassen
 function info(open){
   if(open){
     const n=c=>S.solves[c].length;
