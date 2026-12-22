@@ -1101,16 +1101,19 @@ function solverLib(){
     }
     return {moves:best.map(name),optimal};
   }
-  return {toCubies,solve2,solve3,init3,init2};
+  return {toCubies,solve2,solve3,init3,init2,CF,EF,CC,EC};
 }
 
 // ---------- Farberkennung ----------
 const SOLVER=solverLib(),FN='URFDLB',FCOL=['Gelb','Orange','Grün','Weiss','Rot','Blau'];
 const cells=()=>is2()?[0,2,6,8]:[0,1,2,3,4,5,6,7,8];
+const lin=v=>{v/=255;return v>.04045?((v+.055)/1.055)**2.4:v/12.92},unlin=v=>255*(v>.0031308?1.055*v**(1/2.4)-.055:12.92*v);
 function rgbLab([r,g,b]){const l=v=>{v/=255;return v>.04045?((v+.055)/1.055)**2.4:v/12.92},f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;r=l(r);g=l(g);b=l(b);
   const x=f((.4124*r+.3576*g+.1805*b)/.9505),y=f(.2126*r+.7152*g+.0722*b),z=f((.0193*r+.1192*g+.9505*b)/1.089);return [116*y-16,500*(x-y),200*(y-z)]}
-const labD=(a,b)=>.4*(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;
-const NOMLAB=[[235,210,20],[255,120,10],[20,170,70],[232,232,232],[200,30,35],[20,80,200]].map(rgbLab);
+const labD=(a,b)=>.05*(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;
+// Farbe unabhängig von der Helligkeit: auf gleiche Stärke gebracht, damit Schatten Rot und Orange nicht verschieben
+const tone=c=>{const k=lin(Math.max(...c,12));return rgbLab(c.map(v=>unlin(lin(v)/k*.85)))};
+const NOMLAB=[[235,220,20],[240,108,38],[25,150,55],[228,226,222],[185,34,38],[25,75,165]].map(tone);
 // Zuordnung mit den kleinsten Gesamtkosten (Ungarische Methode); Rückgabe: Spalte je Zeile
 function assign(C){const n=C.length,u=Array(n+1).fill(0),v=Array(n+1).fill(0),p=Array(n+1).fill(0),w=Array(n+1).fill(0);
   for(let i=1;i<=n;i++){p[0]=i;let j0=0;const mn=Array(n+1).fill(Infinity),us=Array(n+1).fill(false);
@@ -1119,10 +1122,28 @@ function assign(C){const n=C.length,u=Array(n+1).fill(0),v=Array(n+1).fill(0),p=
     do{const j1=w[j0];p[j0]=p[j1];j0=j1}while(j0)}
   const r=[];for(let j=1;j<=n;j++)r[p[j]-1]=j-1;return r}
 // shots[Seite][Feld 0–8] = RGB. Jede Farbe kommt gleich oft vor; bei Unstimmigkeiten werden naheliegende Fehler gesucht.
+// Wahrscheinlichster gültiger Würfel: Ecken und Kanten je als Ganzes zuordnen, danach Verdrehung und Tausch ausgleichen
+function fitPieces(shots,R,two){
+  const f=Array(54).fill(null),L=i=>tone(shots[i/9|0][i%9]),solveSet=(cells,cols)=>{const n=cells.length,m=cells[0].length;
+    const cost=cells.map(cs=>{const l=cs.map(L);return cols.map(p=>[...Array(m).keys()].map(o=>l.reduce((s,x,k)=>s+Math.min(labD(x,R[p[(k-o+m)%m]]),6000),0)))});
+    const p=assign(cost.map(r=>r.map(c=>Math.min(...c)))),o=p.map((j,i)=>cost[i][j].indexOf(Math.min(...cost[i][j])));return {cost,p,o,n,m,cells,cols}};
+  const sum=s=>s.o.reduce((a,b)=>a+b,0)%s.m;
+  // günstigste Änderung an einem oder zwei Steinen, damit die Summe der Verdrehungen aufgeht (swap: zusätzlich zwei Steine tauschen)
+  const fix=(s,swap)=>{const {cost,p,o,n,m}=s,t=sum(s);let best=Infinity,ap=null;
+    for(let i=0;i<n;i++)for(let j=0;j<i;j++){const a=swap?p[j]:p[i],b=swap?p[i]:p[j],now=cost[i][p[i]][o[i]]+cost[j][p[j]][o[j]];
+      for(let u=0;u<m;u++)for(let v=0;v<m;v++){if((t-o[i]-o[j]+u+v+2*m)%m)continue;const d=cost[i][a][u]+cost[j][b][v]-now;if(d<best){best=d;ap=()=>{p[i]=a;p[j]=b;o[i]=u;o[j]=v}}}}
+    return {best,ap}};
+  const par=p=>{let r=0;for(let i=0;i<p.length;i++)for(let j=0;j<i;j++)if(p[j]>p[i])r^=1;return r};
+  const C=solveSet(SOLVER.CF,SOLVER.CC),E=two?null:solveSet(SOLVER.EF,SOLVER.EC);
+  if(!two&&par(C.p)!==par(E.p)){const c0=fix(C,false),e0=fix(E,false),c1=fix(C,true),e1=fix(E,true);if(c1.best+e0.best<e1.best+c0.best){c1.ap();e0.ap()}else{e1.ap();c0.ap()}}
+  else{fix(C,false).ap();if(E)fix(E,false).ap()}
+  for(const s of two?[C]:[C,E])s.cells.forEach((cs,i)=>cs.forEach((x,k)=>f[x]=s.cols[s.p[i]][(k-s.o[i]+s.m)%s.m]));
+  if(!two)for(let a=0;a<6;a++)f[a*9+4]=a;return f;
+}
 function recognise(shots,two){
   const cs=two?[0,2,6,8]:[0,1,2,3,5,6,7,8],cap=cs.length,idx=[],lab=[];
-  for(let a=0;a<6;a++)for(const c of cs){idx.push(a*9+c);lab.push(rgbLab(shots[a][c]))}
-  const cen=two?null:shots.map(s=>rgbLab(s[4]));
+  for(let a=0;a<6;a++)for(const c of cs){idx.push(a*9+c);lab.push(tone(shots[a][c]))}
+  const cen=two?null:shots.map(s=>tone(s[4]));
   const ok=f=>!SOLVER.toCubies(f,two).err;
   const run=refs=>{let as=[],R=refs;for(let k=0;k<6;k++){const C=lab.map(l=>{const row=[];for(let c=0;c<6;c++)for(let q=0;q<cap;q++)row.push(labD(l,R[c]));return row});
       const n=assign(C).map(x=>x/cap|0);if(k&&n.every((x,i)=>x===as[i]))break;as=n;R=R.map((_,c)=>{const m=lab.filter((_,i)=>as[i]===c);return [0,1,2].map(d=>m.reduce((s,l)=>s+l[d],0)/m.length)})}
@@ -1138,11 +1159,12 @@ function recognise(shots,two){
   // 3x3: Mitten verraten, ob die Seiten in anderer Reihenfolge aufgenommen wurden
   if(!two){const r=runs[1],p=assign(cen.map(l=>r.R.map(x=>labD(l,x))));if(p.some((x,i)=>x!==i)){const g=turned(r.f,[p]);if(g)return {f:g,turned:true}}}
   for(const r of runs)if(ok(r.f))return {f:r.f};
-  // zwei ähnliche Farben verwechselt?
-  for(const {f,as,R} of runs){const sw=[];for(let i=0;i<lab.length;i++)for(let j=0;j<i;j++)if(as[i]!==as[j])sw.push([labD(lab[i],R[as[j]])+labD(lab[j],R[as[i]])-labD(lab[i],R[as[i]])-labD(lab[j],R[as[j]]),i,j]);
-    sw.sort((a,b)=>a[0]-b[0]);for(const [,i,j] of sw.slice(0,60)){const g=f.slice();g[idx[i]]=as[j];g[idx[j]]=as[i];if(ok(g))return {f:g}}}
+  // Ganze Steine statt einzelner Felder zuordnen: jeder Stein kommt genau einmal vor, das trennt ähnliche Farben
+  const fits=runs.map(r=>{const g=fitPieces(shots,r.R,two),n=idx.filter(i=>g[i]!==r.f[i]).length;return {g,n}}).filter(x=>ok(x.g)).sort((a,b)=>a.n-b.n);
+  if(fits.length&&fits[0].n<=2)return {f:fits[0].g,unsure:idx.filter(i=>!runs.every(r=>r.f[i]===fits[0].g[i]))};
   // Seite gedreht gehalten?
   for(const r of runs){const g=turned(r.f,two?[[0,1,2,3,4,5],[0,4,2,3,1,5],[3,1,2,0,4,5],[3,4,2,0,1,5]]:[[0,1,2,3,4,5]]);if(g)return {f:g,turned:true}}
+  if(fits.length&&fits[0].n<=(two?6:12))return {f:fits[0].g,unsure:idx.filter(i=>!runs.every(r=>r.f[i]===fits[0].g[i]))};
   return {f:runs[0].f};
 }
 
@@ -1180,7 +1202,7 @@ function renderSolve(){
     h=`<p>Scanne deinen gemischten ${S.cube} mit der Kamera. Die App berechnet eine möglichst kurze Lösung und spielt sie dir Zug für Zug vor.</p>
      <div class="sgo"><button class="main" type="button" data-s="cam">Mit Kamera scannen</button><button type="button" data-s="hand">Farben von Hand eingeben</button></div>
      ${v.note?`<div id="sStat" class="bad">${esc(v.note)}</div>`:''}
-     <ul class="tips"><li>Gutes, gleichmässiges Licht hilft. Vermeide Spiegelungen auf den Farbfeldern.</li><li>Nach dem Scan kannst du jede Farbe korrigieren.</li><li>Die Kamerabilder bleiben auf deinem Gerät.</li></ul>`;
+     <ul class="tips"><li>Halte den Würfel gerade und so weit weg, dass das Bild scharf ist. Das Raster findet ihn selbst und wird grün.</li><li>Gutes, gleichmässiges Licht hilft. Vermeide Spiegelungen auf den Farbfeldern.</li><li>Nach dem Scan kannst du jede Farbe korrigieren.</li><li>Die Kamerabilder bleiben auf deinem Gerät.</li></ul>`;
   }else{
     const c=checkCells(v.f),a=v.cur<0?-1:v.cur/9|0;
     const res=v.res?`<div id="sRes"><b>${v.res.moves.length===0?'Der Würfel ist schon gelöst.':`Lösung: ${v.res.moves.length} ${v.res.moves.length===1?'Zug':'Züge'}`}</b>${v.res.moves.length?`<div class="alg">${esc(v.res.moves.join(' '))}</div><p class="hint">${is2()?'Halte den Würfel wie beim ersten Bild, also so wie in der Animation.':'So halten: Gelb oben, Grün vorne.'} ${v.res.optimal?'Kürzer geht es nicht.':'Das ist sehr kurz, aber nicht garantiert die allerkürzeste Lösung.'}</p><div class="sgo"><button class="main" type="button" data-s="play">▶ Animation starten</button></div>`:''}</div>`:'';
@@ -1227,33 +1249,71 @@ function runSolver(v){
 
 // ---------- Kamera-Scan ----------
 const SC={k:0,shots:[],stream:null,run:0,live:null,wait:0};
-const GRID0=14,GRIDW=72; // Raster in Prozent des Suchers
 const scTurns=[[],[['y',1]],[['y',1]],[['y',1]],[['y',1],['x',-1]],[['x',2]]];
 const TURN2=['Nimm irgendeine Seite nach vorne.','Dreh den ganzen Würfel nach links, sodass die rechte Seite nach vorne kommt.','Nochmals gleich weiterdrehen.','Nochmals gleich weiterdrehen.','Einmal weiterdrehen, bis die erste Seite wieder vorne ist. Dann die Oberseite zu dir kippen.','Zweimal weiterkippen, bis die Unterseite vorne ist.'];
-const cvs=document.createElement('canvas');cvs.width=cvs.height=240;const ctx=cvs.getContext('2d',{willReadFrequently:true});
+const CAM=240,cvs=document.createElement('canvas');cvs.width=cvs.height=CAM;const ctx=cvs.getContext('2d',{willReadFrequently:true});
+const POSE0={x:50,y:50,s:64,r:0,hit:false}; // Mitte, Kantenlänge (in % des Suchers) und Drehung des Rasters
+// Sucht die Würfelseite im Bild: Kanten auf den Rasterlinien, einfarbige Felder, aussen herum keine kräftigen Farben
+function locate(px,n,prev){
+  const W=80,q=CAM/W,N=W*W,L=new Float32Array(N),A=new Float32Array(N),B=new Float32Array(N),gx=new Float32Array(N),gy=new Float32Array(N);
+  for(let y=0;y<W;y++)for(let x=0;x<W;x++){let r=0,g=0,b=0;for(let v=0;v<q;v++)for(let u=0;u<q;u++){const i=((y*q+v)*CAM+x*q+u)*4;r+=px[i];g+=px[i+1];b+=px[i+2]}
+    const l=rgbLab([r/q/q,g/q/q,b/q/q]),i=y*W+x;L[i]=l[0];A[i]=l[1];B[i]=l[2]}
+  const dif=(i,j)=>{const a=L[i]-L[j],b=A[i]-A[j],c=B[i]-B[j];return Math.sqrt(a*a+b*b+c*c)},soft=d=>d/(d+14);
+  const tx=new Float32Array(N),ty=new Float32Array(N);
+  for(let y=1;y<W-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;tx[i]=soft(dif(i-1,i+1));ty[i]=soft(dif(i-W,i+W))}
+  for(let y=1;y<W-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;gx[i]=Math.max(tx[i],.9*tx[i-1],.9*tx[i+1]);gy[i]=Math.max(ty[i],.9*ty[i-W],.9*ty[i+W])}
+  const score=(cx,cy,s,r)=>{
+    const c=Math.cos(r),d=Math.sin(r),at=(u,v)=>{const x=Math.round(cx+s*(u*c-v*d)),y=Math.round(cy+s*(u*d+v*c));return x<0||y<0||x>=W||y>=W?-1:y*W+x};
+    let e=0,ew=0,worst=1;
+    for(let k=0;k<=n;k++){const o=k===0||k===n,w=o?1.6:1,p=k/n-.5;let sa=0,sb=0;for(let j=0;j<n;j++)for(const t of [.22,.5,.78]){const m=(j+t)/n-.5,a=at(p,m),b=at(m,p);sa+=a<0?0:gx[a];sb+=b<0?0:gy[b]}
+      sa/=3*n;sb/=3*n;e+=w*(sa+sb);ew+=2*w;if(o)worst=Math.min(worst,sa,sb)}
+    let v=0,sat=0;
+    for(let j=0;j<n;j++)for(let i=0;i<n;i++){let l=0,a=0,b=0,l2=0,a2=0,b2=0;for(const y of [.25,.5,.75])for(const x of [.25,.5,.75]){const z=at((i+x)/n-.5,(j+y)/n-.5);if(z<0)return -9;l+=L[z];a+=A[z];b+=B[z];l2+=L[z]*L[z];a2+=A[z]*A[z];b2+=B[z]*B[z]}
+      v+=Math.min(1,Math.sqrt(Math.max(0,(l2+a2+b2)/9-(l*l+a*a+b*b)/81))/18);if(a*a+b*b>81*625)sat++}
+    let out=0,on=0;for(let k=0;k<2*n;k++){const m=(k+.5)/(2*n)-.5;for(const [x,y] of [[-.57,m],[.57,m],[m,-.57],[m,.57]]){const z=at(x,y);on++;if(z>=0&&A[z]*A[z]+B[z]*B[z]>1600)out++}}
+    return e/ew+.5*worst-.6*v/(n*n)+.35*sat/(n*n)-.35*out/on;
+  };
+  let best=[-9];const seen=[],tryit=(x,y,s,r,bonus=0)=>{const z=score(x,y,s,r)+bonus;if(z>best[0])best=[z,x,y,s,r];return z};
+  for(let s=W*.34;s<=W*.84;s*=1.075){const st=Math.max(1.5,s/n*.11);for(let y=s/2;y<=W-s/2;y+=st)for(let x=s/2;x<=W-s/2;x+=st)seen.push([score(x,y,s,0),x,y,s,0])}
+  seen.sort((a,b)=>b[0]-a[0]);
+  const starts=[];for(const c of seen){if(starts.length>=5)break;if(!starts.some(t=>Math.hypot(t[1]-c[1],t[2]-c[2])<c[3]*.1&&Math.abs(t[3]-c[3])<c[3]*.12))starts.push(c)}
+  if(prev&&prev.hit)starts.push([0,prev.x*W/100,prev.y*W/100,prev.s*W/100,prev.r]);
+  let top=[-9];
+  for(const [,x0,y0,s0,r0] of starts){best=[-9];tryit(x0,y0,s0,r0);
+    for(const [dp,ds,dr] of [[2,.05,.09],[1,.025,.045],[.5,.012,.02]])for(let it=0;it<4;it++){const [z,x,y,s,r]=best;
+      for(const a of [-1,0,1])for(const b of [-1,0,1]){tryit(x+a*dp,y+b*dp,s,r);tryit(x+a*dp,y,s*(1+b*ds),r);tryit(x,y+a*dp,s*(1+b*ds),r)}
+      for(const a of [-1,1])if(Math.abs(r+a*dr)<.24)tryit(x,y,s,r+a*dr);if(best[0]===z)break}
+    if(best[0]>top[0])top=best}
+  const [z,x,y,s,r]=top;return {x:x*100/W,y:y*100/W,s:s*100/W,r,score:z,hit:z>.85};
+}
 function sampleFrame(){
   const vid=$('scVid'),w=vid.videoWidth,hh=vid.videoHeight;if(!w||vid.readyState<2)return null;
-  const q=Math.min(w,hh);ctx.drawImage(vid,(w-q)/2,(hh-q)/2,q,q,0,0,240,240);
-  const n=is2()?2:3,cw=GRIDW*2.4/n,o=GRID0*2.4,r=Math.round(cw*.22),out=[];
-  for(const c of cells()){const col=is2()?(c%3)/2:c%3,row=is2()?(c/3|0)/2:c/3|0,d=ctx.getImageData(Math.round(o+(col+.5)*cw-r),Math.round(o+(row+.5)*cw-r),2*r,2*r).data,ch=[[],[],[]];
-    for(let i=0;i<d.length;i+=4)for(let k=0;k<3;k++)ch[k].push(d[i+k]);
-    out[c]=ch.map(a=>a.sort((x,y)=>x-y)[a.length>>1])}
+  const q=Math.min(w,hh);ctx.drawImage(vid,(w-q)/2,(hh-q)/2,q,q,0,0,CAM,CAM);
+  const px=ctx.getImageData(0,0,CAM,CAM).data,n=is2()?2:3,p=locate(px,n,SC.pose);SC.pose=p.hit?p:POSE0;return readCells(px,n,SC.pose);
+}
+// Medianfarbe in der Mitte jedes Felds
+function readCells(px,n,p){
+  const k=CAM/100,w=p.s*k/n,c=Math.cos(p.r),d=Math.sin(p.r),out=[];
+  for(const f of n===2?[0,2,6,8]:[0,1,2,3,4,5,6,7,8]){const cu=(n===2?(f%3)/2:f%3)+.5-n/2,cv=(n===2?(f/3|0)/2:f/3|0)+.5-n/2,ch=[[],[],[]];
+    for(let a=-5;a<=5;a++)for(let b=-5;b<=5;b++){const u=(cu+a*.045)*w,v=(cv+b*.045)*w,x=Math.round(p.x*k+u*c-v*d),y=Math.round(p.y*k+u*d+v*c);if(x<0||y<0||x>=CAM||y>=CAM)continue;const i=(y*CAM+x)*4;for(let m=0;m<3;m++)ch[m].push(px[i+m])}
+    out[f]=ch.map(a=>a.sort((x,y)=>x-y)[a.length>>1]??128)}
   return out;
 }
 // vorläufige Farbe für die Anzeige; die endgültige Zuordnung macht recognise() mit allen sechs Seiten
-function quickColor(rgb){const l=rgbLab(rgb);let b=0,bd=Infinity;NOMLAB.forEach((r,c)=>{const seen=!is2()&&SC.shots[c]?rgbLab(SC.shots[c][4]):null;const d=labD(l,seen&&labD(seen,r)<1600?seen:r);if(d<bd){bd=d;b=c}});return b}
+function quickColor(rgb){const l=tone(rgb);let b=0,bd=Infinity;NOMLAB.forEach((r,c)=>{const seen=!is2()&&SC.shots[c]?tone(SC.shots[c][4]):null;const d=labD(l,seen&&labD(seen,r)<900?seen:r);if(d<bd){bd=d;b=c}});return b}
 function drawGrid(s){
-  const n=is2()?2:3,w=GRIDW/n;let h='';
-  for(const c of cells()){const x=GRID0+(is2()?(c%3)/2:c%3)*w,y=GRID0+(is2()?(c/3|0)/2:c/3|0)*w;
-    h+=`<rect x="${x+1}" y="${y+1}" width="${w-2}" height="${w-2}" rx="3" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="1.8"/><rect x="${x+1}" y="${y+1}" width="${w-2}" height="${w-2}" rx="3" fill="none" stroke="#fff" stroke-width=".9"/>`;
-    if(s)h+=`<circle cx="${x+w-6}" cy="${y+w-6}" r="3.4" fill="${CUBE_COL[FN[quickColor(s[c])]]}" stroke="#111418" stroke-width=".9"/>`}
+  const n=is2()?2:3,{x,y,s:size,r,hit}=SC.pose||POSE0,w=size/n;let h=`<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(r*180/Math.PI).toFixed(1)})">`;
+  for(const c of cells()){const u=(is2()?(c%3)/2:c%3)*w-size/2,v=(is2()?(c/3|0)/2:c/3|0)*w-size/2,q=Math.min(3.4,w*.16);
+    h+=`<rect x="${u+.8}" y="${v+.8}" width="${w-1.6}" height="${w-1.6}" rx="2.6" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="1.8"/><rect x="${u+.8}" y="${v+.8}" width="${w-1.6}" height="${w-1.6}" rx="2.6" fill="none" stroke="${hit?'#18c964':'#fff'}" stroke-width="1"/>`;
+    if(s)h+=`<circle cx="${u+w-q-2}" cy="${v+w-q-2}" r="${q}" fill="${CUBE_COL[FN[quickColor(s[c])]]}" stroke="#111418" stroke-width=".9"/>`}
+  h+='</g>';
   if(!is2()){const a=FSTEP[SC.k],top=[5,0,0,2,0,0][a],bot=[2,3,3,5,3,3][a];
-    h+=`<rect x="${GRID0}" y="3" width="${GRIDW}" height="8" rx="3" fill="${CUBE_COL[FN[top]]}" stroke="#111418" stroke-width=".6"/><text x="50" y="8.7" text-anchor="middle" font-size="5" font-weight="800" fill="${top===5?'#fff':'#111418'}">${FCOL[top]} oben</text><rect x="${GRID0}" y="89" width="${GRIDW}" height="8" rx="3" fill="${CUBE_COL[FN[bot]]}" stroke="#111418" stroke-width=".6"/><text x="50" y="94.7" text-anchor="middle" font-size="5" font-weight="800" fill="${bot===5?'#fff':'#111418'}">${FCOL[bot]} unten</text>`}
+    h+=`<rect x="14" y="3" width="72" height="8" rx="3" fill="${CUBE_COL[FN[top]]}" stroke="#111418" stroke-width=".6"/><text x="50" y="8.7" text-anchor="middle" font-size="5" font-weight="800" fill="${top===5?'#fff':'#111418'}">${FCOL[top]} oben</text><rect x="14" y="89" width="72" height="8" rx="3" fill="${CUBE_COL[FN[bot]]}" stroke="#111418" stroke-width=".6"/><text x="50" y="94.7" text-anchor="middle" font-size="5" font-weight="800" fill="${bot===5?'#fff':'#111418'}">${FCOL[bot]} unten</text>`}
   $('scGrid').innerHTML=h;
 }
 function scShow(){
   const a=FSTEP[SC.k];$('scN').textContent=`Seite ${SC.k+1} von 6`;$('scBack').disabled=SC.k===0;
-  $('scTxt').innerHTML=is2()?`<b>${esc(FPOS[a][0].toUpperCase()+FPOS[a].slice(1))}</b>${esc(TURN2[SC.k])}`:`<b>${esc(FCOL[a])}e Mitte zur Kamera</b>${esc(HOLD3[a].split(', ')[1])}. Würfel ins Raster halten und auslösen.`.replace('Orangee','Orange');
+  $('scTxt').innerHTML=is2()?`<b>${esc(FPOS[a][0].toUpperCase()+FPOS[a].slice(1))}</b>${esc(TURN2[SC.k])}`:`<b>${esc(FCOL[a])}e Mitte zur Kamera</b>${esc(HOLD3[a].split(', ')[1])}. Auslösen, sobald das grüne Raster auf dem Würfel liegt.`.replace('Orangee','Orange');
   // Hilfswürfel: bisher erkannte Farben und die nächste Drehung
   const f=emptyCells();SC.shots.forEach((s,k)=>{if(s)for(const c of cells())if(is2()||c!==4)f[k*9+c]=quickColor(s[c])});
   const st=cellsToState(f);for(let i=1;i<SC.k;i++)applyMoves(st,scTurns[i]);
@@ -1281,7 +1341,7 @@ async function camStart(){
     if(v.f)v.f=v.res=null;v.busy=0;renderSolve();
   }
 }
-function openScan(){DIM=is2()?2:3;SC.k=0;SC.shots=[];$('scan').hidden=false;document.body.style.overflow='hidden';drawGrid(null);scShow();camStart();warmSolver()}
+function openScan(){DIM=is2()?2:3;SC.k=0;SC.shots=[];SC.pose=null;$('scan').hidden=false;document.body.style.overflow='hidden';drawGrid(null);scShow();camStart();warmSolver()}
 function closeScan(){SC.run++;camStop();$('scan').hidden=true;document.body.style.overflow=''}
 $('scClose').addEventListener('click',closeScan);
 $('scBack').addEventListener('click',()=>{if(SC.k>0){SC.k--;delete SC.shots[FSTEP[SC.k]];scShow()}});
@@ -1290,7 +1350,7 @@ $('scShot').addEventListener('click',()=>{
   const b=$('scBox');b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash');
   if(SC.k<5){SC.k++;scShow();return}
   const r=recognise(SC.shots,is2());closeScan();
-  Object.assign(sv(),{f:r.f,cur:-1,res:null,busy:0,note:r.turned?'Mindestens eine Seite war anders gehalten als gezeigt. Das wurde korrigiert.':''});renderSolve();window.scrollTo(0,0);
+  Object.assign(sv(),{f:r.f,cur:-1,res:null,busy:0,note:r.turned?'Mindestens eine Seite war anders gehalten als gezeigt. Das wurde korrigiert.':r.unsure?.length?'Einzelne Farben waren schwer zu erkennen und wurden aus den anderen Steinen abgeleitet.':''});renderSolve();window.scrollTo(0,0);
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('scan').hidden)closeScan()});
 document.addEventListener('visibilitychange',()=>{if($('scan').hidden)return;if(document.visibilityState==='visible')camStart();else camStop()});
@@ -1312,7 +1372,7 @@ $('menuBtn').addEventListener('click',()=>menu(true));
 $('menuBack').addEventListener('click',e=>{const b=e.target.closest('#menu button');if(!b&&e.target.closest('#menu'))return;menu(false);if(b)tab(b.dataset.v)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menuBack').hidden)menu(false)});
 // ---------- Info ----------
-const APP={version:'1.5',date:'22.12.2026'}; // bei jedem Update anpassen
+const APP={version:'1.6',date:'22.12.2026'}; // bei jedem Update anpassen
 function info(open){
   if(open){
     const n=c=>S.solves[c].length;
