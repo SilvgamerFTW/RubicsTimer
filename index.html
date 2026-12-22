@@ -361,6 +361,7 @@ svg.tv{height:auto!important}svg.tv text{font-size:15.5px;font-weight:800;fill:c
 #menu{position:absolute;top:calc(env(safe-area-inset-top) + 62px);left:max(calc(env(safe-area-inset-left) + 16px),calc(50% - 344px));width:min(270px,calc(100% - 32px));max-height:calc(100dvh - 80px);overflow:auto;display:grid;gap:4px;padding:8px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 12px 36px rgba(0,0,0,.3)}
 #menu button{display:flex;align-items:center;gap:14px;min-height:54px;padding:0 14px;border-radius:12px;font-size:17px;font-weight:800;text-align:left}
 #menu button[aria-current=page]{background:var(--ink);color:var(--bg)}
+#menu #introBtn{position:relative;margin-top:9px}#introBtn::before{content:"";position:absolute;left:6px;right:6px;top:-7px;border-top:1px solid var(--line)}
 #toTop{position:fixed;z-index:15;right:max(calc(env(safe-area-inset-right) + 16px),calc(50% - 344px));bottom:calc(env(safe-area-inset-bottom) + 16px);width:52px;height:52px;display:grid;place-items:center;padding:0;border-radius:50%;background:var(--ink);color:var(--bg);box-shadow:0 4px 16px rgba(0,0,0,.35)}
 #info{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.5)}
 #info .box{position:relative;width:min(100%,360px);max-height:calc(100dvh - 32px);overflow:auto;padding:20px;border-radius:22px;background:var(--card);border:1px solid var(--line);text-align:center}
@@ -388,9 +389,35 @@ svg.tv{height:auto!important}svg.tv text{font-size:15.5px;font-weight:800;fill:c
     <button data-v="algs"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17" stroke-width="1.8"/></svg>Algorithmen</button>
     <button data-v="beg"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5 1.8 9.5 12 14.5l10.2-5z"/><path d="M6 12v4.8c0 1.5 2.7 2.9 6 2.9s6-1.4 6-2.9V12M22.2 9.5v6"/></svg>Anfänger</button>
     <button data-v="solve"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h3l1.6-2.6h5.8L16.5 7h3A2.3 2.3 0 0 1 21.8 9.3v8.4a2.3 2.3 0 0 1-2.3 2.3h-15a2.3 2.3 0 0 1-2.3-2.3V9.3A2.3 2.3 0 0 1 4.5 7z"/><circle cx="12" cy="13.3" r="3.7"/></svg>Würfel scannen</button>
+    <button id="introBtn" type="button"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.4a2.8 2.8 0 1 1 4 2.6c-.9.5-1.3 1-1.3 2"/><path d="M12 17.2v.01" stroke-width="3"/></svg>Einführung</button>
   </nav>
 </div>
 <button id="toTop" aria-label="Ganz nach oben" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19.5V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
+</div>
+
+<style>
+#tour{position:fixed;inset:0;z-index:70;overflow:hidden;touch-action:none}
+#tour[hidden],#tHole[hidden],#tDots[hidden]{display:none}
+#tour.mid{background:rgba(0,0,0,.62)}
+#tHole{position:absolute;border-radius:16px;border:3px solid var(--acc);box-shadow:0 0 0 200vmax rgba(0,0,0,.62);transition:left .25s,top .25s,width .25s,height .25s}
+#tBox{position:absolute;width:min(360px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;touch-action:pan-y;padding:16px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:0 12px 36px rgba(0,0,0,.35)}
+#tBox h2{font-size:20px;margin:0 0 6px}#tBox p{margin:0;font-size:15px;line-height:1.45}
+#tDots{display:flex;gap:4px;margin-top:14px}#tDots i{flex:1;height:5px;border-radius:3px;background:var(--line)}#tDots i.d{background:var(--acc)}
+#tNav{display:flex;align-items:center;gap:8px;margin-top:12px}
+#tNav button{padding:0 14px;border-radius:12px;font-size:15px;font-weight:800;white-space:nowrap}
+#tSkip{margin-right:auto;padding:0 4px!important;color:var(--mute)}
+#tBack{border:1px solid var(--line)}#tBack:disabled{opacity:.35}#tBack[hidden]{display:none}
+#tNext{background:var(--acc);color:#111418}
+@media (max-width:345px){#tBox{padding:12px}#tNav button{padding:0 11px}}
+@media (max-height:480px){#tBox{width:min(540px,calc(100% - 24px));padding:10px 14px}#tBox h2{font-size:18px;margin:0 0 2px}#tBox p{font-size:14px;line-height:1.35}#tDots{margin-top:8px}#tNav{margin-top:4px}}
+</style>
+<div id="tour" hidden role="dialog" aria-modal="true" aria-labelledby="tTitle" aria-describedby="tText">
+  <div id="tHole"></div>
+  <div id="tBox">
+    <div aria-live="polite"><h2 id="tTitle"></h2><p id="tText"></p></div>
+    <div id="tDots" aria-hidden="true"></div>
+    <div id="tNav"><button id="tSkip" type="button"></button><button id="tBack" type="button">Zurück</button><button id="tNext" type="button"></button></div>
+  </div>
 </div>
 
 <script>
@@ -475,8 +502,8 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('pointerup',release);
 document.addEventListener('pointercancel',()=>{if(state!=='running'){clearTimeout(holdT);state='idle';setPad('')}});
 document.addEventListener('touchmove',e=>{if(e.target.closest('#pad')||state==='running')e.preventDefault()},{passive:false});
-document.addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat||$('timerView').hidden||!$('menuBack').hidden||!$('info').hidden)return;e.preventDefault();press()});
-document.addEventListener('keyup',e=>{if(e.code!=='Space'||$('timerView').hidden||!$('menuBack').hidden||!$('info').hidden)return;e.preventDefault();release()});
+document.addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat||$('timerView').hidden||!$('menuBack').hidden||!$('info').hidden||!$('tour').hidden)return;e.preventDefault();press()});
+document.addEventListener('keyup',e=>{if(e.code!=='Space'||$('timerView').hidden||!$('menuBack').hidden||!$('info').hidden||!$('tour').hidden)return;e.preventDefault();release()});
 
 // ---------- letzter Solve: +2 / DNF / Löschen ----------
 function showLast(){
@@ -1453,10 +1480,10 @@ function menu(open){
   (open?$('menu').querySelector('[aria-current]'):$('menuBtn')).focus({preventScroll:true});
 }
 $('menuBtn').addEventListener('click',()=>menu(true));
-$('menuBack').addEventListener('click',e=>{const b=e.target.closest('#menu button');if(!b&&e.target.closest('#menu'))return;menu(false);if(b)tab(b.dataset.v)});
+$('menuBack').addEventListener('click',e=>{const b=e.target.closest('#menu button');if(!b&&e.target.closest('#menu'))return;menu(false);if(b)b.id==='introBtn'?tour(1):tab(b.dataset.v)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menuBack').hidden)menu(false)});
 // ---------- Info ----------
-const APP={version:'1.12',date:'22.12.2026'}; // bei jedem Update anpassen
+const APP={version:'1.13',date:'22.12.2026'}; // bei jedem Update anpassen
 function info(open){
   if(open){
     const n=c=>S.solves[c].length;
@@ -1495,6 +1522,64 @@ if(/^\?v=[\d.]+$/.test(location.search))history.replaceState(null,'',PAGE);
 document.addEventListener('visibilitychange',checkUpd);
 checkUpd();
 
+// ---------- Einführung ----------
+// [gezeigte Elemente, Titel, Text]. Schritt 0 ist die Frage beim ersten Öffnen. Ziele im Menü öffnen das Menü.
+const TOUR=[
+  [null,'Willkommen beim Cube Timer','Möchtest du eine kurze Einführung? Sie zeigt dir, wo was ist und wofür es gedacht ist.'],
+  ['#cubeSeg','Würfel wählen','Hier wechselst du zwischen 2x2 und 3x3. Zeiten, Algorithmen und Anleitungen passen sich an.'],
+  ['#scramble','Würfel mischen','Mische deinen Würfel mit diesen Zügen. Tippe darauf, wenn du andere möchtest. Die Buchstaben sind unter «Algorithmen» bei «Notation» erklärt.'],
+  ['#time,#hint','Zeit stoppen','Halte die Fläche gedrückt, bis die Zeit grün wird. Beim Loslassen startet sie, ein Tippen stoppt sie.'],
+  ['.acts','Zeit korrigieren','Nach dem Lösen kannst du 2 Strafsekunden geben (+2), den Versuch als ungültig markieren (DNF) oder die Zeit löschen.'],
+  ['#mini','Deine Werte','Ao5 und Ao12 sind der Durchschnitt deiner letzten 5 und 12 Zeiten, ohne die beste und die schlechteste. Daneben stehen deine Bestzeit und die Anzahl Solves.'],
+  ['#menuBtn','Menü','Hier kommst du zu allen anderen Bereichen. Schauen wir kurz hinein.'],
+  ['#menu [data-v=stats]','Statistik','Hier siehst du alle Zeiten und deinen Verlauf. Ganz unten machst du ein Backup, denn die Zeiten sind nur auf diesem Gerät gespeichert.'],
+  ['#menu [data-v=algs]','Algorithmen','Zugfolgen zum Nachschlagen und Lernen, mit Bild und Animation. Was du kannst, hakst du als gelernt ab.'],
+  ['#menu [data-v=beg]','Anfänger','Du kannst den Würfel noch nicht lösen? Hier lernst du es Schritt für Schritt.'],
+  ['#menu [data-v=solve]','Würfel scannen','Scanne einen gemischten Würfel mit der Kamera. Die App berechnet eine kurze Lösung und spielt sie dir vor.'],
+  ['#introBtn','Alles bereit','Die Einführung findest du jederzeit hier im Menü. Viel Spass beim Lösen!'],
+];
+let tourI=0;
+function tour(i){
+  const first=$('tour').hidden,[sel,title,text]=TOUR[i],inMenu=!!sel&&!!document.querySelector(sel).closest('#menu');tourI=i;
+  if(first){tab('timer');$('tour').hidden=false;$('app').inert=true;document.body.style.overflow='hidden'}
+  if($('menuBack').hidden===inMenu)menu(inMenu);
+  $('tTitle').textContent=title;$('tText').textContent=text;
+  $('tDots').hidden=!i;$('tDots').innerHTML=TOUR.slice(1).map((_,k)=>`<i${k<i?' class="d"':''}></i>`).join('');
+  $('tSkip').textContent=i?'Beenden':'Nein, danke';$('tSkip').style.visibility=i===TOUR.length-1?'hidden':'';
+  $('tBack').hidden=!i;$('tBack').disabled=i===1;$('tNext').textContent=!i?'Ja, gerne':i===TOUR.length-1?'Fertig':'Weiter';
+  $('tBox').scrollTop=0;placeTour(true);$('tNext').focus({preventScroll:true});
+}
+function placeTour(scroll){
+  if($('tour').hidden)return;
+  const W=$('tour').clientWidth,H=$('tour').clientHeight,box=$('tBox');box.style.width='';
+  const bw=box.offsetWidth,bh=box.offsetHeight,sel=TOUR[tourI][0];
+  $('tour').classList.toggle('mid',!sel);$('tHole').hidden=!sel;
+  const put=(x,y)=>{box.style.left=Math.max(12,Math.min(x,W-box.offsetWidth-12))+'px';box.style.top=Math.max(12,Math.min(y,H-box.offsetHeight-12))+'px'};
+  if(!sel){put((W-bw)/2,(H-bh)/2);return}
+  const els=[...document.querySelectorAll(sel)].slice(H<480?-1:0); // im Querformat nur das letzte Ziel, sonst fehlt der Platz
+  if(scroll)els[0].scrollIntoView({block:els[0].closest('header')?'nearest':H<480?'end':'center'});
+  const q=els.map(e=>e.getBoundingClientRect()),P=6;
+  const l=Math.max(3,Math.min(...q.map(r=>r.left))-P),t=Math.max(3,Math.min(...q.map(r=>r.top))-P),r=Math.min(W-3,Math.max(...q.map(r=>r.right))+P),b=Math.min(H-3,Math.max(...q.map(r=>r.bottom))+P);
+  Object.assign($('tHole').style,{left:l+'px',top:t+'px',width:r-l+'px',height:b-t+'px'});
+  const G=12,mx=(l+r-bw)/2;
+  // unter oder über dem Ziel, sonst daneben (wenn nötig schmaler); passt nichts, dann dort, wo mehr Platz ist
+  if(b+G+bh<=H-12)put(mx,b+G);else if(t-G-bh>=12)put(mx,t-G-bh);
+  else{
+    const right=W-r>=l,w=Math.min(bw,(right?W-r:l)-G-12);
+    if(w>=220){box.style.width=w+'px';put(right?r+G:l-G-w,(t+b-box.offsetHeight)/2)}else put(mx,H-b>t?H:0);
+  }
+}
+function endTour(){
+  $('tour').hidden=true;$('app').inert=false;document.body.style.overflow='';if(!$('menuBack').hidden)menu(false);
+  window.scrollTo(0,0);save(); // ab jetzt gibt es gespeicherte Daten, die Frage kommt nicht mehr
+}
+$('tNext').addEventListener('click',()=>tourI<TOUR.length-1?tour(tourI+1):endTour());
+$('tBack').addEventListener('click',()=>tour(tourI-1));
+$('tSkip').addEventListener('click',endTour);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('tour').hidden)endTour()});
+window.addEventListener('resize',()=>placeTour(true));
+const tourRO=new ResizeObserver(()=>placeTour(false));[$('timerView'),$('cubeSeg'),$('tBox')].forEach(e=>tourRO.observe(e));
+
 // ---------- Nach oben ----------
 function upBtn(){$('toTop').hidden=!$('timerView').hidden||window.scrollY<400}
 window.addEventListener('scroll',upBtn,{passive:true});
@@ -1512,6 +1597,7 @@ $('bWipe').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.arm
 
 function renderAll(){renderMini();showLast();showUpd();if(!$('statsView').hidden)renderStats()}
 renderSeg();newScr();renderAll();
+try{if(localStorage.getItem(KEY)===null)tour(0)}catch(e){} // allererstes Öffnen: noch nichts gespeichert
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepAwake()});
 }
 </script>
