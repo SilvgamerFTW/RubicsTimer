@@ -1316,11 +1316,11 @@ function locate(px,n,prev,quick){
     let e=0,ew=0,worst=1;
     for(let k=0;k<=n;k++){const o=k===0||k===n,w=o?1.6:1,p=k/n-.5;let sa=0,sb=0;for(let j=0;j<n;j++)for(const t of [.22,.5,.78]){const m=(j+t)/n-.5,a=at(p,m),b=at(m,p);sa+=a<0?0:gx[a];sb+=b<0?0:gy[b]}
       sa/=3*n;sb/=3*n;e+=w*(sa+sb);ew+=2*w;if(o)worst=Math.min(worst,sa,sb)}
-    let v=0,sat=0;
+    let v=0,vm=0,sat=0;
     for(let j=0;j<n;j++)for(let i=0;i<n;i++){let l=0,a=0,b=0,l2=0,a2=0,b2=0;for(const y of [.25,.5,.75])for(const x of [.25,.5,.75]){const z=at((i+x)/n-.5,(j+y)/n-.5);if(z<0)return -9;l+=L[z];a+=A[z];b+=B[z];l2+=L[z]*L[z];a2+=A[z]*A[z];b2+=B[z]*B[z]}
-      v+=Math.min(1,Math.sqrt(Math.max(0,(l2+a2+b2)/9-(l*l+a*a+b*b)/81))/18);if(a*a+b*b>81*625)sat++}
+      const sd=Math.min(1,Math.sqrt(Math.max(0,(l2+a2+b2)/9-(l*l+a*a+b*b)/81))/18);v+=sd;if(sd>vm)vm=sd;if(a*a+b*b>81*625)sat++}
     let out=0,on=0;for(let k=0;k<2*n;k++){const m=(k+.5)/(2*n)-.5;for(const [x,y] of [[-.57,m],[.57,m],[m,-.57],[m,.57]]){const z=at(x,y);on++;if(z>=0&&A[z]*A[z]+B[z]*B[z]>1600)out++}}
-    return e/ew+.5*worst-.6*v/(n*n)+.35*sat/(n*n)-.35*out/on;
+    return e/ew+.5*worst-.6*(v-.8*vm)/(n*n)+.35*sat/(n*n)-.35*out/on;
   };
   let best=[-9];const seen=[],tryit=(x,y,s,r,bonus=0)=>{const z=score(x,y,s,r)+bonus;if(z>best[0])best=[z,x,y,s,r];return z};
   const follow=quick&&prev&&prev.hit; // nur nachführen statt das ganze Bild abzusuchen
@@ -1334,7 +1334,16 @@ function locate(px,n,prev,quick){
       for(const a of [-1,0,1])for(const b of [-1,0,1]){tryit(x+a*dp,y+b*dp,s,r);tryit(x+a*dp,y,s*(1+b*ds),r);tryit(x,y+a*dp,s*(1+b*ds),r)}
       for(const a of [-1,1])if(Math.abs(r+a*dr)<.24)tryit(x,y,s,r+a*dr);if(best[0]===z)break}
     if(best[0]>top[0])top=best}
-  const [z,x,y,s,r]=top;return {x:(x+.5)*100/W,y:(y+.5)*100/W,s:s*100/W,r,score:z,hit:z>.85};
+  // 2x2: Liegt das Raster nur auf einem einzelnen Stein? Dann passt ein doppelt so grosses Raster ebenfalls, mit diesem Stein als Viertel
+  if(n===2)for(const [,x0,y0,s0,r0] of [top]){let big=[-9];const c=Math.cos(r0),d=Math.sin(r0);
+    for(const a of [-.5,.5])for(const b of [-.5,.5]){best=[-9];const cx=x0+s0*(a*c-b*d),cy=y0+s0*(a*d+b*c);
+      for(const k of [1.88,2,2.12])for(const u of [-3,0,3])for(const v of [-3,0,3])tryit(cx+u,cy+v,s0*k,r0);
+      for(const [dp,ds,dr] of [[1.5,.03,.05],[.7,.015,.025]])for(let it=0;it<4;it++){const [z,x,y,s,r]=best;if(z===-9)break;
+        for(const p of [-1,0,1])for(const q of [-1,0,1]){tryit(x+p*dp,y+q*dp,s,r);tryit(x+p*dp,y,s*(1+q*ds),r);tryit(x,y+p*dp,s*(1+q*ds),r)}
+        for(const p of [-1,1])if(Math.abs(r+p*dr)<.24)tryit(x,y,s,r+p*dr);if(best[0]===z)break}
+      if(best[0]>big[0])big=best}
+    if(big[0]>.7&&big[0]>top[0]-.45)top=big}
+  const [z,x,y,s,r]=top;return {x:(x+.5)*100/W,y:(y+.5)*100/W,s:s*100/W,r,score:z,hit:z>(n===2?.7:.85)};
 }
 function sampleFrame(quick){
   const vid=$('scVid'),w=vid.videoWidth,hh=vid.videoHeight;if(!w||vid.readyState<2)return null;
@@ -1349,6 +1358,11 @@ function readCells(px,n,p,want){
   for(const f of n===2?[0,2,6,8]:[0,1,2,3,4,5,6,7,8]){const cu=(n===2?(f%3)/2:f%3)+.5-n/2,cv=(n===2?(f/3|0)/2:f/3|0)+.5-n/2,ch=[[],[],[]];
     for(let a=-5;a<=5;a++)for(let b=-5;b<=5;b++){const g=n===3&&f===4?.065:.045,u=(cu+a*g)*w,v=(cv+b*g)*w,x=Math.round(p.x*k+u*c-v*d),y=Math.round(p.y*k+u*d+v*c);if(x<0||y<0||x>=CAM||y>=CAM)continue;const i=(y*CAM+x)*4;for(let m=0;m<3;m++)ch[m].push(px[i+m])}
     if(n===3&&f===4&&want!=null){out.centre=centreSeen(ch[0].map((_,i)=>[ch[0][i],ch[1][i],ch[2][i]]),want);const o=ch[0].map((_,i)=>{const t=[ch[0][i],ch[1][i],ch[2][i]];return [labD(tone(t),NOMLAB[want]),t]}).sort((x,y)=>x[0]-y[0]).slice(0,Math.ceil(ch[0].length*.35));for(let m=0;m<3;m++)ch[m]=o.map(q=>q[1][m])}
+    if(n===2){ // Logo auf dem Stein: ist die Fläche nicht einfarbig, zählt die häufigste Farbe des ganzen Steins
+      const med=tone(ch.map(a=>a.slice().sort((x,y)=>x-y)[a.length>>1])),same=ch[0].filter((_,i)=>labD(tone([ch[0][i],ch[1][i],ch[2][i]]),med)<500).length;
+      if(same<ch[0].length*.75){const by=[[],[],[],[],[],[]];
+        for(let a=-8;a<=8;a++)for(let b=-8;b<=8;b++){const u=(cu+a*.049)*w,v=(cv+b*.049)*w,x=Math.round(p.x*k+u*c-v*d),y=Math.round(p.y*k+u*d+v*c);if(x<0||y<0||x>=CAM||y>=CAM)continue;const i=(y*CAM+x)*4,t=[px[i],px[i+1],px[i+2]];if(Math.max(...t)>60)by[nomColor(tone(t))].push(t)}
+        const top=by.reduce((a,b)=>b.length>a.length?b:a);if(top.length)for(let m=0;m<3;m++)ch[m]=top.map(t=>t[m])}}
     out[f]=ch.map(a=>a.sort((x,y)=>x-y)[a.length>>1]??128)}
   return out;
 }
@@ -1442,7 +1456,7 @@ $('menuBtn').addEventListener('click',()=>menu(true));
 $('menuBack').addEventListener('click',e=>{const b=e.target.closest('#menu button');if(!b&&e.target.closest('#menu'))return;menu(false);if(b)tab(b.dataset.v)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menuBack').hidden)menu(false)});
 // ---------- Info ----------
-const APP={version:'1.11',date:'22.12.2026'}; // bei jedem Update anpassen
+const APP={version:'1.12',date:'22.12.2026'}; // bei jedem Update anpassen
 function info(open){
   if(open){
     const n=c=>S.solves[c].length;
