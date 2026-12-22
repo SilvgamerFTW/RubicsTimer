@@ -211,6 +211,7 @@ svg.tv{height:auto!important}svg.tv text{font-size:15.5px;font-weight:800;fill:c
 .ba .aft figcaption{color:var(--go)}.arr{font-size:26px;font-weight:800;color:var(--mute)}
 .beg .cap{margin:10px 2px 12px}
 .beg .bkey{background:color-mix(in srgb,var(--acc) 18%,var(--card));border-left:5px solid var(--acc);border-radius:12px;padding:10px 12px;margin:0 0 14px}
+.beg .bskip{background:color-mix(in srgb,var(--go) 14%,var(--card));border-left-color:var(--go)}
 .bsteps{list-style:none;margin:0 0 14px;padding:0;font-size:16px;line-height:1.4}.bsteps>li{position:relative;padding-left:38px;margin:0 0 12px;min-height:26px}
 ol.bsteps{counter-reset:b}ol.bsteps>li::before{counter-increment:b;content:counter(b);position:absolute;left:0;top:-2px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:14px;font-weight:800;line-height:26px;text-align:center}
 ul.bsteps>li{padding-left:20px;min-height:0}ul.bsteps>li::before{content:'';position:absolute;left:4px;top:8px;width:7px;height:7px;border-radius:50%;background:var(--acc)}
@@ -794,6 +795,7 @@ const BEG=[
      '**Buchstaben** wie R, U und F sind Züge. Erklärt sind sie unter «Algorithmen» bei «Notation».']},
  {t:'1. Gänseblümchen',ex:{n:'Beispiel: ganzes Gänseblümchen',k:'daisy',note:'Die weissen Kanten kommen eine nach der anderen nach oben.',end:'Fertig – das Gänseblümchen ist komplett.'},before:()=>cubeSvg(SCRAMBLED),bcap:'Gemischt',acap:'Gänseblümchen (von oben)',goal:()=>flatSvg(['X','D','X','D','U','D','X','D','X']),cap:'Vier weisse Kanten rund um die gelbe Mitte.',
   key:'Ist der Platz oben schon weiss? Drehe **zuerst die obere Schicht** (U), sonst verlierst du die fertige Kante.',
+  skip:'Weisse Kanten, die schon richtig oben sind, lässt du dort.',
   p:['Halte die **gelbe Mitte nach oben**.',
      'Suche eine **weisse Kante** und drehe sie nach oben neben die gelbe Mitte.',
      'Wiederhole das, bis alle **4 weissen Kanten** oben sind. Probiere einfach aus.'],
@@ -806,6 +808,7 @@ const BEG=[
      'Wiederhole das für alle **4 Kanten**, bis unten das weisse Kreuz fertig ist.']},
  {t:'3. Weisse Ecken',mask:s=>s.op[1]===-1||isCenter(s),before:()=>cubeSvg(masked(SOLVED,s=>isCenter(s)||(s.op[1]===-1&&nz(s.op)===2),'z2')),bcap:'Weisses Kreuz',acap:'Erste Schicht (Weiss oben gezeigt)',goal:()=>cubeSvg(masked(SOLVED,s=>isCenter(s)||s.op[1]===-1,'z2')),cap:'Die unterste Schicht ist fertig.',
   key:'Ab jetzt immer: **Weiss unten, Gelb oben.**',
+  skip:'Ecken, die unten schon richtig sind, lässt du dort. Stimmen alle 4, geh **direkt weiter**.',
   p:['Suche **oben** eine Ecke mit Weiss.',
      'Drehe oben (U), bis sie **zwischen den Mitten** ihrer zwei anderen Farben steht.',
      'Halte die Ecke nach **vorne rechts**. Wohin zeigt das **Weiss**? Tippe unten auf deinen Fall.',
@@ -816,6 +819,7 @@ const BEG=[
          {n:'Ecke steckt unten falsch',a:"R U R' U'",note:'So halten: Die Ecke ist vorne rechts unten. Danach ist sie oben, und du wählst den passenden Fall.',start:()=>caseState("(R U R' U')2"),img:()=>cornerImg("(R U R' U')2")}]},
  {t:'4. Zweite Schicht',mask:s=>s.op[1]<=0||isCenter(s),before:()=>cubeSvg(masked(SOLVED,s=>isCenter(s)||s.op[1]===-1)),bcap:'Erste Schicht',acap:'Zwei Schichten',goal:()=>cubeSvg(masked(SOLVED,s=>s.op[1]<=0)),cap:'Die unteren zwei Schichten sind fertig.',
   key:'Richtig gedreht siehst du vorne ein **umgedrehtes T** in einer Farbe.',
+  skip:'Kanten, die schon richtig sind, lässt du dort. Stimmen alle 4, geh **direkt weiter**.',
   p:['Suche **oben** eine Kante **ohne Gelb**.',
      'Drehe oben (U), bis ihre Seitenfarbe zur Mitte passt. Halte diese Seite nach **vorne**.',
      'Zu welcher Mitte passt ihre Farbe **oben**: **rechts** oder **links**? Tippe unten auf deinen Fall.',
@@ -825,6 +829,7 @@ const BEG=[
          {n:'Kante steckt falsch drin',a:"U R U' R' U' F' U F",note:'So halten: Die Kante ist vorne rechts. Danach ist sie oben, und du beginnst wieder bei 1.',start:()=>flippedFR(),img:()=>cubeSvg(masked(flippedFR(),s=>s.op[1]<=0))}]},
  {t:'5. Gelbes Kreuz',ll:'edges',mask:s=>s.op[1]<1||isCenter(s)||(s.c==='U'&&nz(s.op)===2),before:()=>llSvg("F R U R' U' F' f R U R' U' f'",'edges'),bcap:'Kein Kreuz',acap:'Gelbes Kreuz',goal:()=>llStateSvg(SOLVED,'edges'),cap:'Oben ein gelbes Kreuz.',
   key:'Schau **nur auf die gelben Kanten** oben, nicht auf die Ecken.',
+  skip:'Siehst du das gelbe Kreuz schon, geh **direkt weiter**.',
   p:['Halte den Würfel wie im Bild und mach den Algorithmus.',
      'Wiederhole das, bis du das **gelbe Kreuz** siehst, **höchstens zweimal**.'],
   cases:[{n:'Linie',a:"F R U R' U' F'",note:'So halten: Die Linie geht von links nach rechts.',mark:['-1,1,0|0,1,0','1,1,0|0,1,0'],img:()=>llSvg("F R U R' U' F'",'edges')},
@@ -832,6 +837,7 @@ const BEG=[
          {n:'Punkt',a:"F R U R' U' F'",note:'Halte ihn, wie du willst. Danach siehst du ein L oder eine Linie.',start:()=>caseState("F R U R' U' F' f R U R' U' f'"),img:()=>llSvg("F R U R' U' F' f R U R' U' f'",'edges')}]},
  {t:'6. Gelbe Fläche',ll:'oll',mask:s=>s.op[1]<1||s.c==='U',before:()=>llStateSvg(SOLVED,'edges'),bcap:'Gelbes Kreuz',acap:'Ganze Fläche gelb',goal:()=>llStateSvg(SOLVED,'oll'),cap:'Oben ist alles gelb.',
   key:'Du brauchst nur **einen Algorithmus**, den «Sune». Die gelben Striche am Rand zeigen, wo **Gelb zur Seite** schaut.',
+  skip:'Ist oben schon alles gelb, geh **direkt weiter**.',
   p:['Suche unten das Bild, das **oben gleich aussieht** wie dein Würfel.',
      'Halte den Würfel **genau wie im Bild** und mach den Sune.',
      'Noch nicht alles gelb? Suche wieder dein Bild. Du brauchst den Sune **höchstens dreimal**.'],
@@ -839,13 +845,14 @@ const BEG=[
          ['Zwei hinten',"R2 D R' U2 R D' R' U2 R'",'two'],['Zwei rechts',"x (L U R' U') (L' U R U')",'two'],['Zwei schräg',"x (R' U R D') (R' U' R D)",'two']]
    .map(([n,a,r])=>({n,a:SUNE,note:r==='one'?'So halten: Die gelbe Ecke ist vorne links.':r==='zero'?'So halten: Vorne links zeigt das Gelb nach links.':'So halten: Vorne links zeigt das Gelb nach vorne.',mark:[r==='one'?'-1,1,1|0,1,0':r==='zero'?'-1,1,1|-1,0,0':'-1,1,1|0,0,1'],start:()=>sunePos(a,r),img:()=>llStateSvg(sunePos(a,r),'oll')}))},
  {t:'7. Gelbe Ecken',ll:'pllc',mask:s=>s.op[1]<1||s.c==='U'||nz(s.op)===3,before:()=>llStateSvg(caseState("F R U' R' U' R U R' F' R U R' U' R' F R F'"),'pllc'),bcap:'Ecken vertauscht',acap:'Ecken am richtigen Platz',goal:()=>llStateSvg(SOLVED,'pllc'),cap:'Alle Ecken passen, die Kanten sind noch egal.',
-  key:'Scheinwerfer auf **allen vier Seiten**? Dann mach nur Punkt 3.',
+  skip:'Haben auf **allen vier Seiten** beide oberen Ecken die gleiche Farbe, mach nur **Punkt 3**.',
   p:['Suche eine Seite, auf der die **zwei oberen Ecken gleich** sind («Scheinwerfer»).',
      'Halte sie nach **hinten** und mach den Algorithmus. Keine gefunden? Mach ihn einmal und beginne wieder bei 1.',
      'Drehe oben (U), bis alle Ecken passen.'],
   cases:[{n:'Scheinwerfer gefunden',a:NIK,note:'So halten: Die Scheinwerfer sind hinten.',mark:['-1,1,-1|0,0,-1','1,1,-1|0,0,-1'],img:()=>llStateSvg(caseState(NIK),'pllc')},
          {n:'Keine Scheinwerfer',a:NIK,note:'Halte ihn, wie du willst. Danach hast du Scheinwerfer und beginnst wieder bei 1.',start:()=>caseState("F R U' R' U' R U R' F' R U R' U' R' F R F'"),img:()=>llStateSvg(caseState("F R U' R' U' R U R' F' R U R' U' R' F R F'"),'pllc')}]},
  {t:'8. Gelbe Kanten',ex:{n:'Kompletter Beispielsolve',k:'all',sub:'Von gemischt bis gelöst, am Stück oder Zug für Zug.'},ll:'pll',mask:s=>true,before:()=>llSvg("R U' R U R U R U' R' U' R2",'pll'),bcap:'Kanten vertauscht',acap:'Gelöst!',goal:()=>cubeSvg(SOLVED),cap:'Der ganze Würfel ist gelöst!',
+  skip:'Passen alle Kanten schon, ist dein Würfel **gelöst**.',
   p:['Suche die Seite, die schon **ganz einfarbig** ist, und halte sie nach **hinten**.',
      'Wohin gehört die obere Kante **vorne**: nach **links** oder **rechts**? Tippe unten auf deinen Fall.',
      'Noch nicht gelöst? Wiederhole das **ein zweites Mal**.'],
@@ -868,6 +875,7 @@ const BEG2=[
  {t:'1. Weisse Seite',mask:M1,ex:{n:'Beispiel: ganze weisse Seite',k:'corners',mask:M1,note:'Die weissen Ecken kommen eine nach der anderen nach unten.',end:'Fertig – die untere Schicht ist komplett.'},
   before:()=>cubeSvg(SCR2),bcap:'Gemischt',acap:'Erste Schicht (Weiss oben gezeigt)',goal:()=>cubeSvg(masked(SOLVED,M1,'z2')),cap:'Die untere Schicht ist fertig.',
   key:'Weiss unten reicht nicht: Nachbarn müssen auch **seitlich die gleiche Farbe** haben.',
+  skip:'Ecken, die unten schon zueinander passen, lässt du dort. Stimmen alle 4, geh **direkt weiter**.',
   p:['Drehe irgendeine **weisse Ecke nach unten**, mit Weiss nach unten.',
      'Halte den Platz daneben nach **vorne rechts unten**.',
      'Suche **oben** die weisse Ecke mit der **gleichen Seitenfarbe** wie ihre Nachbarin.',
@@ -879,6 +887,7 @@ const BEG2=[
          {n:'Ecke steckt unten falsch',a:"R U R' U'",note:'So halten: Die Ecke ist vorne rechts unten. Danach ist sie oben, und du wählst den passenden Fall.',start:()=>caseState("(R U R' U')2"),img:()=>cornerImg("(R U R' U')2")}]},
  {t:'2. Gelbe Fläche',ll:'oll',mask:s=>s.op[1]<1||s.c==='U',before:()=>llStateSvg(sunePos("R U2 (R2 U' R2 U' R2) U2 R",'zero'),'oll'),bcap:'Erste Schicht fertig',acap:'Ganze Fläche gelb',goal:()=>llStateSvg(SOLVED,'oll'),cap:'Oben ist alles gelb.',
   key:'Du brauchst nur **einen Algorithmus**, den «Sune». Die gelben Striche am Rand zeigen, wo **Gelb zur Seite** schaut.',
+  skip:'Ist oben schon alles gelb, geh **direkt weiter**.',
   p:['Suche unten das Bild, das **oben gleich aussieht** wie dein Würfel.',
      'Halte den Würfel **genau wie im Bild** und mach den Sune.',
      'Noch nicht alles gelb? Suche wieder dein Bild. Du brauchst den Sune **höchstens dreimal**.'],
@@ -887,7 +896,7 @@ const BEG2=[
    .map(([n,a,r])=>({n,a:SUNE,note:r==='one'?'So halten: Die gelbe Ecke ist vorne links.':r==='zero'?'So halten: Vorne links zeigt das Gelb nach links.':'So halten: Vorne links zeigt das Gelb nach vorne.',start:()=>sunePos(a,r),img:()=>llStateSvg(sunePos(a,r),'oll')}))},
  {t:'3. Gelbe Ecken',ll:'pllc',mask:null,ex:{n:'Kompletter Beispielsolve',k:'all',sub:'Von gemischt bis gelöst, am Stück oder Zug für Zug.'},
   before:()=>llStateSvg(caseState("F R U' R' U' R U R' F' R U R' U' R' F R F'"),'pllc'),bcap:'Ecken vertauscht',acap:'Gelöst!',goal:()=>cubeSvg(SOLVED),cap:'Der ganze Würfel ist gelöst!',
-  key:'Scheinwerfer auf **allen vier Seiten**? Dann mach nur Punkt 3.',
+  skip:'Haben auf **allen vier Seiten** beide oberen Ecken die gleiche Farbe, mach nur **Punkt 3**.',
   p:['Suche eine Seite, auf der die **zwei oberen Ecken gleich** sind («Scheinwerfer»).',
      'Halte sie nach **hinten** und mach den Algorithmus. Keine gefunden? Mach ihn einmal und beginne wieder bei 1.',
      'Drehe oben (U), bis alles passt.'],
@@ -919,7 +928,7 @@ function playBeg(){const st=BG()[begI()],c=st.cases[begCase];openPlayer(c.n,c.a,
 function renderBeg(){
   const B=BG(),i=begI(),st=B[i];
   let h=`<div class="beg"><div class="bprog"><span>Schritt ${i} von ${B.length-1}</span><div class="dots">${B.map((_,k)=>`<i class="${k<i?'d':k===i?'c':''}"></i>`).join('')}</div></div>
-   <div class="btitle"><h3>${esc(st.t)}</h3>${i>0?'<button class="brst" data-restart>⟲ Neu starten</button>':''}</div><div class="ba"><figure>${st.before()}<figcaption>Vorher<br><span>${esc(st.bcap)}</span></figcaption></figure><div class="arr" aria-hidden="true">→</div><figure class="aft">${st.goal()}<figcaption>Nachher<br><span>${esc(st.acap)}</span></figcaption></figure></div><p class="cap"><b>Ziel:</b> ${rich(st.cap)}</p>${st.key?`<p class="bkey">${rich(st.key)}</p>`:''}${i?'<ol class="bsteps">':'<ul class="bsteps">'}${st.p.map(begItem).join('')}${i?'</ol>':'</ul>'}`;
+   <div class="btitle"><h3>${esc(st.t)}</h3>${i>0?'<button class="brst" data-restart>⟲ Neu starten</button>':''}</div><div class="ba"><figure>${st.before()}<figcaption>Vorher<br><span>${esc(st.bcap)}</span></figcaption></figure><div class="arr" aria-hidden="true">→</div><figure class="aft">${st.goal()}<figcaption>Nachher<br><span>${esc(st.acap)}</span></figcaption></figure></div><p class="cap"><b>Ziel:</b> ${rich(st.cap)}</p>${st.key?`<p class="bkey">${rich(st.key)}</p>`:''}${st.skip?`<p class="bkey bskip"><b>Schon fertig?</b> ${rich(st.skip)}</p>`:''}${i?'<ol class="bsteps">':'<ul class="bsteps">'}${st.p.map(begItem).join('')}${i?'</ol>':'</ul>'}`;
   if(st.ex&&st.ex.k!=='all')h+=exCard(st.ex);
   if(st.cases){h+=`<h4>Tippe auf deinen Fall</h4><div class="bcases${st.ll?' two':''}">${st.cases.map((c,k)=>{let pic=c.img();if(st.ll){const s0=c.start?c.start():caseState(c.a);pic=`<div class="pp">${llStateSvg(s0,st.ll)}${cubeSvg(masked(s0,st.mask),null,0,null,st.view,true)}</div>`}return `<button data-b="${k}" aria-pressed="${k===begCase}">${pic}<span>${esc(c.n)}</span></button>`}).join('')}</div>`;
     if(begCase>=0&&st.cases[begCase]){const c=st.cases[begCase];h+=`<div class="bsel"><b>${esc(c.n)}</b><div class="alg">${esc(c.a)}</div>${c.note?`<p class="hint">${esc(c.note)}</p>`:''}<button class="bplay" type="button">▶ Abspielen</button></div>`}}
