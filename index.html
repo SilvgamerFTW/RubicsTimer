@@ -73,6 +73,9 @@ h1 i b:nth-child(1){background:#e5262d}h1 i b:nth-child(3){background:#2f6bff}h1
 .seg button{min-height:38px;padding:0 14px;border-radius:9px;font-weight:700;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 body.running header,body.running .hideRun{visibility:hidden}
+#upd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;padding:6px 6px 6px 14px;border-radius:14px;background:var(--card);border:2px solid var(--acc);font-size:15px;font-weight:700;line-height:1.25}
+#upd[hidden]{display:none}
+#updBtn{flex:none;padding:0 14px;border-radius:10px;background:var(--acc);color:#111418;font-weight:800}#updBtn:disabled{opacity:.5}
 </style>
 <div id="app">
 <header>
@@ -80,6 +83,7 @@ body.running header,body.running .hideRun{visibility:hidden}
   <h1><button id="home" aria-label="Cube Timer: Info zur App" aria-haspopup="dialog"><i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i><span>Cube <br>Timer</span></button></h1>
   <div class="seg" id="cubeSeg" role="group" aria-label="Würfel"></div>
 </header>
+<div id="upd" class="hideRun" role="status" hidden><span id="updTxt"></span><button id="updBtn" type="button">Aktualisieren</button></div>
 
 <style>
 #timerView{flex:1;display:flex;flex-direction:column}
@@ -1380,7 +1384,7 @@ $('menuBtn').addEventListener('click',()=>menu(true));
 $('menuBack').addEventListener('click',e=>{const b=e.target.closest('#menu button');if(!b&&e.target.closest('#menu'))return;menu(false);if(b)tab(b.dataset.v)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menuBack').hidden)menu(false)});
 // ---------- Info ----------
-const APP={version:'1.7',date:'22.12.2026'}; // bei jedem Update anpassen
+const APP={version:'1.8',date:'22.12.2026'}; // bei jedem Update anpassen
 function info(open){
   if(open){
     const n=c=>S.solves[c].length;
@@ -1391,6 +1395,33 @@ function info(open){
 $('home').addEventListener('click',()=>info(true));
 $('info').addEventListener('click',e=>{if(e.target===$('info')||e.target.closest('#iClose'))info(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('info').hidden)info(false)});
+
+// ---------- Neue Version ----------
+// Liest APP.version aus der veröffentlichten index.html. «no-cache» fragt immer beim Server nach und erneuert dabei auch den Zwischenspeicher.
+const PAGE=location.pathname;
+let newVer='',updAt=-1e9;
+const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false};
+async function liveVersion(){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
+  try{const r=await fetch(PAGE,{cache:'no-cache',signal:c.signal});if(!r.ok)throw new Error(r.status);return (await r.text()).match(/const APP=\{version:'([\d.]+)'/)?.[1]||''}finally{clearTimeout(t)}
+}
+function showUpd(){ // nie während einer Messung einblenden, sonst verschiebt sich die Zeit
+  if(!newVer||state!=='idle'||!$('upd').hidden)return;
+  $('updTxt').textContent='Neue Version '+newVer+' verfügbar';$('upd').hidden=false;
+}
+async function checkUpd(){
+  if(document.visibilityState!=='visible'||performance.now()-updAt<60000)return;
+  updAt=performance.now();
+  try{const v=await liveVersion();if(newer(v,APP.version)){newVer=v;showUpd()}}catch(e){}
+}
+$('updBtn').addEventListener('click',async()=>{
+  const b=$('updBtn');b.disabled=true;$('updTxt').textContent='Wird geladen …';
+  try{const v=await liveVersion();save();location.replace(PAGE+'?v='+(v||newVer))} // eigene Adresse je Version, damit sicher die neue Seite kommt
+  catch(e){$('updTxt').textContent='Keine Verbindung. Versuch es später nochmals.';b.disabled=false}
+});
+if(/^\?v=[\d.]+$/.test(location.search))history.replaceState(null,'',PAGE);
+document.addEventListener('visibilitychange',checkUpd);
+checkUpd();
 
 // ---------- Nach oben ----------
 function upBtn(){$('toTop').hidden=!$('timerView').hidden||window.scrollY<400}
@@ -1407,7 +1438,7 @@ $('bImport').addEventListener('click',()=>importJSON($('pasteIn').value));
 $('fileIn').addEventListener('change',e=>{const f=e.target.files[0];if(f)f.text().then(importJSON);e.target.value=''});
 $('bWipe').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.armed){S.solves[S.cube]=[];lastSolve=null;save();renderAll();msg('Alle '+S.cube+'-Zeiten gelöscht.');delete b.dataset.armed;b.textContent='Zeiten dieses Würfels löschen'}else{b.dataset.armed=1;b.textContent='Wirklich alle '+S.cube+'-Zeiten löschen?';setTimeout(()=>{delete b.dataset.armed;b.textContent='Zeiten dieses Würfels löschen'},3000)}});
 
-function renderAll(){renderMini();showLast();if(!$('statsView').hidden)renderStats()}
+function renderAll(){renderMini();showLast();showUpd();if(!$('statsView').hidden)renderStats()}
 renderSeg();newScr();renderAll();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepAwake()});
 }
