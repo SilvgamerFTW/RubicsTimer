@@ -329,12 +329,16 @@ ul.bsteps>li{padding-left:20px;min-height:0}ul.bsteps>li::before{content:'';posi
 .ptop{display:flex;flex-direction:column;align-items:center}.ptop svg{width:min(32vw,140px)!important;height:auto!important}.ptop span{font-size:12px;color:var(--mute);font-weight:700}
 #pChap[hidden]{display:none!important}
 #pChap{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin:6px 0 0}
-#pChap button{min-height:38px;padding:0 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:14px}
+#pChap button{min-height:44px;min-width:44px;padding:0;border-radius:10px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:14px}
 #pChap button:disabled{opacity:.35}#pChap button.hot{background:var(--acc);border-color:var(--acc);color:#111418}
-.pcm{display:flex;flex-direction:column;align-items:center;line-height:1.2}#pcStep{font-size:17px;font-weight:800;color:var(--acc)}#pcLbl{text-align:center;font-size:12px;font-weight:700;color:var(--mute)}
+.pcm{display:flex;flex-direction:column;align-items:center;line-height:1.2}#pcStep{font-size:min(19px,5.4vw);font-weight:800;white-space:nowrap}#pcLbl{font-size:12px;font-weight:700;color:var(--mute)}
+#pChap .pcm{background:color-mix(in srgb,var(--acc) 18%,var(--card));border-radius:12px;padding:5px 6px}.pcm.pop{animation:pcPop .5s ease-out}@keyframes pcPop{0%{transform:scale(.94);background:var(--acc)}100%{transform:none}}
+#pSteps[hidden]{display:none}#pSteps{display:flex;gap:4px;margin:8px 0 0}
+#pSteps button{flex:1;min-width:0;min-height:34px;padding:0;border-radius:9px;background:var(--card);border:1px solid var(--line);color:var(--mute);font-size:15px;font-weight:800}
+#pSteps button.d{background:var(--go);border-color:var(--go);color:#0b1a10}#pSteps button.c{background:var(--acc);border-color:var(--acc);color:#111418}
 #pMoves button[data-pre]{border-style:dashed;color:var(--mute)}#pMoves button[data-pre].cur{color:#111418;border-style:solid}
 #pChapT{font-size:14px;font-weight:800;text-align:center;margin-top:4px}
-#pMoves{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:4px 0 12px}
+#pMoves{display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px;justify-content:center;margin:4px 0 12px}
 #pMoves button{min-height:36px;min-width:40px;padding:0 8px;border-radius:9px;font-weight:800;font-size:16px;background:var(--card);border:1px solid var(--line)}
 #pMoves button.done{color:var(--mute)}
 #pMoves button.cur{background:var(--acc);border-color:var(--acc);color:#111418}
@@ -342,13 +346,16 @@ ul.bsteps>li{padding-left:20px;min-height:0}ul.bsteps>li::before{content:'';posi
 #pCtrl button{display:flex;align-items:center;justify-content:center;white-space:nowrap;font-size:20px;padding:0 4px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:800;min-height:50px}
 #pCtrl #pPlay{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #pSpeed{display:flex;justify-content:center;margin-top:10px}
-#pInfo{text-align:center;color:var(--mute);font-size:14px;min-height:20px}
+#pInfo{text-align:center;color:var(--mute);font-size:14px;min-height:20px}#pInfo b{color:var(--ink)}
+#pCube svg{max-width:var(--pc,none);max-height:var(--pc,none)}
+@media (max-height:600px){#player h3{font-size:17px}#pSteps{margin-top:2px}#pSteps button{min-height:30px}#pChap~#pCube svg{margin:-12px 0 -4px}#player .sheet{padding-bottom:calc(env(safe-area-inset-bottom) + 8px)}#pMoves button{min-height:34px}#pCtrl button{min-height:42px}#pSpeed{margin-top:6px}#pSpeed button{min-height:36px}#pInfo{font-size:13px}}
 .case .pbtn{min-height:36px;padding:0;font-size:14px;color:var(--go);font-weight:800}
 </style>
 <div id="player" hidden role="dialog" aria-modal="true" aria-labelledby="pTitle">
   <div class="sheet">
     <div class="top"><h3 id="pTitle"></h3><button class="xbtn" id="pClose" type="button" aria-label="Schliessen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
-    <div id="pChap" hidden><button id="pcPrev" type="button">◀ Teil</button><div class="pcm"><b id="pcStep"></b><span id="pcLbl"></span></div><button id="pcNext" type="button">Teil ▶</button></div>
+    <div id="pSteps" role="group" aria-label="Schritte" hidden></div>
+    <div id="pChap" hidden><button id="pcPrev" type="button" aria-label="Vorheriger Teil">◀</button><div class="pcm"><b id="pcStep"></b><span id="pcLbl"></span></div><button id="pcNext" type="button" aria-label="Nächster Teil">▶</button></div>
     <div id="pCube"></div>
     <div id="pInfo"></div>
     <div id="pMoves"></div>
@@ -991,20 +998,47 @@ function openPlayer(name,alg,auf,start,mask,note,marks,opt){
   const st0=start?cloneSt(start):caseState(full);PL.states=[st0];
   for(const m of PL.moves){const c=PL.states[PL.states.length-1].map(s=>({...s,p:s.p.slice(),n:s.n.slice()}));PL.states.push(applyMoves(c,[m]))}
   PL.i=0;PL.playing=false;$('pTitle').textContent=name;
-  $('pChap').hidden=!PL.seg;renderChips();
-  $('player').hidden=false;document.body.style.overflow='hidden';plDraw();
+  $('pChap').hidden=$('pSteps').hidden=!PL.seg;
+  $('player').hidden=false;document.body.style.overflow='hidden';plFit();
 }
 function curSeg(){const g=PL.seg;if(!g)return -1;if(PL.i>=PL.moves.length)return g.length-1;return g.findIndex(x=>PL.i>=x.from&&PL.i<x.to)}
-function renderChips(){let from=0,to=PL.labels.length;if(PL.seg){const k=curSeg();PL.segShown=k;from=PL.seg[k].from;to=PL.seg[k].to;const g=PL.seg[k];$('pcStep').textContent=STEPN[g.s]||'';$('pcLbl').textContent=`Teil ${k+1} von ${PL.seg.length}`;$('pcPrev').disabled=k===0;$('pcNext').disabled=k===PL.seg.length-1}
-  let h='';for(let i=from;i<to;i++){const pre=i<PL.preN||(PL.preSet&&PL.preSet.has(i));h+=`<button data-i="${i}"${pre?' data-pre="1" title="Vorbereiten"':''}${i>=PL.aufFrom&&PL.aufFrom>=0?' title="AUF"':''}>${esc(PL.labels[i])}</button>`}$('pMoves').innerHTML=h}
+function chipsHtml(from,to){let h='';for(let i=from;i<to;i++){const pre=i<PL.preN||(PL.preSet&&PL.preSet.has(i));h+=`<button data-i="${i}"${pre?' data-pre="1" title="Vorbereiten"':''}${i>=PL.aufFrom&&PL.aufFrom>=0?' title="AUF"':''}>${esc(PL.labels[i])}</button>`}return h}
+function renderChips(){
+  if(!PL.seg){$('pMoves').innerHTML=chipsHtml(0,PL.labels.length);return}
+  const k=curSeg(),g=PL.seg[k],steps=[...new Set(PL.seg.map(x=>x.s))],n=steps.indexOf(g.s),parts=PL.seg.filter(x=>x.s===g.s),neu=PL.segShown>=0&&PL.seg[PL.segShown].s!==g.s;PL.segShown=k;
+  $('pMoves').innerHTML=chipsHtml(g.from,g.to);
+  $('pcStep').textContent=`${n+1}. ${STEPN2(g.s)}`;$('pcLbl').textContent=`Teil ${parts.indexOf(g)+1} von ${parts.length}`;
+  $('pSteps').innerHTML=steps.map((x,m)=>`<button type="button" data-s="${x}" aria-label="Schritt ${m+1}: ${esc(STEPN2(x))}"${m===n?' aria-current="step"':''}>${m+1}</button>`).join('');
+  $('pcPrev').disabled=k===0;$('pcNext').disabled=k===PL.seg.length-1;
+  if(neu){const p=$('pcStep').parentElement;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}
+}
+// Text unter dem Würfel nach i Zügen
+function plInfo(i,playing){
+  const n=PL.moves.length,sg=PL.seg&&i<n?PL.seg.find(x=>i>=x.from&&i<x.to):null;
+  const solved=()=>{const by={};for(const x of PL.states[i]){if(DIM===2&&x.op.filter(v=>v!==0).length!==3)continue;const k=x.n.join();(by[k]=by[k]||new Set()).add(x.c)}return Object.values(by).every(v=>v.size===1)};
+  if(sg)return `<b>${esc(sg.t)}</b>${PL.preSet&&PL.preSet.has(i)?' (vorbereiten)':''}<br>${esc(sg.n)}`;
+  if(i>=n)return esc(PL.seg?(solved()?'Fertig – der Würfel ist gelöst!':'Fertig.'):PL.end?PL.end:solved()?'Fertig – gelöst!':'Algorithmus fertig – schau, welcher Fall jetzt vorliegt.');
+  if(i===0&&!playing)return esc((PL.view==='fl'?'Ansicht von vorne links. ':'')+(PL.note?PL.note+' ':'')+'Starte mit Play oder tippe auf einen Zug.');
+  return esc(`Zug ${i+1} von ${n}: ${PL.labels[i]}${i>=PL.aufFrom&&PL.aufFrom>=0?' (AUF)':''}${i<PL.preN?' (vorbereiten)':''}`);
+}
+// Platz für den längsten Text und die meisten Zugzeilen reservieren, damit der Würfel beim Abspielen nicht springt
+function plFit(){
+  const I=$('pInfo'),M=$('pMoves'),C=$('pCube'),sh=C.parentElement,most=(el,list)=>{el.style.minHeight='';let h=0;for(const x of list){el.innerHTML=x;h=Math.max(h,el.getBoundingClientRect().height)}el.style.minHeight=Math.ceil(h)+'px'};
+  C.style.removeProperty('--pc');
+  most(I,new Set(PL.states.flatMap((_,i)=>[plInfo(i,false),plInfo(i,true)])));
+  most(M,PL.seg?PL.seg.map(g=>chipsHtml(g.from,g.to)):[chipsHtml(0,PL.labels.length)]);
+  PL.segShown=-1;renderChips();plDraw();
+  const over=sh.scrollHeight-sh.clientHeight,w=C.querySelector('svg').getBoundingClientRect().width;
+  if(over>0)C.style.setProperty('--pc',Math.max(150,Math.floor(w-over))+'px'); // kleiner Bildschirm: Würfel etwas kleiner statt scrollen
+}
+window.addEventListener('resize',()=>{if(!$('player').hidden&&!PL.anim)plFit()});
 function plDraw(mv,t){
   if(PL.seg&&curSeg()!==PL.segShown)renderChips();
   const cur=PL.mask?masked(PL.states[PL.i],PL.mask):PL.states[PL.i];const c3=cubeSvg(cur,mv||null,t||0,null,PL.view,true);$('pCube').innerHTML=PL.ll?`<div class="p3d">${c3}</div><div class="ptop">${llStateSvg(cur,PL.ll)}<span>Draufsicht</span></div>`:c3;$('pCube').classList.toggle('two',!!PL.ll);
   [...$('pMoves').children].forEach(b=>{const i=+b.dataset.i;b.className=i<PL.i?'done':i===PL.i&&(PL.playing||mv||PL.i>0)?'cur':''});
   const n=PL.moves.length;
-  const solvedNow=()=>{const by={};for(const x of PL.states[PL.i]){if(DIM===2&&x.op.filter(v=>v!==0).length!==3)continue;const k=x.n.join();(by[k]=by[k]||new Set()).add(x.c)}return Object.values(by).every(v=>v.size===1)};
-  const sg=PL.seg?PL.seg[curSeg()]:null;
-  $('pInfo').textContent=sg?(PL.i>=n?(solvedNow()?'Fertig – der Würfel ist gelöst!':'Fertig.'):`${sg.t}: ${sg.n}`+((PL.preSet&&PL.preSet.has(PL.i))?' – jetzt: vorbereiten':'')):PL.i>=n?PL.end?PL.end:(solvedNow()?'Fertig – gelöst!':'Algorithmus fertig – schau, welcher Fall jetzt vorliegt.'):PL.i===0&&!PL.playing?(PL.view==='fl'?'Ansicht von vorne links. ':'')+(PL.note?PL.note+' ':'')+'Starte mit Play oder tippe auf einen Zug.':`Zug ${PL.i+1} von ${n}: ${PL.labels[PL.i]}${PL.i>=PL.aufFrom&&PL.aufFrom>=0?' (AUF)':''}${PL.i<PL.preN?' (vorbereiten)':''}`;
+  if(PL.seg){const m=PL.i>=n?99:[...$('pSteps').children].findIndex(b=>b.dataset.s===PL.seg[curSeg()].s);[...$('pSteps').children].forEach((b,k)=>b.className=k<m?'d':k===m?'c':'')}
+  const info=plInfo(PL.i,PL.playing);if(PL.info!==info||!mv){PL.info=info;$('pInfo').innerHTML=info}
   $('pPlay').innerHTML=PL.playing?ICO.pause:PL.i>=n?ICO.reset:ICO.play;$('pPlay').setAttribute('aria-label',PL.playing?'Pause':PL.i>=n?'Nochmal abspielen':'Abspielen');
 }
 function plStep(then){
@@ -1013,7 +1047,9 @@ function plStep(then){
     if(t<1)requestAnimationFrame(f);else{PL.i++;PL.anim=false;plDraw();then&&then()}};
   requestAnimationFrame(f);
 }
-function plLoop(){if(!PL.playing)return;if(PL.i>=PL.moves.length){PL.playing=false;plDraw();return}plStep(()=>{PL.timer=setTimeout(plLoop,PL.dur*0.25)})}
+function plLoop(){if(!PL.playing)return;if(PL.i>=PL.moves.length){PL.playing=false;plDraw();return}plStep(()=>{
+  const g=PL.seg,neu=g&&PL.i<PL.moves.length&&g.some((x,k)=>k&&x.from===PL.i&&x.s!==g[k-1].s); // neuer Schritt: kurz innehalten
+  PL.timer=setTimeout(plLoop,neu?1500:PL.dur*0.25)})}
 function plStop(){PL.playing=false;clearTimeout(PL.timer)}
 $('pPlay').addEventListener('click',()=>{if(PL.playing){plStop();plDraw();return}if(PL.i>=PL.moves.length)PL.i=0;PL.playing=true;plDraw();plLoop()});
 $('pNext').addEventListener('click',()=>{plStop();plStep()});
@@ -1031,11 +1067,13 @@ $('algBody').addEventListener('click',e=>{const b=e.target.closest('.pbtn');if(b
 // ---------- Beispielsolve in Teilen ----------
 const SOLVE=[{"s":"daisy","t":"Weisse Kante 2 von 4","n":"Eine weisse Kante nach oben bringen, Weiss zeigt nach oben.","p":"","a":"L"},{"s":"daisy","t":"Weisse Kante 3 von 4","n":"Eine weisse Kante nach oben bringen, Weiss zeigt nach oben.","p":"","a":"R F'"},{"s":"daisy","t":"Weisse Kante 4 von 4","n":"Die letzte Kante nach oben bringen.","p":"","a":"U2 L'"},{"s":"cross","t":"Kante weiss-rot","n":"Oben drehen, bis Rot über der roten Mitte steht. Dann L2.","p":"U'","a":"L2"},{"s":"cross","t":"Kante weiss-blau","n":"Oben drehen, bis Blau über der blauen Mitte steht. Dann B2.","p":"U2","a":"B2"},{"s":"cross","t":"Kante weiss-grün","n":"Oben drehen, bis Grün über der grünen Mitte steht. Dann F2.","p":"U'","a":"F2"},{"s":"cross","t":"Kante weiss-orange","n":"Oben drehen, bis Orange über der orangen Mitte steht. Dann R2.","p":"","a":"R2"},{"s":"corners","t":"Ecke weiss-blau-rot","n":"Der Platz ist vorne rechts unten, die Ecke darüber. Weiss zeigt nach vorne → F' U' F","p":"y2 U'","a":"F' U' F"},{"s":"corners","t":"Ecke weiss-grün-rot","n":"Der Platz ist vorne rechts unten, die Ecke darüber. Weiss zeigt nach rechts → R U R'","p":"y U","a":"R U R'"},{"s":"corners","t":"Ecke weiss-grün-orange","n":"Der Platz ist vorne rechts unten, die Ecke darüber. Weiss zeigt nach rechts → R U R'","p":"y U2","a":"R U R'"},{"s":"second","t":"Kante grün-rot","n":"Drehen, bis vorne ein umgedrehtes T steht. Dann nach links einsetzen.","p":"U2","a":"U' L' U L U F U' F'"},{"s":"second","t":"Kante grün-orange","n":"Drehen, bis vorne ein umgedrehtes T steht. Dann nach links einsetzen.","p":"y U2","a":"U' L' U L U F U' F'"},{"s":"second","t":"Kante blau-orange","n":"Drehen, bis vorne ein umgedrehtes T steht. Dann nach rechts einsetzen.","p":"U2","a":"U R U' R' U' F' U F"},{"s":"ycross","t":"Punkt","n":"Kein Kreuz: F R U R' U' F' ausführen.","p":"","a":"F R U R' U' F'"},{"s":"ycross","t":"L-Form","n":"L nach hinten links drehen, dann F U R U' R' F'.","p":"U2","a":"F U R U' R' F'"},{"s":"yface","t":"Sune (Fisch)","n":"Fisch wie im Bild halten, dann Sune.","p":"","a":"R U R' U R U2 R'"},{"s":"ycorners","t":"Scheinwerfer hinten","n":"Scheinwerfer nach hinten drehen, dann Algorithmus.","p":"U","a":"R' F R' B2 R F' R' B2 R2"},{"s":"yedges","t":"Kante muss nach links","n":"Fertige Seite nach hinten drehen, dann Algorithmus.","p":"y'","a":"F2 U L R' F2 L' R U F2"}];
 const STEPN={daisy:'Gänseblümchen',cross:'Weisses Kreuz',corners:'Weisse Ecken',second:'Zweite Schicht',ycross:'Gelbes Kreuz',yface:'Gelbe Fläche',ycorners:'Gelbe Ecken',yedges:'Gelbe Kanten'};
+const STEPN2=k=>k==='corners'&&is2()?'Weisse Seite':STEPN[k]||''; // gleiche Namen wie in der Anleitung
 function stepMask(k){return {daisy:WMASK,cross:WMASK,corners:BEG[3].mask,second:BEG[4].mask,ycross:BEG[5].mask,yface:BEG[6].mask,ycorners:BEG[7].mask}[k]||null}
 function chapStart(list,start){const out=[cloneSt(start)];for(const c of list){const x=cloneSt(out[out.length-1]);const m=((c.p||'')+' '+c.a).trim();if(m)applyMoves(x,parseAlg(m));out.push(x)}return out}
 function solveSeq(list){let mv=[],seg=[],pre=new Set();for(const c of list){const p=c.p?parseAlg(c.p):[],a=c.a?parseAlg(c.a):[];const from=mv.length;p.forEach((_,k)=>pre.add(from+k));mv=mv.concat(p,a);if(mv.length>from)seg.push({from,to:mv.length,s:c.s,t:c.t,n:c.n})}return {str:mv.map(mvLabel).join(' '),seg,pre}}
 function openSolve(title,list,start){const q=solveSeq(list);openPlayer(title,q.str,'',start,null,'',null,{seg:q.seg,preSet:q.pre})}
 $('pcPrev').addEventListener('click',()=>{if(PL.anim||!PL.seg)return;plStop();const k=curSeg();PL.i=PL.seg[Math.max(0,PL.i>=PL.moves.length?k:k-1)].from;plDraw()});
+$('pSteps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||PL.anim||!PL.seg)return;plStop();PL.i=PL.seg.find(x=>x.s===b.dataset.s).from;plDraw()});
 $('pcNext').addEventListener('click',()=>{if(PL.anim||!PL.seg)return;plStop();const k=curSeg();if(k<PL.seg.length-1){PL.i=PL.seg[k+1].from;plDraw()}});
 
 // ---------- Würfel lösen: Prüfen & Suchen (läuft im Web Worker) ----------
@@ -1528,7 +1566,7 @@ $('menuBtn').addEventListener('click',()=>menu(true));
 $('menuBack').addEventListener('click',e=>{const b=e.target.closest('#menu button');if(!b&&e.target.closest('#menu'))return;menu(false);if(b)b.id==='introBtn'?tour(1):tab(b.dataset.v)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menuBack').hidden)menu(false)});
 // ---------- Info ----------
-const APP={version:'1.16',date:'22.12.2026'}; // bei jedem Update anpassen
+const APP={version:'1.17',date:'22.12.2026'}; // bei jedem Update anpassen
 function info(open){
   if(open){
     const n=c=>S.solves[c].length;
