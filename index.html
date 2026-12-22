@@ -439,6 +439,20 @@ ul.bsteps>li{padding-left:20px;min-height:0}ul.bsteps>li::before{content:'';posi
   </div>
 </div>
 
+<style>
+#pb{position:fixed;inset:0;z-index:65;display:grid;place-items:center;overflow:hidden;cursor:pointer;touch-action:none;background:var(--bg);animation:pbIn .2s ease-out;transition:opacity .25s}
+#pb[hidden]{display:none}#pb.out{opacity:0}
+#pbC{position:absolute;inset:0;width:100%;height:100%}
+#pbTxt{position:relative;text-align:center;padding:16px;-webkit-text-stroke:7px var(--bg);paint-order:stroke fill;animation:pbPop .5s cubic-bezier(.2,1.5,.4,1) 1.2s both}
+#pbTxt h2{font-size:clamp(28px,9vw,48px)}
+#pbTime{font-size:clamp(72px,24vw,150px);font-weight:800;line-height:1.1;letter-spacing:-.03em;color:var(--pb)}
+#pbDiff{font-size:17px;font-weight:700}#pbOld{color:var(--mute);font-size:15px}
+#flag.pb{color:var(--pb)}:root{--pb:light-dark(#0b8a42,#18c964)}
+@keyframes pbIn{from{opacity:0}}@keyframes pbPop{from{opacity:0;transform:scale(.3)}}
+@media (max-height:480px){#pbTime{font-size:84px}#pbTxt{padding:4px}}
+</style>
+<div id="pb" hidden><canvas id="pbC" aria-hidden="true"></canvas><div id="pbTxt" role="status"><h2 id="pbHead"></h2><div id="pbTime" class="num"></div><div id="pbDiff" class="num"></div><div id="pbOld" class="num"></div></div></div>
+
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -498,7 +512,9 @@ function start(){state='running';t0=performance.now();document.body.classList.ad
 function stop(){
   const t=Math.round(performance.now()-t0);cancelAnimationFrame(raf);state='idle';document.body.classList.remove('running');
   timeEl.textContent=fmt(t);
+  const old=best(list());pbOld=old!==null&&Math.floor(t/10)<Math.floor(old/10)?old:null; // gleiche angezeigte Zeit ist kein PB, der erste Solve auch nicht
   lastSolve={t,p:0,d:Date.now(),s:scr};list().push(lastSolve);save();newScr();renderAll();
+  if(pbOld!==null)showPb(t,pbOld);
 }
 function press(){
   if(state==='running'){stop();swallowUp=true;return}
@@ -521,14 +537,16 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('pointerup',release);
 document.addEventListener('pointercancel',()=>{if(state!=='running'){clearTimeout(holdT);state='idle';setPad('')}});
 document.addEventListener('touchmove',e=>{if(e.target.closest('#pad')||state==='running')e.preventDefault()},{passive:false});
-document.addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat||$('timerView').hidden||!$('menuBack').hidden||!$('info').hidden||!$('tour').hidden)return;e.preventDefault();press()});
+document.addEventListener('keydown',e=>{if(!$('pb').hidden){if(['Space','Escape','Enter'].includes(e.code)){e.preventDefault();if(!e.repeat&&performance.now()-pbSince>600)closePb()}return}if(e.code!=='Space'||e.repeat||$('timerView').hidden||!$('menuBack').hidden||!$('info').hidden||!$('tour').hidden)return;e.preventDefault();press()});
 document.addEventListener('keyup',e=>{if(e.code!=='Space'||$('timerView').hidden||!$('menuBack').hidden||!$('info').hidden||!$('tour').hidden)return;e.preventDefault();release()});
 
 // ---------- letzter Solve: +2 / DNF / Löschen ----------
 function showLast(){
   const s=lastSolve;['bPlus2','bDnf','bDel'].forEach(id=>$(id).disabled=!s);
   $('bPlus2').setAttribute('aria-pressed',!!(s&&s.p===2000));$('bDnf').setAttribute('aria-pressed',!!(s&&s.p<0));
-  if(s){timeEl.textContent=s.p<0?'DNF':fmt(val(s));$('flag').textContent=s.p===2000?'+2 Strafe':s.p<0?'DNF ('+fmt(s.t)+')':''}
+  if(s){timeEl.textContent=s.p<0?'DNF':fmt(val(s));$('flag').textContent=s.p===2000?'+2 Strafe':s.p<0?'DNF ('+fmt(s.t)+')':pbOld!==null?'Neuer PB, '+pbGain(s.t,pbOld)+' s schneller':''}
+  else $('flag').textContent='';
+  $('flag').classList.toggle('pb',!!s&&!s.p);
 }
 $('bPlus2').addEventListener('click',()=>{if(!lastSolve)return;lastSolve.p=lastSolve.p===2000?0:2000;save();renderAll()});
 $('bDnf').addEventListener('click',()=>{if(!lastSolve)return;lastSolve.p=lastSolve.p<0?0:-1;save();renderAll()});
@@ -1619,7 +1637,7 @@ $('menuBtn').addEventListener('click',()=>menu(true));
 $('menuBack').addEventListener('click',e=>{const b=e.target.closest('#menu button');if(!b&&e.target.closest('#menu'))return;menu(false);if(b)b.id==='introBtn'?tour(1):tab(b.dataset.v)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menuBack').hidden)menu(false)});
 // ---------- Info ----------
-const APP={version:'1.18',date:'22.12.2026'}; // bei jedem Update anpassen
+const APP={version:'1.19',date:'22.12.2026'}; // bei jedem Update anpassen
 function info(open){
   if(open){
     const n=c=>S.solves[c].length;
@@ -1630,6 +1648,82 @@ function info(open){
 $('home').addEventListener('click',()=>info(true));
 $('info').addEventListener('click',e=>{if(e.target===$('info')||e.target.closest('#iClose'))info(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('info').hidden)info(false)});
+
+// ---------- Neue Bestzeit ----------
+// Ein gemischter Würfel dreht sich fertig, zerspringt in Steine und Konfetti und gibt die neue Zeit frei. Jedes Bild hängt nur von der vergangenen Zeit ab.
+const PB={turn:150,burst:1150,end:5200};
+let pbOld=null,pbRun=0,pbT=0,pbSince=0; // pbOld: bisherige Bestzeit, wenn der letzte Solve sie geschlagen hat
+const pbMul=(A,B)=>A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j])),pbVec=(A,v)=>A.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]);
+function pbRot(ax,w){const c=Math.cos(w),s=Math.sin(w);return ax===0?[[1,0,0],[0,c,-s],[0,s,c]]:ax===1?[[c,0,s],[0,1,0],[-s,0,c]]:[[c,-s,0],[s,c,0],[0,0,1]]}
+const PB_FACES=[[0,1,'R'],[0,-1,'L'],[1,1,'U'],[1,-1,'D'],[2,1,'F'],[2,-1,'B']].map(([ax,d,c])=>{
+  const quad=(h,z)=>[[-h,-h],[h,-h],[h,h],[-h,h]].map(([a,b])=>{const v=[0,0,0];v[ax]=d*z;v[(ax+1)%3]=a;v[(ax+2)%3]=b;return v});
+  return {ax,d,col:CUBE_COL[c],body:quad(.49,.49),tile:quad(.41,.495)};
+});
+function pbScene(n){
+  const m=(n-1)/2,rnd=(a,b)=>a+Math.random()*(b-a),cubies=[],moves=[];
+  for(let x=-m;x<=m;x++)for(let y=-m;y<=m;y++)for(let z=-m;z<=m;z++)if(Math.max(Math.abs(x),Math.abs(y),Math.abs(z))===m)
+    cubies.push({p:[x,y,z],home:[x,y,z],o:[[1,0,0],[0,1,0],[0,0,1]],v:rnd(8,14),up:rnd(1,5),ax:Math.floor(rnd(0,3)),w:rnd(-7,7)});
+  for(let i=0,last=-1;i<6;i++){let ax;do ax=Math.floor(Math.random()*3);while(ax===last);last=ax;moves.push([ax,Math.random()<.5?m:-m,Math.random()<.5?1:-1])}
+  const S={m,cubies,moves,done:0,bits:Array.from({length:110},()=>{const a=rnd(0,Math.PI*2),v=rnd(.4,2.6);return {vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.1,g:rnd(.16,.34),s:rnd(6,12),r:rnd(0,6),w:rnd(-7,7),f:rnd(3,9),c:Object.values(CUBE_COL)[Math.floor(rnd(0,6))]}})};
+  for(const [ax,l,d] of moves.slice().reverse())pbTurn(S,ax,l,-d); // vom gelösten Würfel rückwärts mischen
+  return S;
+}
+function pbTurn(S,ax,l,d){const R=pbRot(ax,d*Math.PI/2).map(r=>r.map(Math.round));for(const c of S.cubies)if(c.p[ax]===l){c.p=pbVec(R,c.p);c.o=pbMul(R,c.o)}}
+function pbDraw(S,t){
+  const cv=$('pbC'),W=cv.clientWidth,H=cv.clientHeight,q=Math.min(2,devicePixelRatio||1),g=cv.getContext('2d');
+  if(cv.width!==Math.round(W*q)||cv.height!==Math.round(H*q)){cv.width=Math.round(W*q);cv.height=Math.round(H*q)}
+  g.setTransform(q,0,0,q,0,0);g.clearRect(0,0,W,H);g.lineJoin='round';
+  const size=Math.min(W,H),D=9,b=Math.max(0,t-PB.burst)/1000;
+  while(S.done<S.moves.length&&t>=(S.done+1)*PB.turn+100)pbTurn(S,...S.moves[S.done++]);
+  const mv=S.moves[S.done],k=mv?Math.max(0,Math.min(1,(t-100-S.done*PB.turn)/PB.turn)):0,part=mv?pbRot(mv[0],mv[2]*Math.PI/2*k*k*(3-2*k)):null;
+  const V=pbMul(pbRot(0,.52),pbRot(1,-.65+Math.min(t,PB.burst)/PB.burst*Math.PI*2));
+  // kurz vor dem Zerspringen zieht sich der Würfel zusammen
+  const grow=1-Math.pow(1-Math.min(1,t/350),3),squeeze=b?1:1-.14*Math.max(0,(t-1010)/(PB.burst-1010)),sc=size*.62/(2*S.m+1)*grow*squeeze;
+  const proj=v=>{const f=D/(D-v[2]);return [W/2+v[0]*f*sc,H/2-v[1]*f*sc]};
+  const poly=(pts,fill)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=fill;g.fill()};
+  if(b>0&&b<.6){g.globalAlpha=1-b/.6;g.lineWidth=14*(1-b/.6);g.strokeStyle='#ffd500';g.beginPath();g.arc(W/2,H/2,size*(.25+b*1.3),0,7);g.stroke();g.globalAlpha=1}
+  const axis=mv?mv[0]:1,cam=V[2][axis]*D; // Kamera auf der Drehachse: Schichten von hinten nach vorne zeichnen
+  const items=S.cubies.map(c=>{
+    const turning=part&&c.p[mv[0]]===mv[1],M0=turning?pbMul(part,c.o):c.o,p0=turning?pbVec(part,c.p):c.p;
+    let M=pbMul(V,M0),p=pbVec(V,p0);
+    if(b){const e=(1-Math.exp(-1.6*b))/1.6*c.v,L=Math.hypot(p[0],p[1])||1;p=[p[0]+p[0]/L*e,p[1]+p[1]/L*e+c.up*b-7*b*b,p[2]*(1+e*.15)];M=pbMul(pbRot(c.ax,c.w*b),M)}
+    return {c,M,p,layer:b?0:-Math.abs(c.p[axis]-cam)};
+  }).sort((x,y)=>x.layer-y.layer||x.p[2]-y.p[2]);
+  const small=1-.5*Math.min(1,b/.7); // fliegende Steine werden kleiner, damit die Zeit lesbar bleibt
+  for(const {c,M,p} of items){
+    if(p[2]>D-1.5)continue;
+    for(const F of PB_FACES){
+      const n=[0,1,2].map(i=>M[i][F.ax]*F.d);if(n[0]*(0-p[0])+n[1]*(0-p[1])+n[2]*(D-p[2])<=.49)continue;
+      const at=v=>{const r=pbVec(M,v).map(x=>x*small);return proj([r[0]+p[0],r[1]+p[1],r[2]+p[2]])};
+      poly(F.body.map(at),'#0b0d10');
+      if(c.home[F.ax]===F.d*S.m){poly(F.tile.map(at),F.col);const sh=.2*(1-Math.max(0,n[1]*.6+n[2]*.7));if(sh>.02)poly(F.tile.map(at),`rgba(0,0,0,${sh})`)}
+    }
+  }
+  if(b)for(const s of S.bits){
+    const e=(1-Math.exp(-2.6*b))/2.6,x=W/2+s.vx*e*W*.75,y=H/2+s.vy*e*H*.6+s.g*H*Math.max(0,b-e);if(y>H+20)continue;
+    g.save();g.translate(x+Math.sin(b*s.f*.5+s.r)*10,y);g.rotate(s.r+s.w*b*.5);g.scale(1,Math.cos(b*s.f+s.r));g.fillStyle=s.c;g.fillRect(-s.s/2,-s.s/2,s.s,s.s);
+    if(s.c==='#ffffff'){g.lineWidth=1;g.strokeStyle='#0003';g.strokeRect(-s.s/2,-s.s/2,s.s,s.s)}
+    g.restore();
+  }
+}
+function showPb(ms,old){
+  const id=++pbRun,box=$('pb'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;clearTimeout(pbT);pbSince=performance.now();
+  $('pbHead').textContent='Neuer PB im '+S.cube+'!';$('pbTime').textContent=fmt(ms);
+  $('pbDiff').textContent=pbGain(ms,old)+' s schneller';$('pbOld').textContent='Bisher '+fmt(old);
+  box.classList.remove('out');box.hidden=false;
+  if(calm){const c=$('pbC');c.getContext('2d').clearRect(0,0,c.width,c.height);pbT=setTimeout(closePb,4000);return} // ohne Bewegung: nur der Text
+  const sc=pbScene(S.cube==='2x2'?2:3),t0=pbSince;let hit=false;
+  const step=()=>{if(id!==pbRun)return;const t=performance.now()-t0;pbDraw(sc,t);
+    if(!hit&&t>=PB.burst){hit=true;navigator.vibrate?.([60,50,120])}
+    if(t>=PB.end&&!box.classList.contains('out'))closePb();requestAnimationFrame(step)};
+  step();
+}
+function closePb(){clearTimeout(pbT);$('pb').classList.add('out');pbT=setTimeout(()=>{pbRun++;$('pb').hidden=true},260)}
+const pbGain=(ms,old)=>fmt((Math.floor(old/10)-Math.floor(ms/10))*10); // Differenz der angezeigten Zeiten
+// Die ersten 600 ms zählen nicht, sonst überspringt ein zweiter Schlag auf den Bildschirm die Animation
+let pbDown=0;
+$('pb').addEventListener('pointerdown',()=>pbDown=performance.now());
+$('pb').addEventListener('click',()=>{if(pbDown-pbSince>600)closePb()});
 
 // ---------- Neue Version ----------
 // Liest APP.version aus der veröffentlichten index.html. «no-cache» fragt immer beim Server nach und erneuert dabei auch den Zwischenspeicher.
