@@ -27,7 +27,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}
 
 @media (max-width:345px){
-  h1 span{display:none}#cubeSeg button{padding:0 10px;min-height:34px}
+  h1{font-size:16px!important}h1 br{display:inline!important}#cubeSeg button{padding:0 10px;min-height:34px}
   #scramble{font-size:15px;padding:10px}
   .mini{gap:6px}.mini div{padding:8px 4px}.mini b{font-size:16px}.mini span{font-size:11px}
   .acts button{padding:0 12px}#hint{font-size:14px}
@@ -43,7 +43,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 }
 @media (max-height:600px){#pCube{margin:0}#pCube svg{width:170px;height:170px}#pInfo{font-size:13px}#pMoves{margin:2px 0 8px}#pSpeed{margin-top:6px}#pSpeed button{min-height:36px}}
 @media (min-width:600px){
-  body{font-size:17px}h1{font-size:19px}#time{font-size:clamp(120px,22vw,230px)}#scramble{font-size:20px}
+  body{font-size:17px}h1{font-size:21px}#time{font-size:clamp(120px,22vw,230px)}#scramble{font-size:20px}
   .case{grid-template-columns:110px minmax(0,1fr)}.case svg{width:110px;height:110px}.case .alg{font-size:18px}
   .mv{grid-template-columns:130px minmax(0,1fr)}.mv svg{width:130px;height:130px}
   .ba svg{width:170px;height:170px}.beg p{font-size:17px}
@@ -63,8 +63,8 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;min-height:52px;margin:0 -16px;padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .ib{flex:none;width:46px;height:46px;display:grid;place-items:center;padding:0;border-radius:12px;background:var(--card);border:1px solid var(--line)}
 .ib svg{display:block}
-#tabSolve[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-h1{margin-right:auto!important;line-height:1.05;font-size:17px;font-weight:800;margin:0;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+h1{margin-right:auto!important;line-height:1.05;white-space:nowrap;font-size:19px;font-weight:800;margin:0;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+h1 br{display:none}
 h1 i{display:inline-grid;grid-template-columns:repeat(3,6px);gap:2px}
 h1 button{text-align:left;display:flex;align-items:center;gap:8px;font:inherit;padding:0;margin:0}
 h1 i b{width:6px;height:6px;border-radius:1.5px;background:var(--acc)}
@@ -77,8 +77,7 @@ body.running header,body.running .hideRun{visibility:hidden}
 <div id="app">
 <header>
   <button id="menuBtn" class="ib" aria-label="Menü" aria-haspopup="true" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
-  <h1><button id="home" aria-label="Zum Timer"><i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i><span>Cube<br>Timer</span></button></h1>
-  <button id="tabSolve" class="ib" aria-pressed="false" aria-label="Würfel scannen und lösen"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h3l1.6-2.6h5.8L16.5 7h3A2.3 2.3 0 0 1 21.8 9.3v8.4a2.3 2.3 0 0 1-2.3 2.3h-15a2.3 2.3 0 0 1-2.3-2.3V9.3A2.3 2.3 0 0 1 4.5 7z"/><circle cx="12" cy="13.3" r="3.7"/></svg></button>
+  <h1><button id="home" aria-label="Cube Timer: Info zur App" aria-haspopup="dialog"><i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i><span>Cube <br>Timer</span></button></h1>
   <div class="seg" id="cubeSeg" role="group" aria-label="Würfel"></div>
 </header>
 
@@ -193,7 +192,7 @@ textarea{width:100%;min-height:90px;font-size:16px;border:1px solid var(--line);
 .case label{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mute);min-height:36px;cursor:pointer}
 .case input{width:18px;height:18px;accent-color:var(--go)}
 .case.done{border-color:var(--go)}
-.beg h3{font-size:22px;margin:4px 0 10px}.beg p{margin:0 0 10px;font-size:16px}
+.beg{margin-top:12px}.beg h3{font-size:22px;margin:4px 0 10px}.beg p{margin:0 0 10px;font-size:16px}
 .bprog{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute)}
 .dots{display:flex;gap:4px}.dots i{width:16px;height:6px;border-radius:3px;background:var(--line)}.dots i.d{background:var(--go)}.dots i.c{background:var(--acc)}
 .bcases.two{grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}
@@ -229,7 +228,7 @@ textarea{width:100%;min-height:90px;font-size:16px;border:1px solid var(--line);
 .mv p{margin:2px 0 0;font-size:14px;color:var(--mute)}
 .rules{margin:0 0 10px;padding-left:20px}.rules li{margin:5px 0}.rules b{color:var(--ink)}
 
-.chips.sub{margin-top:-4px}.chips.sub:empty{display:none}.chips.sub button{min-height:36px;font-size:14px}
+.chips.sub{margin-top:-4px}.chips:empty{display:none}.chips.sub button{min-height:36px;font-size:14px}
 .chips.sub button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .pbl2{display:flex;flex-direction:column;gap:4px}.pbl2 svg{width:84px!important;height:auto!important}
 .pics{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
@@ -242,7 +241,7 @@ textarea{width:100%;min-height:90px;font-size:16px;border:1px solid var(--line);
 .notation{font-size:14px;color:var(--mute)}
 </style>
 <section id="algView" hidden>
-  <h2>Algorithmen</h2>
+  <h2 id="aTitle">Algorithmen</h2>
   <div class="chips" id="stepSeg" role="group" aria-label="Schritt"></div>
   <div class="chips sub" id="subSeg" role="group" aria-label="Stufe"></div>
   <div id="algBody"></div>
@@ -341,17 +340,36 @@ textarea{width:100%;min-height:90px;font-size:16px;border:1px solid var(--line);
 
 <style>
 #menuBack{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.4)}
-#menuBack[hidden],#toTop[hidden]{display:none}
+#menuBack[hidden],#toTop[hidden],#info[hidden]{display:none}
 #menu{position:absolute;top:calc(env(safe-area-inset-top) + 62px);left:max(calc(env(safe-area-inset-left) + 16px),calc(50% - 344px));width:min(270px,calc(100% - 32px));max-height:calc(100dvh - 80px);overflow:auto;display:grid;gap:4px;padding:8px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 12px 36px rgba(0,0,0,.3)}
 #menu button{display:flex;align-items:center;gap:14px;min-height:54px;padding:0 14px;border-radius:12px;font-size:17px;font-weight:800;text-align:left}
 #menu button[aria-current=page]{background:var(--ink);color:var(--bg)}
 #toTop{position:fixed;z-index:15;right:max(calc(env(safe-area-inset-right) + 16px),calc(50% - 344px));bottom:calc(env(safe-area-inset-bottom) + 16px);width:52px;height:52px;display:grid;place-items:center;padding:0;border-radius:50%;background:var(--ink);color:var(--bg);box-shadow:0 4px 16px rgba(0,0,0,.35)}
+#info{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.5)}
+#info .box{width:min(100%,360px);max-height:calc(100dvh - 32px);overflow:auto;padding:20px;border-radius:22px;background:var(--card);border:1px solid var(--line);text-align:center}
+#info .box>i{display:inline-grid;grid-template-columns:repeat(3,16px);gap:5px}#info .box>i b{width:16px;height:16px;border-radius:4px;background:var(--acc)}
+#info .box>i b:nth-child(1){background:#e5262d}#info .box>i b:nth-child(3){background:#2f6bff}#info .box>i b:nth-child(9){background:#ff7a00}
+#info h2{margin:10px 0 12px;font-size:24px}
+#info dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0 0 14px;padding:12px 0;border:solid var(--line);border-width:1px 0;font-size:15px;text-align:left}
+#info dt{color:var(--mute)}#info dd{margin:0;font-weight:700;text-align:right}
+#info p{margin:0 0 14px;font-size:14px;color:var(--mute)}
+#iClose{width:100%;min-height:48px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:800}
 </style>
+<div id="info" hidden role="dialog" aria-modal="true" aria-labelledby="iTitle">
+  <div class="box">
+    <i aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i>
+    <h2 id="iTitle">Cube Timer</h2>
+    <dl id="iData" class="num"></dl>
+    <p>Deine Zeiten sind nur auf diesem Gerät gespeichert. Ein Backup machst du unter «Statistik».</p>
+    <button id="iClose" type="button">Schliessen</button>
+  </div>
+</div>
 <div id="menuBack" hidden>
   <nav id="menu" aria-label="Menü">
     <button data-v="timer"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5"/></svg>Timer</button>
     <button data-v="stats"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11" stroke-width="3.6"/></svg>Statistik</button>
     <button data-v="algs"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17" stroke-width="1.8"/></svg>Algorithmen</button>
+    <button data-v="beg"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5 1.8 9.5 12 14.5l10.2-5z"/><path d="M6 12v4.8c0 1.5 2.7 2.9 6 2.9s6-1.4 6-2.9V12M22.2 9.5v6"/></svg>Anfänger</button>
     <button data-v="solve"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h3l1.6-2.6h5.8L16.5 7h3A2.3 2.3 0 0 1 21.8 9.3v8.4a2.3 2.3 0 0 1-2.3 2.3h-15a2.3 2.3 0 0 1-2.3-2.3V9.3A2.3 2.3 0 0 1 4.5 7z"/><circle cx="12" cy="13.3" r="3.7"/></svg>Würfel scannen</button>
   </nav>
 </div>
@@ -440,8 +458,8 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('pointerup',release);
 document.addEventListener('pointercancel',()=>{if(state!=='running'){clearTimeout(holdT);state='idle';setPad('')}});
 document.addEventListener('touchmove',e=>{if(e.target.closest('#pad')||state==='running')e.preventDefault()},{passive:false});
-document.addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat||$('timerView').hidden||!$('menuBack').hidden)return;e.preventDefault();press()});
-document.addEventListener('keyup',e=>{if(e.code!=='Space'||$('timerView').hidden||!$('menuBack').hidden)return;e.preventDefault();release()});
+document.addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat||$('timerView').hidden||!$('menuBack').hidden||!$('info').hidden)return;e.preventDefault();press()});
+document.addEventListener('keyup',e=>{if(e.code!=='Space'||$('timerView').hidden||!$('menuBack').hidden||!$('info').hidden)return;e.preventDefault();release()});
 
 // ---------- letzter Solve: +2 / DNF / Löschen ----------
 function showLast(){
@@ -722,7 +740,7 @@ const BEG=[
  {t:'Bevor es losgeht',before:()=>cubeSvg(SCRAMBLED),bcap:'Gemischt',acap:'Gelöst',goal:()=>cubeSvg(SOLVED),cap:'Das Ziel: jede Seite einfarbig.',
   p:['Diese Anleitung löst den Würfel Schicht für Schicht – die Anfängermethode. Du brauchst nur wenige, kurze Algorithmen.',
      'Mittelsteine bewegen sich nie gegeneinander: Die Mitte bestimmt die Farbe ihrer Seite. Gelb liegt gegenüber von Weiss.',
-     'Algorithmen sind in Notation geschrieben (R, U, F …). Schau dir dazu die Seite «Notation» an – dort siehst du jeden Zug als Animation.',
+     'Algorithmen sind in Notation geschrieben (R, U, F …). Schau dir dazu unter «Algorithmen» die Seite «Notation» an – dort siehst du jeden Zug als Animation.',
      'Bei jedem Schritt siehst du zuerst, wie es am Ende aussehen soll. Später wählst du den Fall, den du vor dir hast, und bekommst den passenden Algorithmus.']},
  {t:'1. Gänseblümchen',ex:{n:'Beispiel: ganzes Gänseblümchen',k:'daisy',note:'Alle weissen Kanten werden nacheinander nach oben geholt, Weiss zeigt nach oben. Achte darauf, dass keine fertige Kante wieder herausgedreht wird.',end:'Fertig – das Gänseblümchen ist komplett.'},before:()=>cubeSvg(SCRAMBLED),bcap:'Gemischt',acap:'Gänseblümchen (von oben)',goal:()=>flatSvg(['X','D','X','D','U','D','X','D','X']),cap:'Von oben: vier weisse Kanten um die gelbe Mitte.',
   p:['Halte den Würfel mit der gelben Mitte nach oben.','Suche die vier weissen Kanten (Steine mit zwei Farben, eine davon weiss) und bringe sie nach oben rund um die gelbe Mitte. Weiss muss nach oben zeigen.',
@@ -778,7 +796,7 @@ const BEG2=[
  {t:'Bevor es losgeht',before:()=>cubeSvg(SCR2),bcap:'Gemischt',acap:'Gelöst',goal:()=>cubeSvg(SOLVED),cap:'Das Ziel: jede Seite einfarbig.',
   p:['Der 2x2 besteht nur aus 8 Ecken – es gibt keine Mittelsteine. Welche Farbe eine Seite bekommt, bestimmst du deshalb selbst mit der ersten Ecke.',
      'Gelb liegt gegenüber von Weiss. Die Anleitung braucht nur drei Schritte und dieselben Algorithmen wie die Anfängermethode beim 3x3.',
-     'Algorithmen sind in Notation geschrieben (R, U, F …) – die Seite «Notation» zeigt jeden Zug als Animation.']},
+     'Algorithmen sind in Notation geschrieben (R, U, F …) – die Seite «Notation» unter «Algorithmen» zeigt jeden Zug als Animation.']},
  {t:'1. Weisse Seite',mask:M1,ex:{n:'Beispiel: ganze weisse Seite',k:'corners',mask:M1,note:'Alle weissen Ecken werden eine nach der anderen eingesetzt: Würfel drehen, bis der Platz vorne rechts unten ist, Ecke darüber bringen und passend einsetzen.',end:'Fertig – die weisse Seite und die erste Schicht sind komplett.'},
   before:()=>cubeSvg(SCR2),bcap:'Gemischt',acap:'Erste Schicht (Weiss oben gezeigt)',goal:()=>cubeSvg(masked(SOLVED,M1,'z2')),cap:'Weiss hier oben gezeigt: Die weisse Seite ist fertig, und die Seitenfarben der Ecken passen zueinander.',
   p:['Suche eine weisse Ecke und bringe sie nach unten, Weiss zeigt nach unten. Wo sie liegt, ist egal – sie ist ab jetzt deine Referenz.',
@@ -834,20 +852,21 @@ function renderBeg(){
   $('algBody').innerHTML=h;
 }
 $('algBody').addEventListener('click',e=>{
-  if(algChip!=='Anfänger')return;
-  if(e.target.closest('[data-restart]')){setBegI(0);save();begCase=-1;renderBeg();$('algView').scrollIntoView();return}
-  const go=e.target.closest('[data-go]');if(go){setBegI(Math.max(0,Math.min(BG().length-1,begI()+ +go.dataset.go)));save();begCase=-1;renderBeg();$('algView').scrollIntoView();return}
+  if(!begMode)return;
+  if(e.target.closest('[data-restart]')){setBegI(0);save();begCase=-1;renderBeg();window.scrollTo(0,0);return}
+  const go=e.target.closest('[data-go]');if(go){setBegI(Math.max(0,Math.min(BG().length-1,begI()+ +go.dataset.go)));save();begCase=-1;renderBeg();window.scrollTo(0,0);return}
   const cb=e.target.closest('[data-b]');if(cb){begCase=+cb.dataset.b;renderBeg();playBeg();return}
   if(e.target.closest('.bplay'))playBeg();
   if(e.target.closest('[data-ex]')){const x=BG()[begI()].ex;const[l,st0]=exData(x.k);if(x.k==='all')openSolve(x.n,l,st0);else openPlayer(x.n,solveSeq(l).str,'',st0,x.mask||WMASK,x.note,null,{end:x.end})}
 });
-let algChip='OLL',algSub={};
+let algChip='OLL',algSub={},begMode=false;
 function curStep(){const list=STEPS().filter(x=>x.chip===algChip);return list.find(x=>x.sub===algSub[algChip])||list[0]}
 function renderAlgs(){
+  DIM=is2()?2:3;$('aTitle').textContent=begMode?'Anfänger '+S.cube:'Algorithmen';
+  if(begMode){io?.disconnect();$('stepSeg').innerHTML=$('subSeg').innerHTML='';renderBeg();return}
   if(algChip==='Notation'){io?.disconnect();}
-  DIM=is2()?2:3;const chips=['Anfänger','Notation',...new Set(STEPS().map(x=>x.chip))];if(!chips.includes(algChip))algChip='Anfänger';$('stepSeg').innerHTML=chips.map(c=>`<button data-c="${c}" aria-pressed="${c===algChip}">${c}</button>`).join('');
+  const chips=['Notation',...new Set(STEPS().map(x=>x.chip))];if(!chips.includes(algChip))algChip=chips[1];$('stepSeg').innerHTML=chips.map(c=>`<button data-c="${c}" aria-pressed="${c===algChip}">${c}</button>`).join('');
   if(algChip==='Notation'){$('subSeg').innerHTML='';renderNota();return}
-  if(algChip==='Anfänger'){io?.disconnect();$('subSeg').innerHTML='';renderBeg();return}
   io?.disconnect();const st=curStep(),subs=STEPS().filter(x=>x.chip===algChip);
   $('stepSeg').innerHTML=chips.map(c=>`<button data-c="${c}" aria-pressed="${c===algChip}">${c}</button>`).join('');
   $('subSeg').innerHTML=subs.length>1?subs.map(x=>`<button data-s="${x.id}" aria-pressed="${x===st}">${esc(x.sub)}</button>`).join(''):'';
@@ -1276,12 +1295,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('scan').hidden)c
 document.addEventListener('visibilitychange',()=>{if($('scan').hidden)return;if(document.visibilityState==='visible')camStart();else camStop()});
 
 // ---------- Tabs ----------
-const VIEWS={timer:'timerView',stats:'statsView',algs:'algView',solve:'solveView'};
+const VIEWS={timer:'timerView',stats:'statsView',algs:'algView',beg:'algView',solve:'solveView'};
 function tab(v){
-  for(const k in VIEWS)$(VIEWS[k]).hidden=k!==v;
-  $('tabSolve').setAttribute('aria-pressed',v==='solve');
+  for(const k in VIEWS)$(VIEWS[k]).hidden=VIEWS[k]!==VIEWS[v];
+  if((v==='beg')!==begMode){begMode=v==='beg';begCase=-1}
   for(const b of $('menu').children)b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
-  if(v==='stats')renderStats();if(v==='algs')renderAlgs();if(v==='solve'){renderSolve();warmSolver()}
+  if(v==='stats')renderStats();if(v==='algs'||v==='beg')renderAlgs();if(v==='solve'){renderSolve();warmSolver()}
   window.scrollTo(0,0);upBtn();
 }
 function menu(open){
@@ -1291,8 +1310,18 @@ function menu(open){
 $('menuBtn').addEventListener('click',()=>menu(true));
 $('menuBack').addEventListener('click',e=>{const b=e.target.closest('#menu button');if(!b&&e.target.closest('#menu'))return;menu(false);if(b)tab(b.dataset.v)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menuBack').hidden)menu(false)});
-$('home').addEventListener('click',()=>tab('timer'));
-$('tabSolve').addEventListener('click',()=>tab('solve'));
+// ---------- Info ----------
+const APP={version:'1.3',date:'22.12.2026'}; // bei jedem Update anpassen
+function info(open){
+  if(open){
+    const n=c=>S.solves[c].length;
+    $('iData').innerHTML=[['Erstellt von','Silvan Kugler'],['Version',APP.version],['Datum',APP.date],['Solves',CUBES.map(c=>c+': '+n(c)).join(' · ')]].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
+  }
+  $('info').hidden=!open;$(open?'iClose':'home').focus({preventScroll:true});
+}
+$('home').addEventListener('click',()=>info(true));
+$('info').addEventListener('click',e=>{if(e.target===$('info')||e.target.closest('#iClose'))info(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('info').hidden)info(false)});
 
 // ---------- Nach oben ----------
 function upBtn(){$('toTop').hidden=!$('timerView').hidden||window.scrollY<400}
