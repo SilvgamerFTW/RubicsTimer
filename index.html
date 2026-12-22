@@ -44,7 +44,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media (max-height:600px){#pCube{margin:0}#pCube svg{width:170px;height:170px}#pInfo{font-size:13px}#pMoves{margin:2px 0 8px}#pSpeed{margin-top:6px}#pSpeed button{min-height:36px}}
 @media (min-width:600px){
   body{font-size:17px}h1{font-size:21px}#time{font-size:clamp(120px,22vw,230px)}#scramble{font-size:20px}
-  .case{grid-template-columns:110px minmax(0,1fr)}.case svg{width:110px;height:110px}.case .alg{font-size:18px}
+  .case .alg{font-size:18px}
   .mv{grid-template-columns:130px minmax(0,1fr)}.mv svg{width:130px;height:130px}
   .ba svg{width:170px;height:170px}.beg p{font-size:17px}
   .bcases{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}.bcases svg{width:96px;height:96px}
@@ -189,6 +189,8 @@ textarea{width:100%;min-height:90px;font-size:16px;border:1px solid var(--line);
 .cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:8px}
 .case{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px 10px 10px}
 .case svg{width:84px;height:84px;display:block}
+svg.tv{height:auto!important}svg.tv text{font-size:15.5px;font-weight:800;fill:currentColor;opacity:.85}.pp svg.tv text{font-size:18px}
+@media (min-width:600px){.case{grid-template-columns:110px minmax(0,1fr)}.case svg,.case .pbl2 svg{width:110px!important;height:110px}}
 .row2{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin-top:2px}
 .case b{display:block;font-size:15px}
 .case .alg{font-size:16px;font-weight:700;letter-spacing:.01em;word-spacing:.12em;margin:2px 0;-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}
@@ -601,6 +603,7 @@ const ALG_STEPS=[
 // ---------- Algorithmen-Seite ----------
 const invStr=a=>invert(fullAlg(a)).map(([f,k])=>f+(k===2?'2':k<0?"'":'')).join(' ');
 const isEq=(a,b)=>a[0]===b[0]&&a[1]===b[1]&&a[2]===b[2];
+const FRONT='<text x="50" y="106" text-anchor="middle">▼ vorne</text>'; // Beschriftung der Draufsicht, Grösse in svg.tv text
 function llSvg(alg,mode){return llStateSvg(caseState(alg),mode)}
 function llStateSvg(cs,mode,marks){
   if(DIM===2)return llStateSvg2(cs,mode);
@@ -613,7 +616,7 @@ function llStateSvg(cs,mode,marks){
     else if(s.n[0]===1){x=o+3*c+2*g+2;y=o+j*(c+g);w=7}
     else{x=o-9;y=o+j*(c+g);w=7}
     q.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(w,h)/3.5}" fill="${col(s)}"/>`);}
-  return `<svg viewBox="0 0 100 108" aria-hidden="true"><rect x="${o-2}" y="${o-2}" width="${3*c+2*g+4}" height="${3*c+2*g+4}" rx="5" fill="#16181d"/>${q.join('')}${ring.join('')}<text x="50" y="105" text-anchor="middle" font-size="8.5" font-weight="800" fill="currentColor" opacity=".7">▼ vorne</text></svg>`;
+  return `<svg class="tv" viewBox="0 0 100 110" aria-hidden="true"><rect x="${o-2}" y="${o-2}" width="${3*c+2*g+4}" height="${3*c+2*g+4}" rx="5" fill="#16181d"/>${q.join('')}${ring.join('')}${FRONT}</svg>`;
 }
 function llStateSvg2(cs,mode,ly,lab){ly=ly||1;
   const o=19,c=30,g=2,q=[];const col=s=>{if(mode==='pll'||mode==='pllc')return CUBE_COL[s.c];if(s.c!=='U')return 'var(--g)';return CUBE_COL.U};
@@ -624,7 +627,7 @@ function llStateSvg2(cs,mode,ly,lab){ly=ly||1;
     else if(s.n[0]===1){x=o+2*c+g+3;y=o+j*(c+g);w=8}
     else{x=o-11;y=o+j*(c+g);w=8}
     q.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(w,h)/3.5}" fill="${col(s)}"/>`)}
-  return `<svg viewBox="0 0 100 108" aria-hidden="true"><rect x="${o-2}" y="${o-2}" width="${2*c+g+4}" height="${2*c+g+4}" rx="5" fill="#16181d"/>${q.join('')}<text x="50" y="105" text-anchor="middle" font-size="8.5" font-weight="800" fill="currentColor" opacity=".7">${lab||'▼ vorne'}</text></svg>`;
+  return `<svg class="tv" viewBox="0 ${lab?-10:0} 100 ${lab?120:110}" aria-hidden="true"><rect x="${o-2}" y="${o-2}" width="${2*c+g+4}" height="${2*c+g+4}" rx="5" fill="#16181d"/>${q.join('')}${lab?`<text x="50" y="4" text-anchor="middle">${lab}</text>`:''}${FRONT}</svg>`;
 }
 function f2lView(cs,back){
   const k=13.2,P=(x,y,z)=>[50+(x-z)*0.866*k,50-y*k+(x+z)*0.5*k].map(v=>v.toFixed(2)).join(',');
@@ -885,7 +888,7 @@ function renderAlgs(){
   for(const g of st.groups||[]){
     const done=g.cases.filter(c=>L[st.id+':'+c[0]]).length;
     h+=`<h3>${esc(g.name)}<span class="cnt">${done}/${g.cases.length} gelernt</span></h3><div class="cases">`;
-    h+=g.cases.map(([n,a,hint,alts])=>{const auf=st.ll==='pll'?pllAuf(a):'',full=auf?a+' '+auf:a;if(auf)hint=(hint?hint+' ':'')+'Am Ende noch '+auf+' drehen (AUF).';const key=st.id+':'+n,pic=st.pbl?(()=>{const cs=caseState(full);return `<div class="pbl2">${llStateSvg2(cs,'pll',1,'oben · ▼ vorne')}${llStateSvg2(cs,'pll',-1,'unten · ▼ vorne')}</div>`})():isF2L?f2lSvg(a):llSvg(full,st.ll==='pll'?'pll':g.edges?'edges':'oll');
+    h+=g.cases.map(([n,a,hint,alts])=>{const auf=st.ll==='pll'?pllAuf(a):'',full=auf?a+' '+auf:a;if(auf)hint=(hint?hint+' ':'')+'Am Ende noch '+auf+' drehen (AUF).';const key=st.id+':'+n,pic=st.pbl?(()=>{const cs=caseState(full);return `<div class="pbl2">${llStateSvg2(cs,'pll',1,'oben')}${llStateSvg2(cs,'pll',-1,'unten')}</div>`})():isF2L?f2lSvg(a):llSvg(full,st.ll==='pll'?'pll':g.edges?'edges':'oll');
       const alt=alts&&alts.length?`<div class="alts">Alternativen:${alts.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'';
       return `<div class="case${L[key]?' done':''}"><div class="pics">${pic}</div><div><b>${esc(n)}</b><div class="alg">${esc(a)}</div>${hint?`<div class="hint">${esc(hint)}</div>`:''}${alt}<div class="setup" hidden>Fall aufbauen (vom gelösten Würfel): <b>${esc(invStr(full))}</b></div><div class="row2"><button class="pbtn" type="button" data-a="${esc(a)}" data-auf="${esc(auf)}" data-n="${esc(n)}" data-ll="${st.ll||''}">▶ Abspielen</button><button class="sbtn" type="button">Aufbauen</button><label><input type="checkbox" data-k="${esc(key)}"${L[key]?' checked':''}>gelernt</label></div></div></div>`}).join('');
     h+='</div>';
@@ -1401,7 +1404,7 @@ $('menuBtn').addEventListener('click',()=>menu(true));
 $('menuBack').addEventListener('click',e=>{const b=e.target.closest('#menu button');if(!b&&e.target.closest('#menu'))return;menu(false);if(b)tab(b.dataset.v)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menuBack').hidden)menu(false)});
 // ---------- Info ----------
-const APP={version:'1.9',date:'22.12.2026'}; // bei jedem Update anpassen
+const APP={version:'1.10',date:'22.12.2026'}; // bei jedem Update anpassen
 function info(open){
   if(open){
     const n=c=>S.solves[c].length;
