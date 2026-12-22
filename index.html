@@ -527,7 +527,7 @@ function release(){
   if(state==='ready')start();
   else if(state==='holding')cancelHold();
 }
-function cancelHold(){clearTimeout(holdT);state='idle';setPad('');if(!lastSolve)timeEl.textContent='0.00';showLast()} // zu kurz gedrückt: letzte Zeit wieder anzeigen
+function cancelHold(){clearTimeout(holdT);state='idle';setPad('')} // zu kurz gedrückt: Anzeige bleibt auf 0.00, der letzte Solve bleibt gespeichert
 // Schutz vor Fehltipps: Nach dem Stoppen zählt keine Berührung, bis alle Finger weg sind (plus 400 ms), mindestens aber 800 ms lang
 let guard=false,guardEnd=0;
 const fingers=new Set();
