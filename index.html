@@ -276,7 +276,9 @@ textarea{width:100%;min-height:90px;font-size:16px;border:1px solid var(--line);
 #scan .stop{width:100%;max-width:560px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 #scan .stop button,#scBack{padding:0 14px;border-radius:12px;background:#1f232a;border:1px solid #2e333c;font-weight:700;font-size:15px}
 #scTxt{text-align:center;min-height:50px;max-width:560px;font-size:15px;line-height:1.35;color:#c5cad3}#scTxt b{display:block;font-size:18px;color:#fff}
-#scBox{position:relative;width:min(100%,520px,calc(100dvh - 300px));min-width:180px;aspect-ratio:1;border-radius:18px;overflow:hidden;background:#1f232a;flex:none}
+#scMid{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+.sside{width:62%;max-width:320px;border-radius:10px;text-align:center;font-weight:800;font-size:15px;line-height:26px}.sside[hidden]{display:none}
+#scBox{position:relative;width:min(100%,520px,calc(100dvh - 350px));min-width:180px;aspect-ratio:1;border-radius:18px;overflow:hidden;background:#1f232a;flex:none}
 #scBox video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #scGrid{position:absolute;inset:0;width:100%;height:100%}
 #scBox.flash::after{content:"";position:absolute;inset:0;background:#fff;animation:scf .25s forwards}@keyframes scf{to{opacity:0}}
@@ -293,7 +295,9 @@ textarea{width:100%;min-height:90px;font-size:16px;border:1px solid var(--line);
 <div id="scan" hidden role="dialog" aria-modal="true" aria-label="Würfel scannen">
   <div class="stop"><b id="scN"></b><button id="scClose" type="button">Abbrechen</button></div>
   <div id="scTxt" aria-live="polite"></div>
+  <div id="scMid"><div id="scTop" class="sside"></div>
   <div id="scBox"><video id="scVid" playsinline muted autoplay></video><svg id="scGrid" viewBox="0 0 100 100" aria-hidden="true"></svg></div>
+  <div id="scBot" class="sside"></div></div>
   <div id="scBar"><div id="scHelp"></div><button id="scShot" type="button" aria-label="Seite aufnehmen" disabled></button><button id="scBack" type="button">◀ Zurück</button></div>
 </div>
 
@@ -1258,7 +1262,7 @@ const TURN2=['Nimm irgendeine Seite nach vorne.','Dreh den ganzen Würfel nach l
 const CAM=240,cvs=document.createElement('canvas');cvs.width=cvs.height=CAM;const ctx=cvs.getContext('2d',{willReadFrequently:true});
 const POSE0={x:50,y:50,s:64,r:0,hit:false}; // Mitte, Kantenlänge (in % des Suchers) und Drehung des Rasters
 // Sucht die Würfelseite im Bild: Kanten auf den Rasterlinien, einfarbige Felder, aussen herum keine kräftigen Farben
-function locate(px,n,prev){
+function locate(px,n,prev,quick){
   const W=80,q=CAM/W,N=W*W,L=new Float32Array(N),A=new Float32Array(N),B=new Float32Array(N),gx=new Float32Array(N),gy=new Float32Array(N);
   for(let y=0;y<W;y++)for(let x=0;x<W;x++){let r=0,g=0,b=0;for(let v=0;v<q;v++)for(let u=0;u<q;u++){const i=((y*q+v)*CAM+x*q+u)*4;r+=px[i];g+=px[i+1];b+=px[i+2]}
     const l=rgbLab([r/q/q,g/q/q,b/q/q]),i=y*W+x;L[i]=l[0];A[i]=l[1];B[i]=l[2]}
@@ -1278,28 +1282,32 @@ function locate(px,n,prev){
     return e/ew+.5*worst-.6*v/(n*n)+.35*sat/(n*n)-.35*out/on;
   };
   let best=[-9];const seen=[],tryit=(x,y,s,r,bonus=0)=>{const z=score(x,y,s,r)+bonus;if(z>best[0])best=[z,x,y,s,r];return z};
-  for(let s=W*.34;s<=W*.84;s*=1.075){const st=Math.max(1.5,s/n*.11);for(let y=s/2;y<=W-s/2;y+=st)for(let x=s/2;x<=W-s/2;x+=st)seen.push([score(x,y,s,0),x,y,s,0])}
+  const follow=quick&&prev&&prev.hit; // nur nachführen statt das ganze Bild abzusuchen
+  if(!follow)for(let s=W*.34;s<=W*.84;s*=1.075){const st=Math.max(1.5,s/n*.11);for(let y=s/2;y<=W-s/2;y+=st)for(let x=s/2;x<=W-s/2;x+=st)seen.push([score(x,y,s,0),x,y,s,0])}
   seen.sort((a,b)=>b[0]-a[0]);
   const starts=[];for(const c of seen){if(starts.length>=5)break;if(!starts.some(t=>Math.hypot(t[1]-c[1],t[2]-c[2])<c[3]*.1&&Math.abs(t[3]-c[3])<c[3]*.12))starts.push(c)}
   if(prev&&prev.hit)starts.push([0,prev.x*W/100,prev.y*W/100,prev.s*W/100,prev.r]);
   let top=[-9];
   for(const [,x0,y0,s0,r0] of starts){best=[-9];tryit(x0,y0,s0,r0);
-    for(const [dp,ds,dr] of [[2,.05,.09],[1,.025,.045],[.5,.012,.02]])for(let it=0;it<4;it++){const [z,x,y,s,r]=best;
+    for(const [dp,ds,dr] of [...(follow?[[4,.08,.09]]:[]),[2,.05,.09],[1,.025,.045],[.5,.012,.02]])for(let it=0;it<4;it++){const [z,x,y,s,r]=best;
       for(const a of [-1,0,1])for(const b of [-1,0,1]){tryit(x+a*dp,y+b*dp,s,r);tryit(x+a*dp,y,s*(1+b*ds),r);tryit(x,y+a*dp,s*(1+b*ds),r)}
       for(const a of [-1,1])if(Math.abs(r+a*dr)<.24)tryit(x,y,s,r+a*dr);if(best[0]===z)break}
     if(best[0]>top[0])top=best}
   const [z,x,y,s,r]=top;return {x:x*100/W,y:y*100/W,s:s*100/W,r,score:z,hit:z>.85};
 }
-function sampleFrame(){
+function sampleFrame(quick){
   const vid=$('scVid'),w=vid.videoWidth,hh=vid.videoHeight;if(!w||vid.readyState<2)return null;
   const q=Math.min(w,hh);ctx.drawImage(vid,(w-q)/2,(hh-q)/2,q,q,0,0,CAM,CAM);
-  const px=ctx.getImageData(0,0,CAM,CAM).data,n=is2()?2:3,p=locate(px,n,SC.pose);SC.pose=p.hit?p:POSE0;return readCells(px,n,SC.pose);
+  const px=ctx.getImageData(0,0,CAM,CAM).data,n=is2()?2:3;let p=locate(px,n,SC.pose,quick);
+  if(quick&&SC.pose?.hit&&p.score<SC.pose.score-.08)p=locate(px,n,SC.pose);
+  SC.pose=p.hit?p:POSE0;return readCells(px,n,SC.pose,FSTEP[SC.k]);
 }
-// Medianfarbe in der Mitte jedes Felds
-function readCells(px,n,p){
+// Medianfarbe in der Mitte jedes Felds. Auf der Mitte (3x3) kann ein Logo sein: dort zählen nur die Punkte, die am besten zur erwarteten Farbe passen
+function readCells(px,n,p,want){
   const k=CAM/100,w=p.s*k/n,c=Math.cos(p.r),d=Math.sin(p.r),out=[];
   for(const f of n===2?[0,2,6,8]:[0,1,2,3,4,5,6,7,8]){const cu=(n===2?(f%3)/2:f%3)+.5-n/2,cv=(n===2?(f/3|0)/2:f/3|0)+.5-n/2,ch=[[],[],[]];
-    for(let a=-5;a<=5;a++)for(let b=-5;b<=5;b++){const u=(cu+a*.045)*w,v=(cv+b*.045)*w,x=Math.round(p.x*k+u*c-v*d),y=Math.round(p.y*k+u*d+v*c);if(x<0||y<0||x>=CAM||y>=CAM)continue;const i=(y*CAM+x)*4;for(let m=0;m<3;m++)ch[m].push(px[i+m])}
+    for(let a=-5;a<=5;a++)for(let b=-5;b<=5;b++){const g=n===3&&f===4?.065:.045,u=(cu+a*g)*w,v=(cv+b*g)*w,x=Math.round(p.x*k+u*c-v*d),y=Math.round(p.y*k+u*d+v*c);if(x<0||y<0||x>=CAM||y>=CAM)continue;const i=(y*CAM+x)*4;for(let m=0;m<3;m++)ch[m].push(px[i+m])}
+    if(n===3&&f===4&&want!=null){const o=ch[0].map((_,i)=>{const t=[ch[0][i],ch[1][i],ch[2][i]];return [labD(tone(t),NOMLAB[want]),t]}).sort((x,y)=>x[0]-y[0]).slice(0,Math.ceil(ch[0].length*.35));for(let m=0;m<3;m++)ch[m]=o.map(q=>q[1][m])}
     out[f]=ch.map(a=>a.sort((x,y)=>x-y)[a.length>>1]??128)}
   return out;
 }
@@ -1311,13 +1319,13 @@ function drawGrid(s){
     h+=`<rect x="${u+.8}" y="${v+.8}" width="${w-1.6}" height="${w-1.6}" rx="2.6" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="1.8"/><rect x="${u+.8}" y="${v+.8}" width="${w-1.6}" height="${w-1.6}" rx="2.6" fill="none" stroke="${hit?'#18c964':'#fff'}" stroke-width="1"/>`;
     if(s)h+=`<circle cx="${u+w-q-2}" cy="${v+w-q-2}" r="${q}" fill="${CUBE_COL[FN[quickColor(s[c])]]}" stroke="#111418" stroke-width=".9"/>`}
   h+='</g>';
-  if(!is2()){const a=FSTEP[SC.k],top=[5,0,0,2,0,0][a],bot=[2,3,3,5,3,3][a];
-    h+=`<rect x="14" y="3" width="72" height="8" rx="3" fill="${CUBE_COL[FN[top]]}" stroke="#111418" stroke-width=".6"/><text x="50" y="8.7" text-anchor="middle" font-size="5" font-weight="800" fill="${top===5?'#fff':'#111418'}">${FCOL[top]} oben</text><rect x="14" y="89" width="72" height="8" rx="3" fill="${CUBE_COL[FN[bot]]}" stroke="#111418" stroke-width=".6"/><text x="50" y="94.7" text-anchor="middle" font-size="5" font-weight="800" fill="${bot===5?'#fff':'#111418'}">${FCOL[bot]} unten</text>`}
   $('scGrid').innerHTML=h;
 }
 function scShow(){
   const a=FSTEP[SC.k];$('scN').textContent=`Seite ${SC.k+1} von 6`;$('scBack').disabled=SC.k===0;
   $('scTxt').innerHTML=is2()?`<b>${esc(FPOS[a][0].toUpperCase()+FPOS[a].slice(1))}</b>${esc(TURN2[SC.k])}`:`<b>${esc(FCOL[a])}e Mitte zur Kamera</b>${esc(HOLD3[a].split(', ')[1])}. Auslösen, sobald das grüne Raster auf dem Würfel liegt.`.replace('Orangee','Orange');
+  const side=(el,k,t)=>{el.hidden=is2();el.textContent=`${FCOL[k]} ${t}`;el.style.background=CUBE_COL[FN[k]];el.style.color=k===5?'#fff':'#111418'};
+  side($('scTop'),[5,0,0,2,0,0][a],'oben');side($('scBot'),[2,3,3,5,3,3][a],'unten');
   // Hilfswürfel: bisher erkannte Farben und die nächste Drehung
   const f=emptyCells();SC.shots.forEach((s,k)=>{if(s)for(const c of cells())if(is2()||c!==4)f[k*9+c]=quickColor(s[c])});
   const st=cellsToState(f);for(let i=1;i<SC.k;i++)applyMoves(st,scTurns[i]);
@@ -1338,7 +1346,7 @@ async function camStart(){
     const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
     if(w!==SC.wait){s.getTracks().forEach(t=>t.stop());return}
     SC.stream=s;const vid=$('scVid');vid.srcObject=s;vid.play().catch(()=>{});
-    SC.live=setInterval(()=>{const f=sampleFrame();if(f)drawGrid(f);$('scShot').disabled=!f},150);
+    let tick=0;SC.live=setInterval(()=>{const f=sampleFrame(++tick%5!==0);if(f)drawGrid(f);$('scShot').disabled=!f},80);
   }catch(e){
     if(w!==SC.wait)return;closeScan();const v=sv();
     v.note=e.name==='NotAllowedError'?'Die App darf die Kamera nicht benutzen. Erlaube den Zugriff in den Einstellungen deines Browsers oder gib die Farben von Hand ein.':'Hier ist keine Kamera verfügbar. Du kannst die Farben von Hand eingeben.';
