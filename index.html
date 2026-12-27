@@ -5,6 +5,24 @@
 <title>Cube Timer</title>
 <meta name="claude:search" content="Ein Speedcubing-Timer für 2x2- und 3x3-Würfel, gedacht für das iPhone. Man hält den Bildschirm gedrückt, bis die Zeit grün wird, lässt los und der Timer läuft; ein erneutes Tippen stoppt ihn. Eine Statistikseite zeigt die Entwicklung der Zeiten als Grafik sowie Durchschnitt, Bestzeit, Ao5 und Ao12 für die letzten 10, 100 oder alle Solves. Ähnlich wie csTimer.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script>
+// Browser auf Android können Webseiten verkleinern (z. B. Samsung Internet auf 50 %). Die Seite ist dann breiter als der Bildschirm und alles wird winzig.
+// Hier wird das über das Viewport-Tag ausgeglichen, damit die App immer in normaler Grösse erscheint. iPhone, iPad und Computer bleiben unberührt.
+(()=>{
+  if(!navigator.maxTouchPoints||/iPhone|iPad|iPod|Macintosh|Windows/.test(navigator.userAgent))return;
+  const M=document.querySelector('meta[name=viewport]'),NORMAL=M.content,width=()=>document.documentElement.clientWidth;
+  let f=1,off=false,t;
+  const fit=()=>{
+    const w=width(),sw=screen.width;if(off||!w||!sw)return;
+    let n=f*w/sw;if(n<1.05)n=1;if(Math.abs(n-f)<.02)return;
+    f=n;M.content=n===1?NORMAL:`width=${Math.round(sw/n)},initial-scale=${n.toFixed(4)},maximum-scale=${n.toFixed(4)},user-scalable=no,viewport-fit=cover`;
+    // Beachtet der Browser das Tag nicht, bleibt alles wie vorher
+    if(n!==1)setTimeout(()=>{if(f===n&&screen.width===sw&&Math.abs(width()-w)<2){off=true;M.content=NORMAL}},600);
+  };
+  fit();
+  addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(fit,150)});addEventListener('pageshow',fit);
+})();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -136,7 +154,7 @@ h2{font-size:26px;font-weight:800;line-height:1.1;margin:0}
 h3{font-size:18px;margin:22px 0 8px}
 #list{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 #list li{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 6px 6px 14px;border-top:1px solid var(--line)}
-#list li:first-child{border-top:0}
+#list li:first-child{border-top:0}#list li.empty{display:block;padding:18px}
 #list .n{color:var(--mute);font-size:13px}
 #list .t{font-weight:800;font-size:17px}
 #list .t small{display:block;font-weight:500;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1660,7 +1678,7 @@ $('menuBtn').addEventListener('click',()=>menu(true));
 $('menuBack').addEventListener('click',e=>{const b=e.target.closest('#menu button');if(!b&&e.target.closest('#menu'))return;menu(false);if(b)b.id==='introBtn'?tour(1):tab(b.dataset.v)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menuBack').hidden)menu(false)});
 // ---------- Info ----------
-const APP={version:'1.22',date:'27.12.2026'}; // bei jedem Update anpassen
+const APP={version:'1.23',date:'27.12.2026'}; // bei jedem Update anpassen
 let offline='nicht verfügbar'; // Stand des Offline-Modus, siehe unten
 function info(open){
   if(open){
