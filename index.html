@@ -593,7 +593,7 @@ $('list').addEventListener('click',e=>{
 const svg=$('chart'),NS='http://www.w3.org/2000/svg';
 function draw(){
   const W=svg.clientWidth||320,H=svg.clientHeight||230;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  const all=list(),a=sel(),off=all.length-a.length;
+  const a=sel();
   const pts=a.map((s,i)=>({x:i,y:val(s)})).filter(p=>p.y!==Infinity);
   if(pts.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".55" font-size="14">Mindestens 2 Solves für die Grafik</text>`;return}
   const ys=pts.map(p=>p.y);let lo=Math.min(...ys),hi=Math.max(...ys);const pad=(hi-lo)*.12||500;lo=Math.max(0,lo-pad);hi+=pad;
@@ -601,8 +601,15 @@ function draw(){
   const X=i=>L+(n<2?0:(i/(n-1))*(W-L-R)),Y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
   let g='';
   for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4,y=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${fmt(v)}</text>`}
-  const xl=[0,n-1];if(n>4)xl.splice(1,0,Math.floor((n-1)/2));
-  for(const i of xl)g+=`<text x="${X(i)}" y="${H-6}" text-anchor="${i===0?'start':i===n-1?'end':'middle'}" font-size="11" fill="currentColor" opacity=".6">#${i+1+off}</text>`;
+  // Untere Achse: Datum mittig unter den Solves eines Tages, feine Linien trennen die Tage
+  const days=[];a.forEach((s,i)=>{const d=new Date(s.d),k=d.toDateString(),q=days[days.length-1];if(q&&q.k===k)q.to=i;else days.push({k,d,from:i,to:i})});
+  const yr=days.some(q=>q.d.getFullYear()!==days[0].d.getFullYear()),lw=yr?50:36;
+  for(const q of days){q.l=q.from?X(q.from-.5):L;q.x=Math.max(L+lw/2,Math.min(W-R-lw/2,(X(q.from)+X(q.to))/2))}
+  // Datum nur, wo Platz ist: zuerst letzter und erster Tag, dann Tage mit vielen Solves, dann der Rest
+  const wide=q=>X(q.to)-X(q.from)>=lw,shown=[];
+  for(const q of [days[days.length-1],days[0],...days.filter(wide),...days.filter(q=>!wide(q))])if(shown.every(o=>Math.abs(o.x-q.x)>=lw+4))shown.push(q);
+  for(const q of days.length<=(W-L-R)/12?days:shown)if(q.from)g+=`<line x1="${q.l}" x2="${q.l}" y1="${T}" y2="${H-B+5}" stroke="currentColor" opacity=".16" stroke-dasharray="2 3"/>`;
+  for(const q of shown)g+=`<text class="day" x="${q.x}" y="${H-6}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">${q.d.toLocaleDateString('de-CH',{day:'2-digit',month:'2-digit',...(yr&&{year:'2-digit'})})}</text>`;
   g+=`<polyline fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5" points="${pts.map(p=>X(p.x)+','+Y(p.y)).join(' ')}"/>`;
   if(n<=150)g+=pts.map(p=>`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${n>60?2:3}" fill="currentColor" opacity=".55"/>`).join('');
   const w=Math.max(3,Math.min(25,Math.round(pts.length/10)));
@@ -1653,7 +1660,7 @@ $('menuBtn').addEventListener('click',()=>menu(true));
 $('menuBack').addEventListener('click',e=>{const b=e.target.closest('#menu button');if(!b&&e.target.closest('#menu'))return;menu(false);if(b)b.id==='introBtn'?tour(1):tab(b.dataset.v)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menuBack').hidden)menu(false)});
 // ---------- Info ----------
-const APP={version:'1.21',date:'22.12.2026'}; // bei jedem Update anpassen
+const APP={version:'1.22',date:'27.12.2026'}; // bei jedem Update anpassen
 let offline='nicht verfügbar'; // Stand des Offline-Modus, siehe unten
 function info(open){
   if(open){
