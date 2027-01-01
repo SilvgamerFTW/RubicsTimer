@@ -120,12 +120,26 @@ body.running header,body.running .hideRun{visibility:hidden}
 .mini div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center}
 .mini span{display:block;font-size:12px;color:var(--mute)}
 .mini b{font-size:19px;font-weight:800}
+#splitBtn{align-self:center;min-height:44px;padding:0;margin:4px 0 -4px;display:flex;align-items:center}
+#splitBtn span{display:flex;align-items:center;gap:7px;padding:5px 13px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:700;line-height:1.4;color:var(--mute)}
+#splitBtn.on span{color:var(--ink)}#splitBtn i{width:8px;height:8px;border-radius:50%;background:var(--g)}#splitBtn.on i{background:var(--go)}
+#spBox{width:100%;max-width:420px;margin-top:8px;text-align:center}#spBox:empty{display:none}
+#spBox .now{display:block;font-size:20px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+#spBox .pips{display:flex;gap:4px;justify-content:center;margin-top:8px}#spBox .pips i{flex:0 1 34px;height:6px;border-radius:3px;background:var(--line)}
+@media (max-height:480px){body.running:has(#spBox .now) .hideRun{display:none}} /* Querformat: sonst wäre die Phase unter dem Rand */
+#spBox .none{font-size:14px;color:var(--mute)}
+.sbar{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden}.sbar i{min-width:2px;background:var(--c)}
+.stimes{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:6px;font-size:13px;line-height:1.4}#spBox .stimes{justify-content:center;font-size:14px}
+.stimes span{display:inline-flex;align-items:center;gap:5px;color:var(--mute);max-width:100%}.stimes b{color:var(--ink);font-weight:700}
+.dot{flex:none;width:9px;height:9px;border-radius:3px;background:var(--c)}
 </style>
 <main id="timerView">
   <button id="scramble" class="hideRun" aria-label="Neuen Scramble erzeugen"></button>
+  <button id="splitBtn" class="hideRun" type="button" aria-haspopup="dialog"></button>
   <section id="pad" aria-label="Timer-Fläche">
     <div id="time" class="num">0.00</div>
     <div id="flag"></div>
+    <div id="spBox" class="num"></div>
     <div id="hint" class="hideRun">Gedrückt halten bis grün – loslassen startet</div>
     <div class="acts hideRun">
       <button id="bPlus2" aria-pressed="false" disabled>+2</button>
@@ -167,6 +181,17 @@ summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:p
 .btns .danger{color:var(--hold)}
 textarea{width:100%;min-height:90px;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);-webkit-user-select:text;user-select:text}
 #msg{font-size:14px;color:var(--mute);min-height:20px}
+#list .sp{grid-column:1/-1;padding:0 8px 6px 0}
+#spChips{margin:0 -16px 10px}#spChips{gap:5px}#spChips button{display:flex;align-items:center;gap:5px;padding:0 10px;font-size:14px}#spChips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#spStats{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 12px 6px}
+#spStats .sbar{height:14px}
+#spStats table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:8px;font-size:15px}
+#spStats th{font-size:12px;font-weight:500;color:var(--mute);text-align:right;padding:4px 0}
+#spStats td{text-align:right;padding:7px 0;border-top:1px solid var(--line);font-weight:700;letter-spacing:-.02em}
+#spStats th:first-child,#spStats td:first-child{width:32%;text-align:left}#spStats td:first-child{letter-spacing:0;padding-right:4px;line-height:1.25;overflow-wrap:anywhere}
+#spStats td small{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:var(--mute)}
+#spStats .note{margin:4px 0 6px;font-size:13px;color:var(--mute)}
+@media (max-width:345px){#spStats{padding:12px 10px 4px}#spStats table{font-size:13px}#spStats table.long{font-size:12px}#spStats .long th:first-child{width:27%}}
 </style>
 <section id="statsView" hidden>
   <div class="row">
@@ -174,10 +199,12 @@ textarea{width:100%;min-height:90px;font-size:16px;border:1px solid var(--line);
     <div class="seg" id="rangeSeg" role="group" aria-label="Zeitraum"></div>
   </div>
   <div class="big num" id="big"></div>
+  <div class="chips" id="spChips" role="group" aria-label="Phase im Diagramm" hidden></div>
   <div class="chartBox">
     <svg id="chart" role="img" aria-label="Verlauf der Zeiten"></svg>
     <div class="legend"><span><i style="background:var(--mute)"></i>Einzelzeit</span><span><i style="background:var(--blue)"></i>gleitender Ø</span><span><i style="background:var(--go)"></i>Bestzeit</span></div>
   </div>
+  <div id="spSec" hidden><h3>Splits</h3><div id="spStats" class="num"></div></div>
   <h3>Solves</h3>
   <ul id="list" class="num"></ul>
   <details>
@@ -419,6 +446,36 @@ ul.bsteps>li{padding-left:20px;min-height:0}ul.bsteps>li::before{content:'';posi
     <p>Deine Zeiten sind nur auf diesem Gerät gespeichert. Ein Backup machst du unter «Statistik».</p>
   </div>
 </div>
+<style>
+#spDlg{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.5)}#spDlg[hidden]{display:none}
+#spDlg .box{width:min(100%,400px);max-height:calc(100dvh - 32px);overflow:auto;padding:12px 16px 16px;border-radius:22px;background:var(--card);border:1px solid var(--line)}
+#spDlg h2{font-size:22px}
+#spOn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0;font-size:17px;font-weight:700;text-align:left}
+#spOn i{flex:none;width:52px;height:32px;border-radius:16px;background:var(--g);padding:3px;transition:background .15s}#spOn i::before{content:'';display:block;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+#spOn[aria-checked=true] i{background:var(--go)}#spOn[aria-checked=true] i::before{transform:translateX(20px)}
+#spDlg h3{margin:10px 0 6px;font-size:15px;color:var(--mute);font-weight:500}
+#spList{list-style:none;margin:0;padding:0;display:grid;gap:6px}#spList li{display:flex;align-items:center;gap:9px}
+#spList input{flex:1;width:0;min-height:44px;font-size:16px;font-weight:700;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);-webkit-user-select:text;user-select:text}
+#spList .xbtn:disabled{opacity:.3}
+#spDlg .btns button:disabled{opacity:.35}
+#spDlg ul.tips{font-size:14px;color:var(--mute);line-height:1.4}#spDlg .tips li{margin:4px 0}
+#spDone{width:100%;min-height:48px;margin-top:12px;border-radius:14px;background:var(--acc);color:#111418;font-weight:800}
+</style>
+<div id="spDlg" hidden role="dialog" aria-modal="true" aria-labelledby="spTitle">
+  <div class="box">
+    <div class="row"><h2 id="spTitle"></h2><button class="xbtn" id="spClose" type="button" aria-label="Schliessen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+    <button id="spOn" type="button" role="switch">Splits messen<i></i></button>
+    <h3>Phasen in der Reihenfolge beim Lösen</h3>
+    <ol id="spList"></ol>
+    <div class="btns"><button id="spAdd" type="button">Phase hinzufügen</button><button id="spReset" type="button">Vorlage</button></div>
+    <ul class="tips">
+      <li>Jeder Tipp beendet eine Phase, der letzte stoppt die Zeit.</li>
+      <li>Tipp vergessen? Halte am Schluss gedrückt. Die Zeit zählt ab dem Berühren, aber ohne Splits.</li>
+      <li>Die Statistik richtet sich nach dem Namen der Phase.</li>
+    </ul>
+    <button id="spDone" type="button">Fertig</button>
+  </div>
+</div>
 <div id="menuBack" hidden>
   <nav id="menu" aria-label="Menü">
     <button data-v="timer"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5"/></svg>Timer</button>
@@ -477,8 +534,14 @@ const $=id=>document.getElementById(id);
 const KEY='cubetimer.v1', CUBES=['2x2','3x3'], RANGES=[['10',10],['100',100],['Alle',0]], HOLD=300;
 
 // ---------- Speicher ----------
+// Splits: Einstellung je Würfel in S.split (fehlt, solange nichts geändert wurde). Ein Solve mit Splits hat sp:[[Name,Dauer in ms],…], ältere Solves haben kein sp.
+const SP_TPL={'2x2':['Face','OLL','PBL'],'3x3':['Cross','F2L','OLL','PLL']},SP_MIN=2,SP_MAX=8,SP_LEN=14;
+function cleanSplit(d){const o={};for(const c of CUBES){const q=d&&d[c],n=Array.isArray(q&&q.names)?q.names.filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim().slice(0,SP_LEN)):[];const u=[...new Set(n)].slice(0,SP_MAX);o[c]={on:!!(q&&q.on),names:u.length>=SP_MIN?u:[...SP_TPL[c]]}}return o}
+const validSp=a=>Array.isArray(a)&&a.length>0&&a.every(x=>Array.isArray(x)&&typeof x[0]==='string'&&Number.isFinite(x[1]));
+const splitCfg=()=>(S.split||cleanSplit())[S.cube];
+function editSplit(f){if(!S.split)S.split=cleanSplit();f(S.split[S.cube]);save();renderSplit()}
 let S={cube:'3x3',range:10,solves:{'2x2':[],'3x3':[]}};
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.solves){S={...S,...d};for(const c of CUBES)S.solves[c]=S.solves[c]||[]}}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.solves){S={...S,...d};for(const c of CUBES)S.solves[c]=S.solves[c]||[];if(S.split)S.split=cleanSplit(S.split)}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 load();
 const list=()=>S.solves[S.cube];
@@ -509,7 +572,7 @@ function renderSeg(){
   $('cubeSeg').innerHTML=CUBES.map(c=>`<button data-c="${c}" aria-pressed="${c===S.cube}">${c}</button>`).join('');
   $('rangeSeg').innerHTML=RANGES.map(([l,n])=>`<button data-r="${n}" aria-pressed="${n===S.range}">${l}</button>`).join('');
 }
-$('cubeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||state==='running')return;S.cube=b.dataset.c;save();renderSeg();newScr();lastSolve=null;$('time').textContent='0.00';renderAll();if(!$('solveView').hidden){renderSolve();warmSolver()}if(!$('algView').hidden){begCase=-1;renderAlgs()}});
+$('cubeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||state==='running')return;S.cube=b.dataset.c;save();renderSeg();newScr();lastSolve=null;spPick='';$('time').textContent='0.00';renderSplit();renderAll();if(!$('solveView').hidden){renderSolve();warmSolver()}if(!$('algView').hidden){begCase=-1;renderAlgs()}});
 $('rangeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.range=+b.dataset.r;save();renderSeg();renderStats()});
 
 // ---------- Timer ----------
@@ -526,22 +589,43 @@ async function keepAwake(){
 document.addEventListener('pointerdown',keepAwake,true);document.addEventListener('keydown',keepAwake,true);
 function setPad(c){pad.className=c}
 function tick(){timeEl.textContent=fmt(performance.now()-t0);raf=requestAnimationFrame(tick)}
-function start(){state='running';t0=performance.now();document.body.classList.add('running');setPad('');$('flag').textContent='';raf=requestAnimationFrame(tick)}
-function stop(){
-  const t=Math.round(performance.now()-t0);cancelAnimationFrame(raf);state='idle';document.body.classList.remove('running');
+// Splits während der Messung: run.at sind die Zeitpunkte der Tipps. SP_LOCK schützt vor Doppeltipps, SP_HOLD ist die Dauer fürs Stoppen ohne Splits.
+const SP_LOCK=400,SP_HOLD=700;
+let run=null,spHold=0,spHoldId=null,noSplits=false;
+function start(){
+  state='running';t0=performance.now();document.body.classList.add('running');setPad('');$('flag').textContent='';
+  const c=splitCfg();run=c.on?{names:[...c.names],at:[],last:t0}:null;showRun();raf=requestAnimationFrame(tick);
+}
+function endHold(){clearTimeout(spHold);spHoldId=null}
+function split(id){
+  const now=performance.now(),locked=now-run.last<SP_LOCK;
+  if(!locked&&run.at.length===run.names.length-1){stop(now,true);return true}
+  if(spHoldId===null){spHoldId=id;spHold=setTimeout(()=>{if(state!=='running')return;noSplits=true;navigator.vibrate?.(40);stop(now,false);lockPad()},SP_HOLD)}
+  if(!locked){run.at.push(now);run.last=now;showRun()}
+  return false;
+}
+function showRun(){
+  $('spBox').innerHTML=run?`<span class="now">${esc(run.names[run.at.length])}</span><span class="pips">${run.names.map((n,i)=>`<i${i<run.at.length?` style="background:${spCol(n)}"`:i===run.at.length?' style="background:var(--ink)"':''}></i>`).join('')}</span>`:'';
+}
+function stop(now,ok){
+  const t=Math.round(now-t0);cancelAnimationFrame(raf);endHold();state='idle';document.body.classList.remove('running');
   timeEl.textContent=fmt(t);
   const old=best(list());pbOld=old!==null&&Math.floor(t/10)<Math.floor(old/10)?old:null; // gleiche angezeigte Zeit ist kein PB, der erste Solve auch nicht
-  lastSolve={t,p:0,d:Date.now(),s:scr};list().push(lastSolve);save();newScr();renderAll();
+  lastSolve={t,p:0,d:Date.now(),s:scr};
+  if(run&&ok){let p=0;lastSolve.sp=[...run.at.map(x=>x-t0),t].map((x,i)=>{const e=Math.floor(x/10)*10,d=e-p;p=e;return [run.names[i],d]})} // auf Hundertstel, damit die Summe der angezeigten Zeit entspricht
+  run=null;list().push(lastSolve);save();newScr();renderAll();
   if(pbOld!==null)showPb(t,pbOld);
 }
-function press(){
-  if(state==='running'){stop();guard=true;guardEnd=performance.now()+800;return}
+function lockPad(){guard=true;guardEnd=performance.now()+800}
+function press(id){
+  if(state==='running'){if(run){if(split(id))lockPad()}else{stop(performance.now());lockPad()}return}
   if(state!=='idle')return;
-  state='holding';setPad('holding');timeEl.textContent='0.00';$('flag').textContent='';
+  state='holding';noSplits=false;$('spBox').innerHTML='';setPad('holding');timeEl.textContent='0.00';$('flag').textContent='';
   holdT=setTimeout(()=>{if(state==='holding'){state='ready';setPad('ready')}},HOLD);
 }
-function release(){
+function release(id){
   clearTimeout(holdT);
+  if(state==='running'){if(id===spHoldId)endHold();return}
   if(state==='ready')start();
   else if(state==='holding')cancelHold();
 }
@@ -561,18 +645,18 @@ for(const n of ['pointerup','pointercancel'])window.addEventListener(n,e=>{
   if(g){guardEnd=Math.max(guardEnd,performance.now()+400);block(e)}
 },true);
 window.addEventListener('click',e=>{if(guarded())block(e)},true);
-document.addEventListener('visibilitychange',()=>fingers.clear());
+document.addEventListener('visibilitychange',()=>{fingers.clear();endHold()});
 document.addEventListener('pointerdown',e=>{
   if($('timerView').hidden)return;
-  if(state==='running'){e.preventDefault();press();return}
+  if(state==='running'){e.preventDefault();press(e.pointerId);return}
   if(e.target.closest('button,label,textarea,input')||!e.target.closest('#pad'))return;
-  e.preventDefault();press();
+  e.preventDefault();press(e.pointerId);
 },{passive:false});
-document.addEventListener('pointerup',release);
-document.addEventListener('pointercancel',()=>{if(state==='holding'||state==='ready')cancelHold()});
+document.addEventListener('pointerup',e=>release(e.pointerId));
+document.addEventListener('pointercancel',e=>{if(e.pointerId===spHoldId)endHold();if(state==='holding'||state==='ready')cancelHold()});
 document.addEventListener('touchmove',e=>{if(e.target.closest('#pad')||state==='running'||guarded())e.preventDefault()},{passive:false});
-document.addEventListener('keydown',e=>{if(!$('pb').hidden){if(['Space','Escape','Enter'].includes(e.code)){e.preventDefault();if(!e.repeat&&performance.now()-pbSince>600)closePb()}return}if(e.code!=='Space'||e.repeat||$('timerView').hidden||!$('menuBack').hidden||!$('info').hidden||!$('tour').hidden)return;e.preventDefault();if(!guarded())press()});
-document.addEventListener('keyup',e=>{if(e.code!=='Space'||$('timerView').hidden||!$('menuBack').hidden||!$('info').hidden||!$('tour').hidden)return;e.preventDefault();release()});
+document.addEventListener('keydown',e=>{if(!$('pb').hidden){if(['Space','Escape','Enter'].includes(e.code)){e.preventDefault();if(!e.repeat&&performance.now()-pbSince>600)closePb()}return}if(e.code!=='Space'||e.repeat||$('timerView').hidden||!$('menuBack').hidden||!$('info').hidden||!$('spDlg').hidden||!$('tour').hidden)return;e.preventDefault();if(!guarded())press('key')});
+document.addEventListener('keyup',e=>{if(e.code!=='Space'||$('timerView').hidden||!$('menuBack').hidden||!$('info').hidden||!$('spDlg').hidden||!$('tour').hidden)return;e.preventDefault();release('key')});
 
 // ---------- letzter Solve: +2 / DNF / Löschen ----------
 function showLast(){
@@ -581,6 +665,7 @@ function showLast(){
   if(s){timeEl.textContent=s.p<0?'DNF':fmt(val(s));$('flag').textContent=s.p===2000?'+2 Strafe':s.p<0?'DNF ('+fmt(s.t)+')':pbOld!==null?'Neuer PB, '+pbGain(s.t,pbOld)+' s schneller':''}
   else $('flag').textContent='';
   $('flag').classList.toggle('pb',!!s&&!s.p);
+  $('spBox').innerHTML=!s?'':s.sp?spHtml(s):noSplits?'<span class="none">Ohne Splits gespeichert</span>':'';
 }
 $('bPlus2').addEventListener('click',()=>{if(!lastSolve)return;lastSolve.p=lastSolve.p===2000?0:2000;save();renderAll()});
 $('bDnf').addEventListener('click',()=>{if(!lastSolve)return;lastSolve.p=lastSolve.p<0?0:-1;save();renderAll()});
@@ -591,6 +676,56 @@ function renderMini(){
   $('mini').innerHTML=[['Ao5',fmt(aoN(a,5))],['Ao12',fmt(aoN(a,12))],['Best',fmt(best(a))],['Solves',a.length]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join('');
 }
 
+// ---------- Splits ----------
+const SP_COL=['light-dark(#257de0,#338ced)','light-dark(#f47230,#e76624)','light-dark(#00b894,#00a888)','light-dark(#f2a600,#d28e05)','light-dark(#ee7fac,#e24d8b)','light-dark(#008a17,#0aac23)','light-dark(#6a4ce2,#9887ef)','light-dark(#ec4647,#eb6263)'];
+let spNames=[],spPick=''; // alle bekannten Phasen (bestimmt die Farbe) und die im Diagramm gewählte Phase, leer = ganze Zeit
+function spScan(){const m=new Set(splitCfg().names);for(const s of list())if(s.sp)for(const [n] of s.sp)m.add(n);spNames=[...m]}
+const spCol=n=>SP_COL[Math.max(0,spNames.indexOf(n))%SP_COL.length];
+const spBar=a=>`<div class="sbar" aria-hidden="true">${a.map(([n,d])=>`<i style="--c:${spCol(n)};flex:${Math.max(d,1)} 1 0"></i>`).join('')}</div>`;
+const spHtml=s=>spBar(s.sp)+`<div class="stimes">${s.sp.map(([n,d])=>`<span><i class="dot" style="--c:${spCol(n)}"></i>${esc(n)} <b>${fmt(d)}</b></span>`).join('')}</div>`;
+// Zeiten einer Phase im selben Format wie Solves, damit Durchschnitt, Ao5 usw. gleich rechnen. DNF zählt nicht mit, Strafsekunden gehören zu keiner Phase.
+const spTimes=(a,n)=>a.filter(s=>s.sp&&s.p>=0).flatMap(s=>s.sp.filter(x=>x[0]===n).map(x=>({t:x[1],p:0,d:s.d})));
+// Gezeigt werden die eingestellten Phasen, oder die des letzten Solves mit Splits, wenn es zu den eingestellten noch keinen gibt
+function spShown(){const key=s=>JSON.stringify(s.sp.map(x=>x[0])),a=list().filter(s=>s.sp),c=splitCfg().names;return !a.length?[]:a.some(s=>key(s)===JSON.stringify(c))?c:a[a.length-1].sp.map(x=>x[0])}
+function renderSpStats(){
+  const names=spShown();if(!names.includes(spPick))spPick='';
+  $('spSec').hidden=$('spChips').hidden=!names.length;if(!names.length)return;
+  $('spChips').innerHTML=['',...names].map(n=>`<button data-n="${esc(n)}" aria-pressed="${n===spPick}">${n?`<i class="dot" style="--c:${spCol(n)}"></i>${esc(n)}`:'Gesamt'}</button>`).join('');
+  const rows=names.map(n=>{const a=spTimes(sel(),n),all=spTimes(list(),n);return {n,m:mean(a),b:best(a),a5:aoN(all,5),a12:aoN(all,12)}}),sum=rows.reduce((q,x)=>q+(x.m||0),0);
+  $('spStats').innerHTML=(sum?spBar(rows.filter(x=>x.m!==null).map(x=>[x.n,x.m])):'<p class="note">In diesem Zeitraum gibt es keine Solves mit Splits.</p>')
+    +`<table${rows.some(x=>[x.b,x.m,x.a5,x.a12].some(v=>v>=6e4))?' class="long"':''}><thead><tr><th scope="col">Phase</th><th scope="col">Best</th><th scope="col">Ø</th><th scope="col">Ao5</th><th scope="col">Ao12</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(x.n)}<small><i class="dot" style="--c:${spCol(x.n)}"></i>${sum&&x.m!==null?Math.round(x.m/sum*100)+' %':'–'}</small></td>${[x.b,x.m,x.a5,x.a12].map(v=>`<td>${fmt(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+$('spChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;spPick=b.dataset.n;for(const x of $('spChips').children)x.setAttribute('aria-pressed',x===b);draw()});
+// Einstellungen
+function renderSplit(){
+  spScan();const c=splitCfg(),b=$('splitBtn');
+  b.classList.toggle('on',c.on);b.innerHTML=`<span><i></i>${c.on?'Splits an · '+c.names.length+' Phasen':'Splits aus'}</span>`;
+  $('spTitle').textContent='Splits '+S.cube;$('spOn').setAttribute('aria-checked',c.on);
+  $('spList').innerHTML=c.names.map((n,i)=>`<li><i class="dot" style="--c:${spCol(n)}"></i><input value="${esc(n)}" data-i="${i}" maxlength="${SP_LEN}" aria-label="Name der Phase ${i+1}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button class="xbtn" type="button" data-x="${i}" aria-label="Phase ${esc(n)} entfernen"${c.names.length<=SP_MIN?' disabled':''}><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></li>`).join('');
+  $('spAdd').disabled=c.names.length>=SP_MAX;$('spReset').disabled=c.names.join('|')===SP_TPL[S.cube].join('|');$('spReset').textContent='Vorlage: '+SP_TPL[S.cube].join(', ');
+}
+function freeName(names,base){let n=base,k=2;while(names.includes(n))n=base.slice(0,SP_LEN-3)+' '+k++;return n} // gleiche Namen wären in der Statistik nicht zu unterscheiden
+function spDlg(open){$('spDlg').hidden=!open;if(open)renderSplit();else renderAll();$(open?'spClose':'splitBtn').focus({preventScroll:true})}
+$('splitBtn').addEventListener('click',()=>{if(state==='idle')spDlg(true)});
+$('spDlg').addEventListener('click',e=>{if(e.target===$('spDlg')||e.target.closest('#spClose,#spDone'))spDlg(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('spDlg').hidden)spDlg(false)});
+$('spOn').addEventListener('click',()=>editSplit(c=>c.on=!c.on));
+$('spAdd').addEventListener('click',()=>{editSplit(c=>{let k=c.names.length+1;while(c.names.includes('Phase '+k))k++;c.names.push('Phase '+k)});const i=$('spList').lastElementChild.querySelector('input');i.focus();i.select()});
+$('spReset').addEventListener('click',()=>editSplit(c=>c.names=[...SP_TPL[S.cube]]));
+$('spList').addEventListener('change',e=>{
+  const el=e.target,i=+el.dataset.i,v=el.value.trim().slice(0,SP_LEN);
+  editSplitQuiet(i,v,el);
+});
+// Beim Umbenennen die Liste nicht neu aufbauen, sonst geht ein Tipp auf einen Knopf daneben verloren
+function editSplitQuiet(i,v,el){
+  if(!S.split)S.split=cleanSplit();const c=S.split[S.cube];
+  if(v)c.names[i]=freeName(c.names.filter((_,k)=>k!==i),v);
+  el.value=c.names[i];save();spScan();$('spReset').disabled=c.names.join('|')===SP_TPL[S.cube].join('|');
+  [...$('spList').children].forEach((li,k)=>{li.querySelector('.dot').style.setProperty('--c',spCol(c.names[k]));li.querySelector('.xbtn').setAttribute('aria-label','Phase '+c.names[k]+' entfernen')});
+}
+$('spList').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+$('spList').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b)editSplit(c=>{if(c.names.length>SP_MIN)c.names.splice(+b.dataset.x,1)})});
+
 // ---------- Statistik ----------
 function sel(){const a=list();return S.range?a.slice(-S.range):a}
 function renderStats(){
@@ -599,8 +734,8 @@ function renderStats(){
   $('big').innerHTML=[[`Durchschnitt (${lbl})`,fmt(mean(a))],['Bestzeit',fmt(best(a))],['Langsamste',fmt(worst(a))],['Solves',a.length],['Ao5 aktuell',fmt(aoN(all,5))],['Ao12 aktuell',fmt(aoN(all,12))],['DNF',a.filter(s=>s.p<0).length]]
     .map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join('');
   const off=all.length-a.length;
-  $('list').innerHTML=a.length?a.map((s,i)=>({s,i:i+off})).reverse().map(({s,i})=>`<li><span class="n">#${i+1}</span><span class="t">${fmtS(s)}<small>${esc(new Date(s.d).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))} · ${esc(s.s||'')}</small></span><button data-i="${i}" aria-label="Solve ${i+1} löschen">Löschen</button></li>`).join(''):'<li class="empty">Noch keine Solves – ab zum Timer!</li>';
-  draw();
+  $('list').innerHTML=a.length?a.map((s,i)=>({s,i:i+off})).reverse().map(({s,i})=>`<li><span class="n">#${i+1}</span><span class="t">${fmtS(s)}<small>${esc(new Date(s.d).toLocaleString('de-CH',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))} · ${esc(s.s||'')}</small></span><button data-i="${i}" aria-label="Solve ${i+1} löschen">Löschen</button>${s.sp?`<div class="sp">${spHtml(s)}</div>`:''}</li>`).join(''):'<li class="empty">Noch keine Solves – ab zum Timer!</li>';
+  renderSpStats();draw();
 }
 $('list').addEventListener('click',e=>{
   const b=e.target.closest('button[data-i]');if(!b)return;
@@ -611,7 +746,8 @@ $('list').addEventListener('click',e=>{
 const svg=$('chart'),NS='http://www.w3.org/2000/svg';
 function draw(){
   const W=svg.clientWidth||320,H=svg.clientHeight||230;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  const a=sel();
+  const a=spPick?spTimes(sel(),spPick):sel();
+  svg.setAttribute('aria-label',spPick?'Verlauf der Phase '+spPick:'Verlauf der Zeiten');
   const pts=a.map((s,i)=>({x:i,y:val(s)})).filter(p=>p.y!==Infinity);
   if(pts.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".55" font-size="14">Mindestens 2 Solves für die Grafik</text>`;return}
   const ys=pts.map(p=>p.y);let lo=Math.min(...ys),hi=Math.max(...ys);const pad=(hi-lo)*.12||500;lo=Math.max(0,lo-pad);hi+=pad;
@@ -1678,7 +1814,7 @@ $('menuBtn').addEventListener('click',()=>menu(true));
 $('menuBack').addEventListener('click',e=>{const b=e.target.closest('#menu button');if(!b&&e.target.closest('#menu'))return;menu(false);if(b)b.id==='introBtn'?tour(1):tab(b.dataset.v)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menuBack').hidden)menu(false)});
 // ---------- Info ----------
-const APP={version:'1.23',date:'27.12.2026'}; // bei jedem Update anpassen
+const APP={version:'1.24',date:'01.01.2027'}; // bei jedem Update anpassen
 let offline='nicht verfügbar'; // Stand des Offline-Modus, siehe unten
 function info(open){
   if(open){
@@ -1810,6 +1946,7 @@ const TOUR=[
   ['#cubeSeg','Würfel wählen','Hier wechselst du zwischen 2x2 und 3x3. Zeiten, Algorithmen und Anleitungen passen sich an.'],
   ['#scramble','Würfel mischen','Mische deinen Würfel mit diesen Zügen. Tippe darauf, wenn du andere möchtest. Die Buchstaben sind unter «Algorithmen» bei «Notation» erklärt.'],
   ['#time,#hint','Zeit stoppen','Halte die Fläche gedrückt, bis die Zeit grün wird. Beim Loslassen startet sie, ein Tippen stoppt sie.'],
+  ['#splitBtn','Splits','Miss auf Wunsch jede Phase einzeln, zum Beispiel Cross, F2L, OLL und PLL. Hier schaltest du Splits ein und passt die Phasen an.'],
   ['.acts','Zeit korrigieren','Nach dem Lösen kannst du 2 Strafsekunden geben (+2), den Versuch als ungültig markieren (DNF) oder die Zeit löschen.'],
   ['#mini','Deine Werte','Ao5 und Ao12 sind der Durchschnitt deiner letzten 5 und 12 Zeiten, ohne die beste und die schlechteste. Daneben stehen deine Bestzeit und die Anzahl Solves.'],
   ['#menuBtn','Menü','Hier kommst du zu allen anderen Bereichen. Schauen wir kurz hinein.'],
@@ -1871,13 +2008,13 @@ tab('timer');
 const msg=t=>$('msg').textContent=t;
 $('bCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));msg('Backup in die Zwischenablage kopiert.')}catch(e){$('pasteIn').value=JSON.stringify(S);msg('Kopieren nicht erlaubt – das Backup steht jetzt im Textfeld.')}});
 $('bSave').addEventListener('click',()=>{try{const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='cubetimer-backup-'+new Date().toLocaleDateString('sv')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);msg('Datei wird gespeichert …')}catch(e){msg('Speichern ist hier nicht möglich – nutze «Backup kopieren».')}});
-function importJSON(txt){try{const d=JSON.parse(txt);if(!d||!d.solves)throw 0;let n=0;for(const c of CUBES){const have=new Set(S.solves[c].map(s=>s.d+':'+s.t));for(const s of d.solves[c]||[]){if(typeof s.t==='number'&&!have.has(s.d+':'+s.t)){S.solves[c].push(s);n++}}S.solves[c].sort((x,y)=>x.d-y.d)}save();renderAll();msg(n+' Solves importiert.')}catch(e){msg('Das sieht nicht nach einem gültigen Backup aus.')}}
+function importJSON(txt){try{const d=JSON.parse(txt);if(!d||!d.solves)throw 0;let n=0;for(const c of CUBES){const have=new Set(S.solves[c].map(s=>s.d+':'+s.t));for(const s of d.solves[c]||[]){if(typeof s.t==='number'&&!have.has(s.d+':'+s.t)){if(!validSp(s.sp))delete s.sp;S.solves[c].push(s);n++}}S.solves[c].sort((x,y)=>x.d-y.d)}if(!S.split&&d.split)S.split=cleanSplit(d.split);save();renderSplit();renderAll();msg(n+' Solves importiert.')}catch(e){msg('Das sieht nicht nach einem gültigen Backup aus.')}}
 $('bImport').addEventListener('click',()=>importJSON($('pasteIn').value));
 $('fileIn').addEventListener('change',e=>{const f=e.target.files[0];if(f)f.text().then(importJSON);e.target.value=''});
 $('bWipe').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.armed){S.solves[S.cube]=[];lastSolve=null;save();renderAll();msg('Alle '+S.cube+'-Zeiten gelöscht.');delete b.dataset.armed;b.textContent='Zeiten dieses Würfels löschen'}else{b.dataset.armed=1;b.textContent='Wirklich alle '+S.cube+'-Zeiten löschen?';setTimeout(()=>{delete b.dataset.armed;b.textContent='Zeiten dieses Würfels löschen'},3000)}});
 
 function renderAll(){renderMini();showLast();showUpd();if(!$('statsView').hidden)renderStats()}
-renderSeg();newScr();renderAll();
+renderSeg();newScr();renderSplit();renderAll();
 try{if(localStorage.getItem(KEY)===null)tour(0)}catch(e){} // allererstes Öffnen: noch nichts gespeichert
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepAwake()});
 }
