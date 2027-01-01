@@ -298,6 +298,9 @@ ul.bsteps>li{padding-left:20px;min-height:0}ul.bsteps>li::before{content:'';posi
 .back{display:flex;flex-direction:column;align-items:center}.back svg{width:60px!important;height:60px!important}.back span{font-size:11px;color:var(--mute)}
 .alts{font-size:13px;color:var(--mute);margin:2px 0 4px}.alts span{display:block;color:var(--ink);font-weight:600;-webkit-user-select:text;user-select:text}
 
+.sim{font-size:13px;line-height:1.35;margin:4px 0;padding:4px 8px;border-radius:8px;border-left:4px solid var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--card))}
+.sim.same{border-left-color:var(--go);background:color-mix(in srgb,var(--go) 14%,var(--card))}.sim b{display:inline;font-size:inherit}.sim span{white-space:nowrap}
+
 .case .sbtn{min-height:36px;padding:0;font-size:14px;color:var(--blue);font-weight:700}
 .setup{font-size:13px;color:var(--mute);margin:4px 0;-webkit-user-select:text;user-select:text}.setup b{color:var(--ink);font-size:14px;display:block}
 .tips{margin:0;padding-left:20px}.tips li{margin:6px 0}
@@ -1147,6 +1150,13 @@ const ALG2=[
 ];
 function cornerImg(a){return cubeSvg(masked(caseState(a),s=>s.op[1]===-1||isCenter(s)))}
 function l2Img(a){return cubeSvg(masked(caseState(a),s=>s.op[1]===-1||isCenter(s)||(s.op[1]===0&&!(s.op[0]===1&&s.op[2]===1)&&!(s.op[0]===-1&&s.op[2]===1))||(s.op[1]===0&&s.p[1]===1)))}
+// Schlüssel für «gelernt». Bei F2L heissen Fälle in jeder Gruppe gleich, darum gehört dort die Gruppe dazu
+function learnKey(st,gi,n){return st.id+':'+(st.chip==='F2L'?gi+':':'')+n}
+// Bis 1.27 galt ein Haken bei F2L für den gleichnamigen Fall in allen Gruppen. Alte Haken bleiben so erhalten, wie sie angezeigt wurden
+(()=>{const L=S.learned;if(!L)return;let ch=false;
+  for(const st of ALG_STEPS)if(st.chip==='F2L')for(const k of Object.keys(L))if(k.startsWith(st.id+':Fall')){
+    const n=k.slice(st.id.length+1);st.groups.forEach((g,gi)=>{if(g.cases.some(c=>c[0]===n))L[learnKey(st,gi,n)]=1});delete L[k];ch=true}
+  if(ch)save()})();
 const is2=()=>S.cube==='2x2';const BG=()=>is2()?BEG2:BEG;const begI=()=>Math.max(0,Math.min(BG().length-1,(is2()?S.beg2:S.beg)|0));const setBegI=v=>{if(is2())S.beg2=v;else S.beg=v};const STEPS=()=>is2()?ALG2:ALG_STEPS;
 let begCase=-1;
 const rich=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>'); // **fett** in den Anfänger-Texten
@@ -1175,6 +1185,74 @@ $('algBody').addEventListener('click',e=>{
   if(e.target.closest('.bplay'))playBeg();
   if(e.target.closest('[data-ex]')){const x=BG()[begI()].ex;const[l,st0]=exData(x.k);if(x.k==='all')openSolve(x.n,l,st0);else openPlayer(x.n,solveSeq(l).str,'',st0,x.mask||WMASK,x.note,null,{end:x.end})}
 });
+// ---------- Ähnliche Algorithmen ----------
+// Vergleicht jeden Algorithmus mit denen aus einfacheren Methoden und mit allen, die als gelernt abgehakt sind.
+// «Fast gleich» steht hier von Hand: [A, B, was bei A anders ist als bei B, was bei B anders ist als bei A]. Bei mehreren Treffern gilt der oberste.
+const NEAR=[
+ ['oll:L-Shape','oll:Line','mit f statt F','mit F statt f'],
+ ['oll:H','oll:Line','die Klammer dreimal','die Klammer nur einmal'],
+ ['oll57:OLL 48','oll:Line','die Klammer zweimal','die Klammer nur einmal'],
+ ['oll57:OLL 48','oll:H','die Klammer zweimal statt dreimal','die Klammer dreimal statt zweimal'],
+ ['oll:Dot','oll:Line','zweimal hintereinander, beim zweiten Mal mit f statt F','nur der erste Teil'],
+ ['oll57:OLL 51','oll57:OLL 44','die Klammer zweimal','die Klammer nur einmal'],
+ ['oll57:OLL 41','oll:Sune',"danach noch F (R U R' U') F'",'nur der erste Teil'],
+ ['oll57:OLL 7','oll:Sune','mit r statt R beim ersten und letzten Zug','mit R statt r beim ersten und letzten Zug'],
+ ['oll57:OLL 8','oll:Antisune','mit l statt L beim ersten und letzten Zug','mit L statt l beim ersten und letzten Zug'],
+ ['oll57:OLL 11','oll:Sune',"davor S' U2, danach S","ohne S' U2 davor und S danach"],
+ ['oll57:OLL 12','oll:Antisune',"mit R statt L, davor M', danach U' (R r')","mit L statt R, ohne M' davor und U' (R r') danach"],
+ ['oll57:OLL 24','oll:T (Chameleon)','gleiche Drehungen, nur anders gegriffen','gleiche Drehungen, nur anders gegriffen'],
+ ['oll57:OLL 24','oll57:OLL 33','mit r statt R am Anfang jeder Klammer','mit R statt r am Anfang jeder Klammer'],
+ ['oll57:OLL 25','oll:L (Bowtie)','gespiegelt und anders gegriffen','gespiegelt und anders gegriffen'],
+ ['oll57:OLL 25','oll57:OLL 37','mit r statt R am Ende jeder Klammer','mit R statt r am Ende jeder Klammer'],
+ ['oll57:OLL 6','oll57:OLL 26','mit r statt R beim ersten und letzten Zug','mit R statt r beim ersten und letzten Zug'],
+ ['oll57:OLL 5','oll57:OLL 26','gespiegelt, mit l statt L beim ersten und letzten Zug','gespiegelt, mit R statt r beim ersten und letzten Zug'],
+ ['oll57:OLL 31','oll57:OLL 44',"davor R' U', danach R","ohne R' U' davor und R danach"],
+ ['oll57:OLL 32','oll57:OLL 44',"gespiegelt, davor L U, danach L'","gespiegelt, ohne L U davor und L' danach"],
+ ['oll57:OLL 43','oll57:OLL 44','gespiegelt und anders gegriffen','gespiegelt und anders gegriffen'],
+ ['oll57:OLL 44','oll:L-Shape','gleiche Drehungen, nur anders gegriffen','gleiche Drehungen, nur anders gegriffen'],
+ ['oll57:OLL 54','oll57:OLL 21','mit r statt R beim ersten und letzten Zug','mit R statt r beim ersten und letzten Zug'],
+ ['oll57:OLL 53','oll57:OLL 21','gespiegelt, mit l statt L beim ersten und letzten Zug','gespiegelt, mit R statt r beim ersten und letzten Zug'],
+ ['pll21:Jb-Perm','pll21:T-Perm',"die letzte Klammer (R U R' F') kommt zuerst","die erste Klammer (R U R' F') kommt zuletzt"],
+ ['pll21:F-Perm','pll21:T-Perm',"davor (R' U' F'), am Schluss U R statt F'","ohne (R' U' F') davor, am Schluss F' statt U R"],
+ ['pll21:Na-Perm','pll21:Jb-Perm',"davor (R U R' U), danach U2 (R U' R')","ohne (R U R' U) davor und U2 (R U' R') danach"],
+ ['pll21:Y-Perm','oll57:OLL 33',"davor noch F (R U' R' U') (R U R' F')",'nur der letzte Teil'],
+ ...[['Aa','Ab'],['Ga','Gc'],['Gb','Gd']].map(([a,b])=>[`pll21:${a}-Perm`,`pll21:${b}-Perm`,'alle Züge in die Gegenrichtung','alle Züge in die Gegenrichtung'])];
+const SIM_RANK={oll57:2,pll21:2,f2la:2,f2le:3},SIM_FROM={oll:'2-Look',pll:'2-Look',f2lb:'Basic F2L',f2la:'Advanced F2L',f2le:'Expert F2L',o2oll:'Ortega',o2pbl:'Ortega'};
+const SIM_SWAP={R:'L',L:'R',r:'l',l:'r'},simStr=m=>m.map(mvLabel).join(' ');
+const simMirror=m=>m.map(([f,k])=>[SIM_SWAP[f]||f,k===2||f==='M'||f==='x'?k:-k]);
+// Kern ohne Drehen am Anfang (y, U) und ohne U am Ende. u: wie weit oben vorher gedreht wird
+function simCore(alg){const m=parseAlg(alg);let u=0,a=0,b=m.length;while(a<b&&/[yU]/.test(m[a][0])){if(m[a][0]==='U')u+=m[a][1];a++}while(b>a&&m[b-1][0]==='U')b--;const c=m.slice(a,b);return {u:(u+4)%4,c:simStr(c),mir:simStr(simMirror(c))}}
+let simList=null;
+function simAll(){
+  if(simList)return simList;simList=[];
+  for(const [cube,B] of [['3x3',BEG],['2x2',BEG2]])for(const st of B)for(const c of st.cases||[]){
+    const e={cube,step:'beg',rank:0,n:c.a===SUNE?'Sune':c.n,from:'Anfänger',v:[simCore(c.a)]};
+    if(!simList.some(x=>x.cube===cube&&!x.rank&&x.v[0].c===e.v[0].c))simList.push(e)}
+  for(const [cube,A] of [['3x3',ALG_STEPS],['2x2',ALG2]])for(const st of A)(st.groups||[]).forEach((g,gi)=>{for(const c of g.cases)
+    simList.push({cube,step:st.id,gi,g:g.name,f2l:st.chip==='F2L',rank:SIM_RANK[st.id]||1,n:c[0],key:learnKey(st,gi,c[0]),from:SIM_FROM[st.id]||'',v:[c[1],...(c[3]||[])].map(simCore)})});
+  const core=id=>simList.find(e=>e.key===id).v[0].c;
+  for(const x of NEAR){x[0]=core(x[0]);x[1]=core(x[1])}
+  return simList;
+}
+// Beste Übereinstimmung für x bei y: [Rang, Unterschied]. Rang 0 = gleich
+function simMatch(x,y){
+  const a=x.v[0];let r=null;
+  for(const b of y.v){const t=a.u===b.u?'':'oben vorher anders drehen';
+    if(a.c===b.c){if(!t)return [0,''];r=[1,t]}else if(!r&&a.mir===b.c)r=[2,(a.u+b.u)%4?'gespiegelt, oben vorher anders drehen':'gespiegelt']}
+  if(r)return r;
+  const i=NEAR.findIndex(n=>n[0]===a.c&&n[1]===y.v[0].c||n[1]===a.c&&n[0]===y.v[0].c);
+  return i<0?null:[3+i,NEAR[i][0]===a.c?NEAR[i][2]:NEAR[i][3]];
+}
+function simHtml(key){
+  const all=simAll(),x=all.find(e=>e.key===key),L=S.learned||{},hit=[];
+  for(const y of all){const ok=!!L[y.key];if(y===x||!ok&&!(y.cube===x.cube&&y.rank<x.rank))continue;const m=simMatch(x,y);if(m)hit.push({y,ok,r:m[0],t:m[1]})}
+  if(!hit.length)return '';
+  hit.sort((a,b)=>!!a.r-!!b.r||b.ok-a.ok||a.r-b.r||(b.y.cube===x.cube)-(a.y.cube===x.cube)||b.y.rank-a.y.rank);
+  const from=y=>[y.cube!==x.cube&&y.cube,y.step!==x.step&&y.from,y.f2l&&(y.step!==x.step||y.gi!==x.gi)&&y.g].filter(Boolean).join(', ');
+  const same=!hit[0].r,names=new Map(); // gleicher Name aus mehreren Methoden: zusammenfassen
+  for(const {y,ok} of same?hit.filter(h=>!h.r).slice(0,2):hit.slice(0,1)){const q=names.get(y.n)||{f:[],ok:false};if(from(y))q.f.push(from(y));q.ok=q.ok||ok;names.set(y.n,q)}
+  return `<div class="sim${same?' same':''}">${same?'Gleich':'Fast gleich'} wie ${[...names].map(([n,q])=>`<b>«${esc(n)}»</b>${q.f.length?` (${esc(q.f.join(', ')).replace('2-Look','<span>2-Look</span>')})`:''}${q.ok?' <span>✓ gelernt</span>':''}`).join(' und ')}${same?'':': '+esc(hit[0].t)}</div>`;
+}
 let algChip='OLL',algSub={},begMode=false;
 function curStep(){const list=STEPS().filter(x=>x.chip===algChip);return list.find(x=>x.sub===algSub[algChip])||list[0]}
 function renderAlgs(){
@@ -1190,12 +1268,12 @@ function renderAlgs(){
   let h=`<p class="intro">${esc(st.intro)}</p>`;
   if(st.tips)h+=`<ul class="tips">${st.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
   if(canPr(st))h+=prHtml();
-  for(const g of st.groups||[]){
-    const done=g.cases.filter(c=>L[st.id+':'+c[0]]).length;
+  for(const [gi,g] of (st.groups||[]).entries()){
+    const done=g.cases.filter(c=>L[learnKey(st,gi,c[0])]).length;
     h+=`<h3>${esc(g.name)}<span class="cnt">${done}/${g.cases.length} gelernt</span></h3><div class="cases">`;
-    h+=g.cases.map(([n,a,hint,alts])=>{const auf=st.ll==='pll'?pllAuf(a):'',full=auf?a+' '+auf:a;if(!hint&&/\)[23]/.test(a))hint='(…)'+a.match(/\)([23])/)[1]+' = Klammer '+(a.includes(')3')?'drei':'zwei')+'mal ausführen.';if(auf)hint=(hint?hint+' ':'')+'Am Ende noch '+auf+' drehen (AUF).';const key=st.id+':'+n,pic=st.pbl?(()=>{const cs=caseState(full);return `<div class="pbl2">${llStateSvg2(cs,'pll',1,'oben')}${llStateSvg2(cs,'pll',-1,'unten')}</div>`})():isF2L?f2lSvg(a):st.ll==='pll'?llSvg(full,'pll',is2()?'':pllArrows(full,g.corners)):llSvg(full,g.edges?'edges':'oll');
+    h+=g.cases.map(([n,a,hint,alts])=>{const auf=st.ll==='pll'?pllAuf(a):'',full=auf?a+' '+auf:a;if(!hint&&/\)[23]/.test(a))hint='(…)'+a.match(/\)([23])/)[1]+' = Klammer '+(a.includes(')3')?'drei':'zwei')+'mal ausführen.';if(auf)hint=(hint?hint+' ':'')+'Am Ende noch '+auf+' drehen (AUF).';const key=learnKey(st,gi,n),pic=st.pbl?(()=>{const cs=caseState(full);return `<div class="pbl2">${llStateSvg2(cs,'pll',1,'oben')}${llStateSvg2(cs,'pll',-1,'unten')}</div>`})():isF2L?f2lSvg(a):st.ll==='pll'?llSvg(full,'pll',is2()?'':pllArrows(full,g.corners)):llSvg(full,g.edges?'edges':'oll');
       const alt=alts&&alts.length?`<div class="alts">Alternativen:${alts.map(x=>`<span>${algHtml(x)}</span>`).join('')}</div>`:'';
-      return `<div class="case${L[key]?' done':''}"><div class="pics">${pic}</div><div><b>${esc(n)}</b><div class="alg">${algHtml(a)}</div>${hint?`<div class="hint">${esc(hint)}</div>`:''}${alt}<div class="setup" hidden>Fall aufbauen (vom gelösten Würfel): <b>${esc(invStr(full))}</b></div><div class="row2"><button class="pbtn" type="button" data-a="${esc(a)}" data-auf="${esc(auf)}" data-n="${esc(n)}" data-ll="${st.ll||''}">▶ Abspielen</button><button class="sbtn" type="button">Aufbauen</button><label><input type="checkbox" data-k="${esc(key)}"${L[key]?' checked':''}>gelernt</label></div></div></div>`}).join('');
+      return `<div class="case${L[key]?' done':''}"><div class="pics">${pic}</div><div><b>${esc(n)}</b><div class="alg">${algHtml(a)}</div>${simHtml(key)}${hint?`<div class="hint">${esc(hint)}</div>`:''}${alt}<div class="setup" hidden>Fall aufbauen (vom gelösten Würfel): <b>${esc(invStr(full))}</b></div><div class="row2"><button class="pbtn" type="button" data-a="${esc(a)}" data-auf="${esc(auf)}" data-n="${esc(n)}" data-ll="${st.ll||''}">▶ Abspielen</button><button class="sbtn" type="button">Aufbauen</button><label><input type="checkbox" data-k="${esc(key)}"${L[key]?' checked':''}>gelernt</label></div></div></div>`}).join('');
     h+='</div>';
   }
   $('algBody').innerHTML=h;
@@ -1204,7 +1282,9 @@ function renderAlgs(){
 $('subSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;algSub[algChip]=STEPS().find(x=>x.id===b.dataset.s).sub;renderAlgs()});
 $('algBody').addEventListener('click',e=>{const b=e.target.closest('.sbtn');if(!b)return;const d=b.closest('.case').querySelector('.setup');d.hidden=!d.hidden;b.textContent=d.hidden?'Aufbauen':'Ausblenden'});
 $('stepSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;algChip=b.dataset.c;renderAlgs()});
-$('algBody').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;S.learned=S.learned||{};if(e.target.checked)S.learned[k]=1;else delete S.learned[k];save();renderAlgs()});
+$('algBody').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;S.learned=S.learned||{};if(e.target.checked)S.learned[k]=1;else delete S.learned[k];save();
+  const y=e.target.getBoundingClientRect().top;renderAlgs(); // ein Haken kann weiter oben Hinweise einblenden: Ansicht an Ort halten
+  const n=[...$('algBody').querySelectorAll('input[data-k]')].find(x=>x.dataset.k===k);if(n)window.scrollBy(0,n.getBoundingClientRect().top-y)});
 
 
 // ---------- Algorithmus-Player ----------
@@ -1880,7 +1960,7 @@ $('menuBtn').addEventListener('click',()=>menu(true));
 $('menuBack').addEventListener('click',e=>{const b=e.target.closest('#menu button');if(!b&&e.target.closest('#menu'))return;menu(false);if(b)b.id==='introBtn'?tour(1):tab(b.dataset.v)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menuBack').hidden)menu(false)});
 // ---------- Info ----------
-const APP={version:'1.27',date:'01.01.2027'}; // bei jedem Update anpassen
+const APP={version:'1.28',date:'01.01.2027'}; // bei jedem Update anpassen
 let offline='nicht verfügbar'; // Stand des Offline-Modus, siehe unten
 function info(open){
   if(open){
