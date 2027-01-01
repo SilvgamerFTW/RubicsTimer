@@ -1741,7 +1741,7 @@ const prSel=k=>!!(S.practice&&S.practice[k]);
 function prPool(id){const step=ALG_STEPS.find(x=>x.id===id),all=step.groups.flatMap((g,gi)=>g.cases.map(c=>[g,c,learnKey(step,gi,c[0])])),sel=all.filter(x=>prSel(x[2]));return {pool:sel.length?sel:all,sel:sel.length,all:all.length}}
 const prFits=(id,x)=>prPool(id).pool.some(y=>y[1][0]===x.n);
 function prCase(id,last){
-  const step=ALG_STEPS.find(x=>x.id===id),{pool}=prPool(id),[g,c]=pick(pool.length>3?pool.filter(x=>x[1][0]!==last):pool); // bei wenigen Fällen sind Wiederholungen erlaubt, sonst wüsste man, was kommt
+  const step=ALG_STEPS.find(x=>x.id===id),{pool}=prPool(id),[g,c,key]=pick(pool.length>3?pool.filter(x=>x[1][0]!==last):pool); // bei wenigen Fällen sind Wiederholungen erlaubt, sonst wüsste man, was kommt
   const algs=(k,f)=>['',...ALG_STEPS.find(x=>x.id===k).groups.filter(f||(()=>1)).flatMap(g=>g.cases.map(c=>c[1]))];
   // Zustand nach dem Algorithmus: alles, was dieser Schritt noch nicht löst, ist zufällig
   const st=solvedCube();let auf='';
@@ -1750,7 +1750,7 @@ function prCase(id,last){
   else{const j=pick([0,1,2,3]);applyMoves(st,parseAlg(AUFS[j]));auf=AUFS[(4-j)%4]}
   applyMoves(st,invert(fullAlg(c[1])));
   const view=cloneSt(st),k=pick([0,1,2,3]);applyMoves(st,parseAlg(AUFS[k])); // view: so gedreht, wie der Algorithmus beginnt
-  return {n:c[0],a:c[1],arrows:step.ll==='pll'?pllArrows((c[1]+' '+pllAuf(c[1])).trim(),g.corners):'',mode:step.ll==='pll'?'pll':g.edges?'edges':'oll',st,view,pre:AUFS[(4-k)%4],auf};
+  return {n:c[0],a:c[1],key,arrows:step.ll==='pll'?pllArrows((c[1]+' '+pllAuf(c[1])).trim(),g.corners):'',mode:step.ll==='pll'?'pll':g.edges?'edges':'oll',st,view,pre:AUFS[(4-k)%4],auf};
 }
 function prMake(id,last,cb){
   const x=prCase(id,last),f=Array(54),way=scramble('3x3').split(' ').slice(0,2).join(' '),t=applyMoves(cloneSt(x.st),parseAlg(way)),m={};
@@ -1777,7 +1777,7 @@ function prDraw(){
   $('prScr').innerHTML=x?esc(x.scr)+'<small>Tippen für neuen Scramble</small>':'<small>Scramble wird berechnet …</small>';
   const b=$('prShow');b.disabled=!x;b.textContent=p.shown?'Fall ausblenden':'Fall zeigen';b.setAttribute('aria-expanded',p.shown);
   const hint=x&&[x.pre&&`Zuerst ${x.pre} drehen, dann sieht es so aus.`,x.auf&&`Am Ende noch ${x.auf} drehen (AUF).`].filter(Boolean).join(' ');
-  $('prCase').innerHTML=x&&p.shown?`<div class="case"><div class="pics">${llStateSvg(x.view,x.mode,x.arrows)}</div><div><b>${esc(x.n)}</b><div class="alg">${algHtml(x.a)}</div>${hint?`<div class="hint">${esc(hint)}</div>`:''}<button class="pbtn" type="button" data-pr="1">▶ Abspielen</button></div></div>`:'';
+  $('prCase').innerHTML=x&&p.shown?`<div class="case"><div class="pics">${llStateSvg(x.view,x.mode,x.arrows)}</div><div><b>${esc(x.n)}</b><div class="alg">${algHtml(x.a)}</div>${simHtml(x.key)}${hint?`<div class="hint">${esc(hint)}</div>`:''}<button class="pbtn" type="button" data-pr="1">▶ Abspielen</button></div></div>`:'';
 }
 function prPlay(){const x=PRAC[prId].cur,a=x.auf?fullAlg(x.a).map(mvLabel).join(' '):x.a;openPlayer(x.n,(x.pre+' '+a).trim(),x.auf,x.st,null,'',null,{pre:x.pre?1:0})}
 $('algBody').addEventListener('change',e=>{const k=e.target.dataset.p;if(!k)return;S.practice=S.practice||{};if(e.target.checked)S.practice[k]=1;else delete S.practice[k];save();
@@ -1974,7 +1974,7 @@ $('menuBtn').addEventListener('click',()=>menu(true));
 $('menuBack').addEventListener('click',e=>{const b=e.target.closest('#menu button');if(!b&&e.target.closest('#menu'))return;menu(false);if(b)b.id==='introBtn'?tour(1):tab(b.dataset.v)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menuBack').hidden)menu(false)});
 // ---------- Info ----------
-const APP={version:'1.29',date:'01.01.2027'}; // bei jedem Update anpassen
+const APP={version:'1.30',date:'01.01.2027'}; // bei jedem Update anpassen
 let offline='nicht verfügbar'; // Stand des Offline-Modus, siehe unten
 function info(open){
   if(open){
