@@ -291,6 +291,11 @@ ul.bsteps>li{padding-left:20px;min-height:0}ul.bsteps>li::before{content:'';posi
 #prScr{margin:0;min-height:calc(2.9em + 44px)}
 #prShow{display:block;width:100%;min-height:44px;margin-top:8px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:800}#prShow:disabled{opacity:.35}
 #prCase{margin-top:8px}
+#prSel{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin-bottom:8px;padding:6px 12px;border-radius:12px;background:color-mix(in srgb,var(--acc) 18%,var(--card));border-left:5px solid var(--acc);font-size:14px;line-height:1.35}
+#prAll{flex:none;padding:0 2px;font-size:14px;font-weight:800;color:var(--blue)}
+.chead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.case .pick{flex:none;min-height:36px;margin:-3px -4px 0 0;padding:0 11px 0 9px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:700}
+.case .pick input{width:16px;height:16px;margin:0;accent-color:#111418}.case .pick:has(:checked){background:var(--acc);border-color:var(--acc);color:#111418}
 .chips.sub{margin-top:-4px}.chips:empty{display:none}.chips.sub button{min-height:36px;font-size:14px}
 .chips.sub button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .pbl2{display:flex;flex-direction:column;gap:4px}.pbl2 svg{width:84px!important;height:auto!important}
@@ -1273,7 +1278,7 @@ function renderAlgs(){
     h+=`<h3>${esc(g.name)}<span class="cnt">${done}/${g.cases.length} gelernt</span></h3><div class="cases">`;
     h+=g.cases.map(([n,a,hint,alts])=>{const auf=st.ll==='pll'?pllAuf(a):'',full=auf?a+' '+auf:a;if(!hint&&/\)[23]/.test(a))hint='(…)'+a.match(/\)([23])/)[1]+' = Klammer '+(a.includes(')3')?'drei':'zwei')+'mal ausführen.';if(auf)hint=(hint?hint+' ':'')+'Am Ende noch '+auf+' drehen (AUF).';const key=learnKey(st,gi,n),pic=st.pbl?(()=>{const cs=caseState(full);return `<div class="pbl2">${llStateSvg2(cs,'pll',1,'oben')}${llStateSvg2(cs,'pll',-1,'unten')}</div>`})():isF2L?f2lSvg(a):st.ll==='pll'?llSvg(full,'pll',is2()?'':pllArrows(full,g.corners)):llSvg(full,g.edges?'edges':'oll');
       const alt=alts&&alts.length?`<div class="alts">Alternativen:${alts.map(x=>`<span>${algHtml(x)}</span>`).join('')}</div>`:'';
-      return `<div class="case${L[key]?' done':''}"><div class="pics">${pic}</div><div><b>${esc(n)}</b><div class="alg">${algHtml(a)}</div>${simHtml(key)}${hint?`<div class="hint">${esc(hint)}</div>`:''}${alt}<div class="setup" hidden>Fall aufbauen (vom gelösten Würfel): <b>${esc(invStr(full))}</b></div><div class="row2"><button class="pbtn" type="button" data-a="${esc(a)}" data-auf="${esc(auf)}" data-n="${esc(n)}" data-ll="${st.ll||''}">▶ Abspielen</button><button class="sbtn" type="button">Aufbauen</button><label><input type="checkbox" data-k="${esc(key)}"${L[key]?' checked':''}>gelernt</label></div></div></div>`}).join('');
+      return `<div class="case${L[key]?' done':''}"><div class="pics">${pic}</div><div>${canPr(st)?`<div class="chead"><b>${esc(n)}</b><label class="pick"><input type="checkbox" data-p="${esc(key)}"${prSel(key)?' checked':''} aria-label="${esc(n)} üben">üben</label></div>`:`<b>${esc(n)}</b>`}<div class="alg">${algHtml(a)}</div>${simHtml(key)}${hint?`<div class="hint">${esc(hint)}</div>`:''}${alt}<div class="setup" hidden>Fall aufbauen (vom gelösten Würfel): <b>${esc(invStr(full))}</b></div><div class="row2"><button class="pbtn" type="button" data-a="${esc(a)}" data-auf="${esc(auf)}" data-n="${esc(n)}" data-ll="${st.ll||''}">▶ Abspielen</button><button class="sbtn" type="button">Aufbauen</button><label><input type="checkbox" data-k="${esc(key)}"${L[key]?' checked':''}>gelernt</label></div></div></div>`}).join('');
     h+='</div>';
   }
   $('algBody').innerHTML=h;
@@ -1731,8 +1736,12 @@ const canPr=st=>!is2()&&(st.chip==='OLL'||st.chip==='PLL');
 const PRAC={};let prId='';
 const pick=a=>a[Math.floor(Math.random()*a.length)],AUFS=['','U','U2',"U'"];
 function prMix(st,algs,n){while(n--){applyMoves(st,parseAlg(pick(AUFS)));const a=pick(algs);if(a)applyMoves(st,fullAlg(a))}return applyMoves(st,parseAlg(pick(AUFS)))}
+// Auswahl «üben» in S.practice, unabhängig von «gelernt». Ohne Auswahl kommen alle Fälle der Seite.
+const prSel=k=>!!(S.practice&&S.practice[k]);
+function prPool(id){const step=ALG_STEPS.find(x=>x.id===id),all=step.groups.flatMap((g,gi)=>g.cases.map(c=>[g,c,learnKey(step,gi,c[0])])),sel=all.filter(x=>prSel(x[2]));return {pool:sel.length?sel:all,sel:sel.length,all:all.length}}
+const prFits=(id,x)=>prPool(id).pool.some(y=>y[1][0]===x.n);
 function prCase(id,last){
-  const step=ALG_STEPS.find(x=>x.id===id),[g,c]=pick(step.groups.flatMap(g=>g.cases.map(c=>[g,c])).filter(x=>x[1][0]!==last));
+  const step=ALG_STEPS.find(x=>x.id===id),{pool}=prPool(id),[g,c]=pick(pool.length>3?pool.filter(x=>x[1][0]!==last):pool); // bei wenigen Fällen sind Wiederholungen erlaubt, sonst wüsste man, was kommt
   const algs=(k,f)=>['',...ALG_STEPS.find(x=>x.id===k).groups.filter(f||(()=>1)).flatMap(g=>g.cases.map(c=>c[1]))];
   // Zustand nach dem Algorithmus: alles, was dieser Schritt noch nicht löst, ist zufällig
   const st=solvedCube();let auf='';
@@ -1756,19 +1765,24 @@ function prMake(id,last,cb){
   try{worker().postMessage({id:job,f,two:false,ms:150})}catch(e){jobs.delete(job);local()}
 }
 // Der nächste Scramble wird im Voraus berechnet, damit er beim Tippen sofort da ist
-function prFill(id){const p=PRAC[id];if(p.next||p.busy)return;p.busy=true;prMake(id,p.last,x=>{p.busy=false;p.next=x;p.last=x.n;if(!p.cur)prNew(id)})}
+function prFill(id){const p=PRAC[id];if(p.next||p.busy)return;p.busy=true;prMake(id,p.cur?.n,x=>{p.busy=false;if(!prFits(id,x)){prFill(id);return}p.next=x;if(!p.cur)prNew(id)})}
 function prNew(id){const p=PRAC[id];p.cur=p.next;p.next=null;p.shown=false;prDraw();prFill(id)}
-function prOpen(id){prId=id;PRAC[id]=PRAC[id]||{cur:null,next:null,last:'',shown:false,busy:false};prDraw();if(!PRAC[id].cur)prFill(id)}
-const prHtml=()=>`<section id="prBox" aria-labelledby="prT"><h3 id="prT">Üben</h3><p>Der Scramble führt zu einem zufälligen Fall dieser Seite. So halten: Gelb oben, Grün vorne.</p><button id="prScr" class="scr" type="button" aria-label="Neuen Scramble zum Üben erzeugen"></button><button id="prShow" type="button" aria-controls="prCase"></button><div id="prCase" aria-live="polite"></div></section>`;
+function prOpen(id){prId=id;PRAC[id]=PRAC[id]||{cur:null,next:null,shown:false,busy:false};prDraw();if(!PRAC[id].cur)prFill(id)}
+// Auswahl geändert: unpassende Scrambles verwerfen, einen schon aufgedeckten Fall aber stehen lassen
+function prChanged(){const p=PRAC[prId];if(p.next&&!prFits(prId,p.next))p.next=null;if(p.cur&&!p.shown&&!prFits(prId,p.cur))prNew(prId);else{prDraw();prFill(prId)}}
+const prHtml=()=>`<section id="prBox" aria-labelledby="prT"><h3 id="prT">Üben</h3><p>Der Scramble führt zu einem zufälligen Fall dieser Seite. So halten: Gelb oben, Grün vorne.</p><div id="prSel"></div><button id="prScr" class="scr" type="button" aria-label="Neuen Scramble zum Üben erzeugen"></button><button id="prShow" type="button" aria-controls="prCase"></button><div id="prCase" aria-live="polite"></div></section>`;
 function prDraw(){
   const p=PRAC[prId],x=p?.cur;if(!$('prBox'))return;
+  const q=prPool(prId);$('prSel').innerHTML=q.sel?`<span><b>Nur deine Auswahl:</b> ${q.sel} von ${q.all} Fällen</span><button id="prAll" type="button">Alle üben</button>`:`<span>Jetzt kommen alle ${q.all} Fälle. Hake unten bei einem Fall <b>üben</b> an, dann kommen nur noch die angehakten.</span>`;
   $('prScr').innerHTML=x?esc(x.scr)+'<small>Tippen für neuen Scramble</small>':'<small>Scramble wird berechnet …</small>';
   const b=$('prShow');b.disabled=!x;b.textContent=p.shown?'Fall ausblenden':'Fall zeigen';b.setAttribute('aria-expanded',p.shown);
   const hint=x&&[x.pre&&`Zuerst ${x.pre} drehen, dann sieht es so aus.`,x.auf&&`Am Ende noch ${x.auf} drehen (AUF).`].filter(Boolean).join(' ');
   $('prCase').innerHTML=x&&p.shown?`<div class="case"><div class="pics">${llStateSvg(x.view,x.mode,x.arrows)}</div><div><b>${esc(x.n)}</b><div class="alg">${algHtml(x.a)}</div>${hint?`<div class="hint">${esc(hint)}</div>`:''}<button class="pbtn" type="button" data-pr="1">▶ Abspielen</button></div></div>`:'';
 }
 function prPlay(){const x=PRAC[prId].cur,a=x.auf?fullAlg(x.a).map(mvLabel).join(' '):x.a;openPlayer(x.n,(x.pre+' '+a).trim(),x.auf,x.st,null,'',null,{pre:x.pre?1:0})}
-$('algBody').addEventListener('click',e=>{if(e.target.closest('#prScr')){if(PRAC[prId].cur)prNew(prId)}else if(e.target.closest('#prShow')){const p=PRAC[prId];p.shown=!p.shown;prDraw()}});
+$('algBody').addEventListener('change',e=>{const k=e.target.dataset.p;if(!k)return;S.practice=S.practice||{};if(e.target.checked)S.practice[k]=1;else delete S.practice[k];save();
+  const y=e.target.getBoundingClientRect().top;prChanged();window.scrollBy(0,e.target.getBoundingClientRect().top-y)}); // der Kasten oben kann seine Höhe ändern: Ansicht an Ort halten
+$('algBody').addEventListener('click',e=>{if(e.target.closest('#prAll')){for(const i of $('algBody').querySelectorAll('input[data-p]')){delete S.practice[i.dataset.p];i.checked=false}save();prChanged();return}if(e.target.closest('#prScr')){if(PRAC[prId].cur)prNew(prId)}else if(e.target.closest('#prShow')){const p=PRAC[prId];p.shown=!p.shown;prDraw()}});
 
 // ---------- Kamera-Scan ----------
 const SC={k:0,shots:[],stream:null,run:0,live:null,wait:0};
@@ -1960,7 +1974,7 @@ $('menuBtn').addEventListener('click',()=>menu(true));
 $('menuBack').addEventListener('click',e=>{const b=e.target.closest('#menu button');if(!b&&e.target.closest('#menu'))return;menu(false);if(b)b.id==='introBtn'?tour(1):tab(b.dataset.v)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menuBack').hidden)menu(false)});
 // ---------- Info ----------
-const APP={version:'1.28',date:'01.01.2027'}; // bei jedem Update anpassen
+const APP={version:'1.29',date:'01.01.2027'}; // bei jedem Update anpassen
 let offline='nicht verfügbar'; // Stand des Offline-Modus, siehe unten
 function info(open){
   if(open){
@@ -2097,7 +2111,7 @@ const TOUR=[
   ['#mini','Deine Werte','Ao5 und Ao12 sind der Durchschnitt deiner letzten 5 und 12 Zeiten, ohne die beste und die schlechteste. Daneben stehen deine Bestzeit und die Anzahl Solves.'],
   ['#menuBtn','Menü','Hier kommst du zu allen anderen Bereichen. Schauen wir kurz hinein.'],
   ['#menu [data-v=stats]','Statistik','Hier siehst du alle Zeiten und deinen Verlauf. Ganz unten machst du ein Backup, denn die Zeiten sind nur auf diesem Gerät gespeichert.'],
-  ['#menu [data-v=algs]','Algorithmen','Zugfolgen zum Nachschlagen und Lernen, mit Bild und Animation. Was du kannst, hakst du als gelernt ab. Bei OLL und PLL übst du mit eigenen Scrambles.'],
+  ['#menu [data-v=algs]','Algorithmen','Zugfolgen zum Nachschlagen und Lernen, mit Bild und Animation. Was du kannst, hakst du als gelernt ab. Bei OLL und PLL übst du mit eigenen Scrambles alle Fälle oder nur die, die du auswählst.'],
   ['#menu [data-v=beg]','Anfänger','Du kannst den Würfel noch nicht lösen? Hier lernst du es Schritt für Schritt.'],
   ['#menu [data-v=solve]','Würfel scannen','Scanne einen gemischten Würfel mit der Kamera. Die App berechnet eine kurze Lösung und spielt sie dir vor.'],
   ['#introBtn','Alles bereit','Die Einführung findest du jederzeit hier im Menü. Viel Spass beim Lösen!'],
