@@ -46,7 +46,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 
 @media (max-width:345px){
   h1{font-size:16px!important}h1 br{display:inline!important}#cubeSeg button{padding:0 10px;min-height:34px}
-  #scramble{font-size:15px;padding:10px}
+  .scr{font-size:15px!important;padding:10px!important}
   .mini{gap:6px}.mini div{padding:8px 4px}.mini b{font-size:16px}.mini span{font-size:11px}
   .acts button{padding:0 12px}#hint{font-size:14px}
   .big b{font-size:19px}.big div{padding:10px}.big span{font-size:12px}
@@ -61,7 +61,7 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 }
 @media (max-height:600px){#pCube{margin:0}#pCube svg{width:170px;height:170px}#pInfo{font-size:13px}#pMoves{margin:2px 0 8px}#pSpeed{margin-top:6px}#pSpeed button{min-height:36px}}
 @media (min-width:600px){
-  body{font-size:17px}h1{font-size:21px}#time{font-size:clamp(120px,22vw,230px)}#scramble{font-size:20px}
+  body{font-size:17px}h1{font-size:21px}#time{font-size:clamp(120px,22vw,230px)}.scr{font-size:20px!important}
   .case .alg{font-size:18px}
   .mv{grid-template-columns:130px minmax(0,1fr)}.mv svg{width:130px;height:130px}
   .ba svg{width:170px;height:170px}.beg p,.bsteps{font-size:17px}
@@ -105,8 +105,8 @@ body.running header,body.running .hideRun{visibility:hidden}
 
 <style>
 #timerView{flex:1;display:flex;flex-direction:column}
-#scramble{margin:14px 0 0;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;font-size:17px;font-weight:700;line-height:1.45;word-spacing:.18em;text-align:center;width:100%;min-height:56px}
-#scramble small{display:block;font-size:12px;font-weight:500;color:var(--mute);word-spacing:0}
+.scr{margin:14px 0 0;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;font-size:17px;font-weight:700;line-height:1.45;word-spacing:.18em;text-align:center;width:100%;min-height:56px}
+.scr small{display:block;font-size:12px;font-weight:500;color:var(--mute);word-spacing:0}
 #pad{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:220px;touch-action:none;position:relative}
 #time{font-size:clamp(72px,24vw,150px);font-weight:800;line-height:1;letter-spacing:-.03em;transition:color .08s}
 #pad.holding #time{color:var(--hold)}#pad.ready #time{color:var(--go)}
@@ -134,7 +134,7 @@ body.running header,body.running .hideRun{visibility:hidden}
 .dot{flex:none;width:9px;height:9px;border-radius:3px;background:var(--c)}
 </style>
 <main id="timerView">
-  <button id="scramble" class="hideRun" aria-label="Neuen Scramble erzeugen"></button>
+  <button id="scramble" class="scr hideRun" aria-label="Neuen Scramble erzeugen"></button>
   <button id="splitBtn" class="hideRun" type="button" aria-haspopup="dialog"></button>
   <section id="pad" aria-label="Timer-Fläche">
     <div id="time" class="num">0.00</div>
@@ -286,6 +286,10 @@ ul.bsteps>li{padding-left:20px;min-height:0}ul.bsteps>li::before{content:'';posi
 .mv p{margin:2px 0 0;font-size:14px;color:var(--mute)}
 .rules{margin:0 0 10px;padding-left:20px}.rules li{margin:5px 0}.rules b{color:var(--ink)}
 
+#prBox{margin:10px 0 4px}#prBox h3{margin:0}#prBox p{margin:2px 0 8px;font-size:14px;line-height:1.4;color:var(--mute)}
+#prScr{margin:0;min-height:calc(2.9em + 44px)}
+#prShow{display:block;width:100%;min-height:44px;margin-top:8px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:800}#prShow:disabled{opacity:.35}
+#prCase{margin-top:8px}
 .chips.sub{margin-top:-4px}.chips:empty{display:none}.chips.sub button{min-height:36px;font-size:14px}
 .chips.sub button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .pbl2{display:flex;flex-direction:column;gap:4px}.pbl2 svg{width:84px!important;height:auto!important}
@@ -834,7 +838,7 @@ const ALG_STEPS=[
      ['U (Headlights)','R2 D R\' U2 R D\' R\' U2 R\'','']]}]},
  {"id": "oll57", "chip": "OLL", "sub": "Alle 57", "ll": "oll", "intro": "Full OLL: alle 57 Fälle in einem Schritt, gruppiert nach Form wie im Video.", "groups": [{"name": "Alle Kanten orientiert", "cases": [["OLL 21", "R U R' U R U' R' U R U2' R'", "", []], ["OLL 22", "R U2' R2' U' R2 U' R2' U2' R", "", []], ["OLL 23", "R2 D R' U2 R D' R' U2 R'", "", []], ["OLL 24", "r U R' U' r' F R F'", "", []], ["OLL 25", "F R' F' r U R U' r'", "", []], ["OLL 26", "R U2' R' U' R U' R'", "", []], ["OLL 27", "R U R' U R U2 R'", "", []]]}, {"name": "Alle Ecken orientiert", "cases": [["OLL 28", "r U R' U' r' R U R U' R'", "", []], ["OLL 57", "R U R' U' M' U R U' r'", "", []]]}, {"name": "T-Formen", "cases": [["OLL 33", "R U R' U' R' F R F'", "", []], ["OLL 45", "F R U R' U' F'", "", []]]}, {"name": "W-Formen", "cases": [["OLL 36", "L' U' L U' L' U L U L F' L' F", "", []], ["OLL 38", "R U R' U R U' R' U' R' F R F'", "", []]]}, {"name": "Quadrat-Formen", "cases": [["OLL 5", "l' U2 L U L' U l", "", []], ["OLL 6", "r U2' R' U' R U' r'", "", []]]}, {"name": "P-Formen", "cases": [["OLL 31", "R' U' F U R U' R' F' R", "", []], ["OLL 32", "L U F' U' L' U L F L'", "", []], ["OLL 43", "R' U' F' U F R", "", []], ["OLL 44", "F U R U' R' F'", "", []]]}, {"name": "Fisch-Formen", "cases": [["OLL 9", "R U R' U' R' F R2 U R' U' F'", "", []], ["OLL 10", "r R2' U2 R U R' U R U R r'", "", []], ["OLL 35", "R U2' R2' F R F' R U2' R'", "", []], ["OLL 37", "F R' F' R U R U' R'", "", []]]}, {"name": "C-Formen", "cases": [["OLL 34", "f R f' U' r' U' R U M'", "", []], ["OLL 46", "R' U' R' F R F' U R", "", []]]}, {"name": "Kleine Blitze", "cases": [["OLL 7", "r U R' U R U2' r'", "", []], ["OLL 8", "l' U' L U' L' U2 l", "", []], ["OLL 11", "S' U2 R U R' U R U2' R' S", "", []], ["OLL 12", "M' R' U' R U' R' U2 R U' R r'", "", []]]}, {"name": "Grosse Blitze", "cases": [["OLL 39", "f' L F L' U' L' U L S", "", []], ["OLL 40", "f R' F' R U R U' R' S'", "", []]]}, {"name": "Kleine L-Formen", "cases": [["OLL 47", "F R' F' R U2 R U' R' U R U2 R'", "", []], ["OLL 48", "F R U R' U' R U R' U' F'", "", []], ["OLL 49", "r U' r2' U r2 U r2' U' r", "", []], ["OLL 50", "l' U l2 U' l2' U' l2 U l'", "", []], ["OLL 53", "l' U' L U' L' U L U' L' U2 l", "", []], ["OLL 54", "r U R' U R U' R' U R U2 r'", "", []]]}, {"name": "Springer-Formen", "cases": [["OLL 13", "F U R U' R2' F' R U R U' R'", "", []], ["OLL 14", "R' F R U R' F' R F U' F'", "", []], ["OLL 15", "l' U' l L' U' L U l' U l", "", []], ["OLL 16", "r U r' R U R' U' r U' r'", "", []]]}, {"name": "I-Formen", "cases": [["OLL 51", "F U R U' R' U R U' R' F'", "", []], ["OLL 52", "R' F' U' F U' R U R' U R", "", []], ["OLL 55", "R' F U R U' R2' F' R2 U R' U' R", "", []], ["OLL 56", "r U r' U R U' R' U R U' M' U' r'", "", []]]}, {"name": "Kaktus / Awkward", "cases": [["OLL 29", "l D l' U l D' l2' U l U' l' U' l", "", []], ["OLL 30", "r' D' r U' r' D r2 U' r' U r U r'", "", []], ["OLL 41", "R U R' U R U2 R' F R U R' U' F'", "", []], ["OLL 42", "R' F R F' R' F R F' R U R' U' R U R'", "", []]]}, {"name": "Keine Kante orientiert", "cases": [["OLL 1", "R U2' R2' F R F' U2' R' F R F'", "", []], ["OLL 2", "L F L' U2 R U2' R' U2 L F' L'", "", []], ["OLL 3", "r' R2 U R' U r U2' r' U M'", "", []], ["OLL 4", "l L2' U' L U' l' U2 l U' M'", "", []], ["OLL 17", "F R' F' R2 r' U R U' R' U' M'", "", []], ["OLL 18", "r U R' U R U2' r2 U' R U' R' U2' r", "", []], ["OLL 19", "r' R U R U R' U' M' R' F R F'", "", []], ["OLL 20", "r U R' U' M2 U R U' R' U' M'", "", []]]}]},
  {id:'pll',chip:'PLL',sub:'2-Look',intro:'Permutation of the Last Layer, als 2-Look: zuerst die Ecken tauschen (2 Algorithmen), dann die Kanten (4 Algorithmen).',ll:'pll',groups:[
-   {name:'Ecken',cases:[
+   {name:'Ecken',corners:true,cases:[
      ['Diagonal Corner Swap','(F R U\' R\' U\' R U R\' F\') (R U R\' U\' R\' F R F\')',''],
      ['Adjacent Corner Swap','(R U R\' U\' R\' F) R2 (U\' R\' U\' R U R\' F\')','']]},
    {name:'3 Kanten',cases:[
@@ -1170,6 +1174,7 @@ function renderAlgs(){
   const L=S.learned||{},isF2L=st.chip==='F2L';
   let h=`<p class="intro">${esc(st.intro)}</p>`;
   if(st.tips)h+=`<ul class="tips">${st.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+  if(canPr(st))h+=prHtml();
   for(const g of st.groups||[]){
     const done=g.cases.filter(c=>L[st.id+':'+c[0]]).length;
     h+=`<h3>${esc(g.name)}<span class="cnt">${done}/${g.cases.length} gelernt</span></h3><div class="cases">`;
@@ -1179,6 +1184,7 @@ function renderAlgs(){
     h+='</div>';
   }
   $('algBody').innerHTML=h;
+  if(canPr(st))prOpen(st.id);
 }
 $('subSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;algSub[algChip]=STEPS().find(x=>x.id===b.dataset.s).sub;renderAlgs()});
 $('algBody').addEventListener('click',e=>{const b=e.target.closest('.sbtn');if(!b)return;const d=b.closest('.case').querySelector('.setup');d.hidden=!d.hidden;b.textContent=d.hidden?'Aufbauen':'Ausblenden'});
@@ -1261,7 +1267,7 @@ function closePlayer(){plStop();PL.seg=null;$('player').hidden=true;document.bod
 $('pClose').addEventListener('click',closePlayer);
 $('player').addEventListener('click',e=>{if(e.target.id==='player')closePlayer()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('player').hidden)closePlayer()});
-$('algBody').addEventListener('click',e=>{const b=e.target.closest('.pbtn');if(b)openPlayer(b.dataset.n,b.dataset.a,b.dataset.auf,null,null,'',null,{ll:b.dataset.ll||null});const pic=e.target.closest('.case .pics');if(pic){const pb=pic.parentElement.querySelector('.pbtn');pb&&pb.click()}});
+$('algBody').addEventListener('click',e=>{const b=e.target.closest('.pbtn');if(b?.dataset.pr)prPlay();else if(b)openPlayer(b.dataset.n,b.dataset.a,b.dataset.auf,null,null,'',null,{ll:b.dataset.ll||null});const pic=e.target.closest('.case .pics');if(pic){const pb=pic.parentElement.querySelector('.pbtn');pb&&pb.click()}});
 
 
 // ---------- Beispielsolve in Teilen ----------
@@ -1624,6 +1630,51 @@ function runSolver(v){
   try{worker().postMessage({id,f,two,ms:SOLVE_MS})}catch(e){jobs.delete(id);local()}
 }
 
+// ---------- Üben: Scrambles für OLL und PLL (3x3) ----------
+// Jeder Scramble führt zu einem zufälligen Fall der offenen Seite. Der Löser berechnet ihn über einen Umweg, damit man den Fall nicht an den Zügen erkennt.
+const canPr=st=>!is2()&&(st.chip==='OLL'||st.chip==='PLL');
+const PRAC={};let prId='';
+const pick=a=>a[Math.floor(Math.random()*a.length)],AUFS=['','U','U2',"U'"];
+function prMix(st,algs,n){while(n--){applyMoves(st,parseAlg(pick(AUFS)));const a=pick(algs);if(a)applyMoves(st,fullAlg(a))}return applyMoves(st,parseAlg(pick(AUFS)))}
+function prCase(id,last){
+  const step=ALG_STEPS.find(x=>x.id===id),[g,c]=pick(step.groups.flatMap(g=>g.cases.map(c=>[g,c])).filter(x=>x[1][0]!==last));
+  const algs=(k,f)=>['',...ALG_STEPS.find(x=>x.id===k).groups.filter(f||(()=>1)).flatMap(g=>g.cases.map(c=>c[1]))];
+  // Zustand nach dem Algorithmus: alles, was dieser Schritt noch nicht löst, ist zufällig
+  const st=solvedCube();let auf='';
+  if(step.ll==='oll'){prMix(st,algs('pll21'),4);if(g.edges)prMix(st,algs('oll',x=>!x.edges),4)}
+  else if(g.corners)prMix(st,algs('pll',x=>!x.corners),4);
+  else{const j=pick([0,1,2,3]);applyMoves(st,parseAlg(AUFS[j]));auf=AUFS[(4-j)%4]}
+  applyMoves(st,invert(fullAlg(c[1])));
+  const view=cloneSt(st),k=pick([0,1,2,3]);applyMoves(st,parseAlg(AUFS[k])); // view: so gedreht, wie der Algorithmus beginnt
+  return {n:c[0],a:c[1],mode:step.ll==='pll'?'pll':g.edges?'edges':'oll',st,view,pre:AUFS[(4-k)%4],auf};
+}
+function prMake(id,last,cb){
+  const x=prCase(id,last),f=Array(54),way=scramble('3x3').split(' ').slice(0,2).join(' '),t=applyMoves(cloneSt(x.st),parseAlg(way)),m={};
+  for(const s of t)m[s.p.join()+'|'+s.n.join()]=s.c;
+  for(let i=0;i<54;i++){const [p,n]=cellPos(i);f[i]=FN.indexOf(m[p.join()+'|'+n.join()])}
+  const done=r=>{
+    const mv=invert(parseAlg(way+' '+r.moves.join(' '))),ax=q=>MOVES[q[0]][0],n=r.moves.length;
+    if(n&&ax(mv[n-1])===ax(mv[n])){prMake(id,last,cb);return} // Umweg und Lösung würden sich teilweise aufheben
+    x.scr=mv.map(mvLabel).join(' ');cb(x)};
+  const job=++jobId,local=()=>setTimeout(()=>done(SOLVER.solve3(f,150)),50);
+  jobs.set(job,{done,local,live(){}});
+  try{worker().postMessage({id:job,f,two:false,ms:150})}catch(e){jobs.delete(job);local()}
+}
+// Der nächste Scramble wird im Voraus berechnet, damit er beim Tippen sofort da ist
+function prFill(id){const p=PRAC[id];if(p.next||p.busy)return;p.busy=true;prMake(id,p.last,x=>{p.busy=false;p.next=x;p.last=x.n;if(!p.cur)prNew(id)})}
+function prNew(id){const p=PRAC[id];p.cur=p.next;p.next=null;p.shown=false;prDraw();prFill(id)}
+function prOpen(id){prId=id;PRAC[id]=PRAC[id]||{cur:null,next:null,last:'',shown:false,busy:false};prDraw();if(!PRAC[id].cur)prFill(id)}
+const prHtml=()=>`<section id="prBox" aria-labelledby="prT"><h3 id="prT">Üben</h3><p>Der Scramble führt zu einem zufälligen Fall dieser Seite. So halten: Gelb oben, Grün vorne.</p><button id="prScr" class="scr" type="button" aria-label="Neuen Scramble zum Üben erzeugen"></button><button id="prShow" type="button" aria-controls="prCase"></button><div id="prCase" aria-live="polite"></div></section>`;
+function prDraw(){
+  const p=PRAC[prId],x=p?.cur;if(!$('prBox'))return;
+  $('prScr').innerHTML=x?esc(x.scr)+'<small>Tippen für neuen Scramble</small>':'<small>Scramble wird berechnet …</small>';
+  const b=$('prShow');b.disabled=!x;b.textContent=p.shown?'Fall ausblenden':'Fall zeigen';b.setAttribute('aria-expanded',p.shown);
+  const hint=x&&[x.pre&&`Zuerst ${x.pre} drehen, dann sieht es so aus.`,x.auf&&`Am Ende noch ${x.auf} drehen (AUF).`].filter(Boolean).join(' ');
+  $('prCase').innerHTML=x&&p.shown?`<div class="case"><div class="pics">${llStateSvg(x.view,x.mode)}</div><div><b>${esc(x.n)}</b><div class="alg">${esc(x.a)}</div>${hint?`<div class="hint">${esc(hint)}</div>`:''}<button class="pbtn" type="button" data-pr="1">▶ Abspielen</button></div></div>`:'';
+}
+function prPlay(){const x=PRAC[prId].cur,a=x.auf?fullAlg(x.a).map(mvLabel).join(' '):x.a;openPlayer(x.n,(x.pre+' '+a).trim(),x.auf,x.st,null,'',null,{pre:x.pre?1:0})}
+$('algBody').addEventListener('click',e=>{if(e.target.closest('#prScr')){if(PRAC[prId].cur)prNew(prId)}else if(e.target.closest('#prShow')){const p=PRAC[prId];p.shown=!p.shown;prDraw()}});
+
 // ---------- Kamera-Scan ----------
 const SC={k:0,shots:[],stream:null,run:0,live:null,wait:0};
 const scTurns=[[],[['y',1]],[['y',1]],[['y',1]],[['y',1],['x',-1]],[['x',2]]];
@@ -1814,7 +1865,7 @@ $('menuBtn').addEventListener('click',()=>menu(true));
 $('menuBack').addEventListener('click',e=>{const b=e.target.closest('#menu button');if(!b&&e.target.closest('#menu'))return;menu(false);if(b)b.id==='introBtn'?tour(1):tab(b.dataset.v)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('menuBack').hidden)menu(false)});
 // ---------- Info ----------
-const APP={version:'1.24',date:'01.01.2027'}; // bei jedem Update anpassen
+const APP={version:'1.25',date:'01.01.2027'}; // bei jedem Update anpassen
 let offline='nicht verfügbar'; // Stand des Offline-Modus, siehe unten
 function info(open){
   if(open){
@@ -1951,7 +2002,7 @@ const TOUR=[
   ['#mini','Deine Werte','Ao5 und Ao12 sind der Durchschnitt deiner letzten 5 und 12 Zeiten, ohne die beste und die schlechteste. Daneben stehen deine Bestzeit und die Anzahl Solves.'],
   ['#menuBtn','Menü','Hier kommst du zu allen anderen Bereichen. Schauen wir kurz hinein.'],
   ['#menu [data-v=stats]','Statistik','Hier siehst du alle Zeiten und deinen Verlauf. Ganz unten machst du ein Backup, denn die Zeiten sind nur auf diesem Gerät gespeichert.'],
-  ['#menu [data-v=algs]','Algorithmen','Zugfolgen zum Nachschlagen und Lernen, mit Bild und Animation. Was du kannst, hakst du als gelernt ab.'],
+  ['#menu [data-v=algs]','Algorithmen','Zugfolgen zum Nachschlagen und Lernen, mit Bild und Animation. Was du kannst, hakst du als gelernt ab. Bei OLL und PLL übst du mit eigenen Scrambles.'],
   ['#menu [data-v=beg]','Anfänger','Du kannst den Würfel noch nicht lösen? Hier lernst du es Schritt für Schritt.'],
   ['#menu [data-v=solve]','Würfel scannen','Scanne einen gemischten Würfel mit der Kamera. Die App berechnet eine kurze Lösung und spielt sie dir vor.'],
   ['#introBtn','Alles bereit','Die Einführung findest du jederzeit hier im Menü. Viel Spass beim Lösen!'],
